@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nº 3 · Folha de olhinhos · magamalabares</title>
-<meta name="description" content="Monte folhas A4 de olhinhos em degradê para amigurumi (Sinint amigurumis), nos tamanhos exatos, e baixe em PDF.">
+<meta name="description" content="Monte folhas A4 de olhinhos em degradê para amigurumi (Sinint amigurumis), nos tamanhos exatos, e baixe em PDF, PNG ou JPEG.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpattern id='x' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Crect width='16' height='16' fill='%23fff8ec'/%3E%3Crect width='8' height='16' fill='%23e24a60' fill-opacity='.4'/%3E%3Crect width='16' height='8' fill='%23e24a60' fill-opacity='.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23x)' stroke='%23b8865a' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='24.5' fill='%23fff8ec'/%3E%3Cpath d='M18 44V25M18 31a7 7 0 0 1 14 0V44M32 31a7 7 0 0 1 14 0V44' fill='none' stroke='%23d13c53' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Patrick+Hand&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -21,7 +21,7 @@
     <div class="mg-cabeca">
       <p class="mg-numero">Variedade Nº 3</p>
       <h1>Folha de olhinhos para amigurumi</h1>
-      <p class="mg-sub">Sinint amigurumis · PDF A4 em tamanho real</p>
+      <p class="mg-sub">Sinint amigurumis · PDF ou imagem em tamanho real</p>
     </div>
 
     <div class="ol-grade">
@@ -61,6 +61,8 @@
           </div>
         </fieldset>
 
+        <label class="mg-check"><input type="checkbox" id="pastel-todos"><span>Versão pastel (todos) <small>(em cada personagem dá para escolher normal, pastel ou metade e metade)</small></span></label>
+
         <details class="mg-sanfona mg-letrinha">
           <summary>Mais opções</summary>
           <div class="mg-sanfona-corpo ol-opcoes">
@@ -86,16 +88,23 @@
           <p class="mg-vazio ol-vazio" id="vazio">Escolha personagens na lista para montar a folha.</p>
         </div>
 
-        <button class="mg-botao ol-baixar" id="btn-pdf" type="button" disabled>Baixar PDF</button>
+        <div class="ol-downloads">
+          <button class="mg-botao ol-baixar" id="btn-pdf" type="button" disabled>Baixar PDF</button>
+          <div class="ol-downloads-img">
+            <button class="mg-botao-sec" id="btn-png" type="button" disabled>Baixar PNG (600 DPI)</button>
+            <button class="mg-botao-sec" id="btn-lab" type="button" disabled>Baixar para laboratório de foto (21×30 cm)</button>
+          </div>
+        </div>
 
-        <aside class="mg-nota"><b>BOM SABER</b><span>Imprima em <strong>tamanho real (100%)</strong>, sem “ajustar à página”. A régua no rodapé deve medir 5 cm.</span></aside>
+        <aside class="mg-nota"><b>BOM SABER</b><span>Imprima em <strong>tamanho real (100%)</strong>, sem “ajustar à página”. A régua no rodapé deve medir 5 cm. Para o laboratório de foto, peça a cópia em 21×30 cm sem cortar e sem ajustar. Com mais de uma folha, as imagens vêm num arquivo .zip.</span></aside>
 
         <details class="mg-sanfona mg-letrinha">
           <summary>Sobre o gerador</summary>
           <div class="mg-sanfona-corpo mg-letra-miuda">
             <p>Os olhos são desenhados no seu navegador; nada é enviado para servidores. Os personagens que você cria ficam salvos neste navegador e podem ser exportados em JSON.</p>
             <p>Prefere rodar no computador? <a href="gerador_olhinhos_sinint.zip" download>Baixe o gerador em Python (.zip)</a>.</p>
-            <p>Fontes Fredoka e Quicksand (SIL OFL) e jsPDF (MIT): licenças na pasta <code>fontes/</code> e <code>vendor/</code>.</p>
+            <p>Cada olho é desenhado a 1200 × 1200 px (cerca de 2500 DPI num olho de 12 mm) e entra no PDF sem compressão com perda e sem transparência. O PNG e o JPEG saem a 600 DPI, com a resolução gravada no arquivo.</p>
+            <p>Fontes Fredoka e Quicksand (SIL OFL) e jsPDF (MIT): licenças na pasta <code>fontes/</code> e <code>vendor/</code>. O .zip com várias folhas usa o JSZip (MIT), carregado do cdnjs.</p>
           </div>
         </details>
       </section>
@@ -112,9 +121,21 @@
     </div>
     <div class="ed-corpo">
       <div class="ed-previa">
-        <div class="par-grande"><canvas id="ed-o0" width="320" height="320"></canvas><canvas id="ed-o1" width="320" height="320"></canvas></div>
-        <div class="faixa-amostra" id="ed-faixa">NOME</div>
-        <div class="tam-real"><span>Tamanho real (12 mm):</span><canvas id="ed-r0" width="96" height="96"></canvas><canvas id="ed-r1" width="96" height="96"></canvas></div>
+        <div class="ed-versoes">
+          <figure class="ed-versao">
+            <figcaption>Normal</figcaption>
+            <div class="par-grande"><canvas id="ed-o0" width="240" height="240"></canvas><canvas id="ed-o1" width="240" height="240"></canvas></div>
+            <div class="faixa-amostra" id="ed-faixa">NOME</div>
+          </figure>
+          <figure class="ed-versao">
+            <figcaption>Pastel</figcaption>
+            <div class="par-grande"><canvas id="ed-p0" width="240" height="240"></canvas><canvas id="ed-p1" width="240" height="240"></canvas></div>
+            <div class="faixa-amostra" id="ed-faixa-p">NOME</div>
+          </figure>
+        </div>
+        <div class="tam-real"><span>Tamanho real (12 mm)</span>
+          <span class="tam-real-pares"><canvas id="ed-r0" width="96" height="96"></canvas><canvas id="ed-r1" width="96" height="96"></canvas><i aria-hidden="true"></i><canvas id="ed-rp0" width="96" height="96"></canvas><canvas id="ed-rp1" width="96" height="96"></canvas></span>
+        </div>
       </div>
 
       <div class="ed-campos">

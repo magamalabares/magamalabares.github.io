@@ -31,23 +31,26 @@
 
   // ---------- estado ----------
   const STORE = "sinint_olhinhos_v1";
+  const VERSOES = [["normal", "Normal"], ["pastel", "Pastel"], ["metade", "Metade e metade"]];
   const LIB = (window.SININT_LIB || []).map(c => ({ ...c, _id: "lib:" + c.theme + "|" + c.name, _v: 0 }));
   // linha dividida: liga as duas metades aos personagens da biblioteca
   LIB.forEach(c => { if (Array.isArray(c.split)) c._metades = c.split.map(id => LIB.find(x => x._id === "lib:" + id)).filter(Boolean); if (c._metades && c._metades.length !== 2) delete c._metades; });
   const bandCss = b => b.includes("|") ? `linear-gradient(90deg, ${b.split("|")[0]} 44%, ${b.split("|")[1]} 56%)` : b;
   // editados: personagens da biblioteca alterados pela própria pessoa ({ id: dados }); "restaurar padrão" apaga a entrada
-  let state = { custom: [], sel: [], editados: {}, settings: { title: "", sizes: [12, 10], byTheme: true, alphabetical: true, ocultos: [] } };
+  // settings.pastel: versão pastel para todos; sel[].versao: escolha feita no chip ("normal" | "pastel" | "metade"), vale mais que a global
+  let state = { custom: [], sel: [], editados: {}, settings: { title: "", sizes: [12, 10], byTheme: true, alphabetical: true, ocultos: [], pastel: false } };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved && typeof saved === "object") {
       if (Array.isArray(saved.custom)) state.custom = saved.custom.filter(validChar);
-      if (Array.isArray(saved.sel)) state.sel = saved.sel;
+      if (Array.isArray(saved.sel)) state.sel = saved.sel.filter(s => s && typeof s.id === "string").map(s => VERSOES.some(([v]) => v === s.versao) ? s : { id: s.id, qty: s.qty });
       if (saved.settings) state.settings = { ...state.settings, ...saved.settings };
       if (saved.editados && typeof saved.editados === "object")
         Object.entries(saved.editados).forEach(([id, c]) => { if (validChar(c) && LIB.some(x => x._id === id)) state.editados[id] = c; });
     }
   } catch (e) { /* sem armazenamento: segue sem lembrar */ }
   if (!Array.isArray(state.settings.ocultos)) state.settings.ocultos = [];
+  state.settings.pastel = state.settings.pastel === true;
   // versão original de cada personagem da biblioteca, para restaurar
   const ORIGINAL = new Map(LIB.map(c => [c._id, c]));
   let versao = 0;   // muda a chave do cache das miniaturas a cada edição/restauração
@@ -233,21 +236,28 @@
   }
 
   // ---------- selecionados ----------
+  const versaoDe = s => s.versao || (state.settings.pastel ? "pastel" : "normal");
   function renderSelected() {
     const box = $("#selecionados"); box.textContent = "";
     state.sel.forEach(s => {
       const ch = byId(s.id); if (!ch || oculto(ch)) return;
-      box.append(el("span", { class: "chip", style: `background:${bandCss(ch.band)}` }, ch.name,
+      const v = versaoDe(s);
+      const versao = el("select", { class: "chip-versao", title: "Versão dos olhos", "aria-label": "Versão dos olhos de " + ch.name },
+        ...VERSOES.map(([valor, texto]) => el("option", { value: valor, text: texto })));
+      versao.value = v;
+      versao.addEventListener("change", () => { s.versao = versao.value; save(); renderSelected(); schedulePreview(); });
+      box.append(el("span", { class: "chip", style: `background:${bandCss(v === "pastel" ? O.faixaPastel(ch.band) : ch.band)}` }, ch.name, versao,
         el("button", { type: "button", title: "Quantidade de olhinhos", text: s.qty === 2 ? "2×" : "1×", onclick: () => { s.qty = s.qty === 2 ? 1 : 2; save(); renderSelected(); schedulePreview(); } }),
         el("button", { type: "button", "aria-label": "Remover " + ch.name, text: "✕", onclick: () => toggle(s.id) })));
     });
-    $("#btn-pdf").disabled = !selectedChars().length;
+    const vazio = !selectedChars().length;
+    ["#btn-pdf", "#btn-png", "#btn-lab"].forEach(id => { $(id).disabled = vazio; });
   }
 
   // ---------- prévia da folha ----------
   let pages = [], pageIdx = 0, prevTimer = 0;
   const opts = () => ({ ...state.settings });
-  const selectedChars = () => state.sel.map(s => { const ch = byId(s.id); return ch && !oculto(ch) ? { ...ch, qty: s.qty } : null; }).filter(Boolean);
+  const selectedChars = () => state.sel.map(s => { const ch = byId(s.id); return ch && !oculto(ch) ? { ...ch, qty: s.qty, versao: versaoDe(s) } : null; }).filter(Boolean);
   function schedulePreview() { cancelAnimationFrame(prevTimer); prevTimer = requestAnimationFrame(renderPreview); }
   function renderPreview() {
     const chars = selectedChars(), cv = $("#previa");
@@ -261,19 +271,56 @@
     O.drawPreview(cv, pages[pageIdx], Math.min(scale, 8));
   }
 
-  // ---------- PDF ----------
-  async function makePDF() {
-    const btn = $("#btn-pdf"), chars = selectedChars(); if (!chars.length) return;
-    btn.disabled = true; const old = btn.textContent;
-    try {
-      const doc = await O.buildPDF(chars, opts(), (i, n) => { btn.textContent = `Gerando folha ${i} de ${n}…`; });
-      const themes = [...new Set(chars.map(c => c.theme))];
-      const base = state.settings.title || (state.settings.byTheme && themes.length === 1 ? themes[0] : "olhinhos");
-      const slug = norm(base).replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "olhinhos";
-      doc.save(`olhinhos_${slug}.pdf`.replace("olhinhos_olhinhos", "olhinhos"));
-    } catch (e) { console.error(e); avisar("Não deu para gerar o PDF", "Tente de novo. Se continuar, recarregue a página."); }
-    finally { btn.textContent = old; btn.disabled = !selectedChars().length; }
+  // ---------- downloads: PDF, PNG a 600 DPI e JPEG para laboratório de foto ----------
+  function nomeBase(chars) {
+    const themes = [...new Set(chars.map(c => c.theme))];
+    const base = state.settings.title || (state.settings.byTheme && themes.length === 1 ? themes[0] : "olhinhos");
+    const slug = norm(base).replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "olhinhos";
+    return `olhinhos_${slug}`.replace("olhinhos_olhinhos", "olhinhos");
   }
+  function baixarArquivo(blob, nome) {
+    const a = el("a", { href: URL.createObjectURL(blob), download: nome });
+    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  // JSZip só é carregado quando há mais de uma folha para juntar
+  const JSZIP = { src: "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js", sri: "sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==" };
+  let jszipPronto = null;
+  function carregarJSZip() {
+    if (window.JSZip) return Promise.resolve(window.JSZip);
+    if (!jszipPronto) jszipPronto = new Promise((res, rej) => {
+      const s = el("script", { src: JSZIP.src, integrity: JSZIP.sri, crossorigin: "anonymous", referrerpolicy: "no-referrer" });
+      s.addEventListener("load", () => window.JSZip ? res(window.JSZip) : rej(new Error("JSZip ausente")));
+      s.addEventListener("error", () => { jszipPronto = null; s.remove(); rej(new Error("JSZip não carregou")); });
+      document.head.append(s);
+    });
+    return jszipPronto;
+  }
+  let gerando = false;
+  async function gerar(btn, tarefa, erro) {
+    const chars = selectedChars(); if (!chars.length || gerando) return;
+    gerando = true; const old = btn.textContent;
+    ["#btn-pdf", "#btn-png", "#btn-lab"].forEach(id => { $(id).disabled = true; });
+    btn.textContent = "Gerando…";
+    try { await tarefa(chars, (i, n) => { btn.textContent = `Gerando folha ${i} de ${n}…`; }); }
+    catch (e) { console.error(e); avisar(...erro(e)); }
+    finally { btn.textContent = old; gerando = false; renderSelected(); }
+  }
+  const makePDF = () => gerar($("#btn-pdf"), async (chars, prog) => {
+    const doc = await O.buildPDF(chars, opts(), prog);
+    doc.save(nomeBase(chars) + ".pdf");
+  }, () => ["Não deu para gerar o PDF", "Tente de novo. Se continuar, recarregue a página."]);
+  // formato "png": A4 a 600 DPI; "lab": 21 × 30 cm a 600 DPI em JPEG
+  const makeImagens = formato => gerar($(formato === "lab" ? "#btn-lab" : "#btn-png"), async (chars, prog) => {
+    const folhas = await O.buildImagens(chars, opts(), formato, prog);
+    const lab = formato === "lab", ext = lab ? "jpg" : "png", tipo = lab ? "image/jpeg" : "image/png";
+    const base = nomeBase(chars) + (lab ? "_21x30cm" : "_600dpi");
+    if (folhas.length === 1) { baixarArquivo(new Blob([folhas[0]], { type: tipo }), `${base}.${ext}`); return; }
+    const JSZip = await carregarJSZip(), zip = new JSZip();
+    folhas.forEach((dados, i) => zip.file(`${base}_folha_${String(i + 1).padStart(2, "0")}.${ext}`, dados));
+    baixarArquivo(await zip.generateAsync({ type: "blob", compression: "STORE" }), `${base}.zip`);
+  }, e => /JSZip/.test(e.message)
+    ? ["Não deu para juntar as folhas", "O .zip precisa de internet para carregar na primeira vez. Confira a conexão e tente de novo."]
+    : ["Não deu para gerar as imagens", "As folhas a 600 DPI são grandes e alguns celulares não aguentam. Tente de novo ou use um computador."]);
 
   // ---------- editor ----------
   const EFFECTS = [
@@ -545,8 +592,10 @@
       const barra = (cols, st) => `linear-gradient(90deg, ${cols.map((c, i) => `${O.viv(c)} ${st[i]}%`).join(", ")})`;
       $("#ed-barra").style.background = barra(ch.colors, ch.stops);
       if (Array.isArray(ch.colors2)) $("#ed-barra2").style.background = barra(ch.colors2, ch.stops2);
-      [["#ed-o0", 0], ["#ed-o1", 1], ["#ed-r0", 0], ["#ed-r1", 1]].forEach(([id, s]) => { const cv = $(id), x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(O.renderEye(ch, s, cv.width), 0, 0); });
-      const f = $("#ed-faixa"); f.style.background = bandCss(draft.band); f.textContent = (ch.name || "NOME").toUpperCase();
+      // prévia ao vivo em Normal e em Pastel, lado a lado
+      [["#ed-o0", 0, false], ["#ed-o1", 1, false], ["#ed-p0", 0, true], ["#ed-p1", 1, true], ["#ed-r0", 0, false], ["#ed-r1", 1, false], ["#ed-rp0", 0, true], ["#ed-rp1", 1, true]]
+        .forEach(([id, s, p]) => { const cv = $(id), x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(O.renderEye(ch, s, cv.width, { pastel: p }), 0, 0); });
+      [["#ed-faixa", draft.band], ["#ed-faixa-p", O.faixaPastel(draft.band)]].forEach(([id, b]) => { const f = $(id); f.style.background = bandCss(b); f.textContent = (ch.name || "NOME").toUpperCase(); });
       redesenharMinis();
       clearTimeout(galeriaTimer); galeriaTimer = setTimeout(buildGaleria, 400);   // a galeria acompanha o degradê sem travar os controles
     });
@@ -633,6 +682,10 @@
     $("#btn-novo").addEventListener("click", () => openEditor(null));
     $("#btn-limpar").addEventListener("click", () => { state.sel = []; save(); renderList(); renderSelected(); schedulePreview(); });
     $("#btn-pdf").addEventListener("click", makePDF);
+    $("#btn-png").addEventListener("click", () => makeImagens("png"));
+    $("#btn-lab").addEventListener("click", () => makeImagens("lab"));
+    $("#pastel-todos").checked = state.settings.pastel;
+    $("#pastel-todos").addEventListener("change", e => { state.settings.pastel = e.target.checked; save(); renderSelected(); schedulePreview(); });
     $("#prev").addEventListener("click", () => { pageIdx--; renderPreview(); });
     $("#next").addEventListener("click", () => { pageIdx++; renderPreview(); });
     $("#titulo").value = state.settings.title;

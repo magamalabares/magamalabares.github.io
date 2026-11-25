@@ -8,7 +8,7 @@ Repositório pessoal de utilitários: calculadoras, scripts e pequenas ferrament
 |---|---|---|
 | 1 | Quanto eu ganho vendendo? Shopee (CPF) e Nuvemshop, regras de nov/2026 | [abrir](vendas/) |
 | 2 | Qual embalagem eu cadastro? Peso e medidas do pacote a partir do produto | [abrir](vendas/embalagem.html) |
-| 3 | Folha de olhinhos para amigurumi (Sinint): PDF A4 com olhos em degradê nos tamanhos exatos | [abrir](olhinhos/) |
+| 3 | Folha de olhinhos para amigurumi (Sinint): PDF A4, PNG a 600 DPI ou JPEG 21×30 cm com olhos em degradê nos tamanhos exatos, em versão normal, pastel ou metade e metade | [abrir](olhinhos/) |
 
 ## Estrutura
 
@@ -26,7 +26,8 @@ vendas/
 olhinhos/
   index.html, olhinhos.css  ← Nº 3 · página e estilos próprios
   olhos.js              ← desenha os olhos (degradê, efeitos e motivos portados de magic_eyes.py e ds_eyes.py),
-                          monta a folha A4 e gera o PDF (jsPDF)
+                          monta a folha A4 e gera o PDF (jsPDF) e as imagens a 600 DPI;
+                          PASTEL_SAT, PASTEL_BRANCO e PASTEL_ESCURO_MAX no topo ajustam a versão pastel
   personagens.js        ← biblioteca: 80 personagens em 13 temas (edite aqui; "Prefixo · Categoria" vira subaba do anime)
   ferramentas/gerar_personagens.py  ← regenera personagens.js a partir de personagens_finais.json
   logo.js               ← logo e selo Sinint obrigatórios dos PDFs (SVG)

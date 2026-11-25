@@ -11,7 +11,13 @@
   const TOP = 20;                       // início do conteúdo (abaixo da logo)
   const BOTTOM_LIMIT = H - 24;          // conteúdo não passa daqui (rodapé com a régua)
   const PT = 25.4 / 72;                 // 1 pt em mm
-  const EYE_PX = 900;                   // resolução de cada olho (≈1900 DPI em 12 mm)
+  const EYE_PX = 1200;                  // resolução mínima de cada olho na saída (≈2500 DPI em 12 mm)
+  const DPI = 600;                      // PNG e JPEG das folhas
+
+  // versão pastel: aplicada depois da viv(), em todas as cores do olho
+  const PASTEL_SAT = 0.82;              // saturação × 0,82
+  const PASTEL_BRANCO = 0.18;           // mistura de branco: L = L + (1 − L) × 0,18
+  const PASTEL_ESCURO_MAX = 0.45;       // o tom mais escuro do degradê não passa de L = 0,45 (contraste sob o cabochão)
 
   // ---------- cores ----------
   function hexToRgb(h) {
@@ -53,6 +59,27 @@
     const [R, G, B] = hlsToRgb(h, l, s);
     return rgbToHex(R * 255, G * 255, B * 255);
   }
+  const hslDe = hex => rgbToHls(...hexToRgb(hex).map(v => v / 255));   // [h, l, s]
+  const deHsl = (h, l, s) => rgbToHex(...hlsToRgb(h, l, s).map(v => v * 255));
+  // versão pastel, um pouquinho mais suave; k = fração da transformação (os kanji usam 0,5)
+  function pastel(hex, k = 1) {
+    let [h, l, s] = hslDe(hex);
+    s *= 1 - (1 - PASTEL_SAT) * k;
+    l += (1 - l) * PASTEL_BRANCO * k;
+    return deHsl(h, l, s);
+  }
+  // degradê em pastel: o tom mais escuro não sobe além de PASTEL_ESCURO_MAX
+  // (se ele já era mais claro que isso, a luminosidade fica como estava e só a saturação muda)
+  function pastelDegrade(cols) {
+    const ls = cols.map(c => hslDe(c)[1]), min = Math.min(...ls);
+    return cols.map((c, i) => {
+      const p = pastel(c);
+      if (ls[i] > min + 1e-9) return p;
+      const [h, l, s] = hslDe(p), teto = Math.max(ls[i], PASTEL_ESCURO_MAX);
+      return l > teto ? deHsl(h, teto, s) : p;
+    });
+  }
+  const faixaPastel = hc => hc.split("|").map(c => pastel(c)).join("|");
   function lighten(hex, t) {
     const [r, g, b] = hexToRgb(hex);
     return rgbToHex(r + (255 - r) * t, g + (255 - g) * t, b + (255 - b) * t);
@@ -113,22 +140,27 @@
 
   // ---------- um olho ----------
   // side: 0 = olho esquerdo do par, 1 = direito (névoa espelhada; estrela diferente na Gwen)
+  // opts.background: canvas opaco com esse fundo (saída); opts.pastel: versão pastel
   function renderEye(ch, side, px = EYE_PX, opts = {}) {
     // linha dividida: cada metade é um personagem; numa prévia isolada, o lado 0 mostra um e o lado 1 o outro
     if (ch._metades) return renderEye(ch._metades[side ? 1 : 0], side, px, opts);
-    const cv = makeCanvas(px), ctx = cv.getContext("2d", { willReadFrequently: true }), r = px / 2, fx = ch.fx || {};
+    const cv = makeCanvas(px), r = px / 2, fx = ch.fx || {};
+    const ctx = cv.getContext("2d", opts.background ? { alpha: false, willReadFrequently: true } : { willReadFrequently: true });
+    // T: transformação final de cada cor; V: viv() e depois T
+    const T = opts.pastel ? (c => pastel(c)) : (c => c), V = (c, sat) => T(viv(c, sat));
     if (opts.background) { ctx.fillStyle = opts.background; ctx.fillRect(0, 0, px, px); }
     ctx.save();
     ctx.beginPath(); ctx.arc(r, r, r, 0, Math.PI * 2); ctx.clip();
     // degradê principal (olho direito pode ter degradê próprio: "olhos diferentes no par")
     const dir = side === 1 && Array.isArray(ch.colors2) && ch.colors2.length >= 2;
     const cols = dir ? ch.colors2 : ch.colors, stops = dir ? ch.stops2 : ch.stops;
+    const vivas = cols.map(c => viv(c)), finais = opts.pastel ? pastelDegrade(vivas) : vivas;
     const g = ctx.createLinearGradient(0, 0, 0, px);
-    cols.forEach((c, i) => g.addColorStop(Math.max(0, Math.min(1, stops[i] / 100)), viv(c)));
+    finais.forEach((c, i) => g.addColorStop(Math.max(0, Math.min(1, stops[i] / 100)), c));
     ctx.fillStyle = g; ctx.fillRect(0, 0, px, px);
     // sombra suave no topo
     if (fx.top) {
-      const N = 14; ctx.fillStyle = rgba(fx.top.color, fx.top.a * 0.7 / N * 1.6);
+      const N = 14; ctx.fillStyle = rgba(T(fx.top.color), fx.top.a * 0.7 / N * 1.6);
       for (let i = 0; i < N; i++) {
         const t = 0.35 + 0.65 * (i + 1) / N, ff = fx.top.f * 1.25 * t;
         ctx.beginPath(); ctx.ellipse(r, 0, 1.15 * r, 2 * ff * r, 0, 0, Math.PI * 2); ctx.fill();
@@ -136,16 +168,16 @@
     }
     // meia-lua clara embaixo
     if (fx.cres) {
-      const N = 16; ctx.fillStyle = rgba(viv(fx.cres.color), fx.cres.a * 0.75 / N * 1.7);
+      const N = 16; ctx.fillStyle = rgba(V(fx.cres.color), fx.cres.a * 0.75 / N * 1.7);
       for (let i = 0; i < N; i++) {
         const t = 0.3 + 0.7 * (i + 1) / N, hh = fx.cres.h * 1.2 * t;
         ctx.beginPath(); ctx.ellipse(r, px, 0.95 * r * (0.6 + 0.4 * t), 2 * hh * r, 0, 0, Math.PI * 2); ctx.fill();
       }
     }
     // brilhos no centro
-    (fx.glow || []).forEach(gl => gaussRadial(ctx, r, r - gl.oy * r, gl.size * r * 0.5, viv(gl.color, 1.1), gl.peak));
+    (fx.glow || []).forEach(gl => gaussRadial(ctx, r, r - gl.oy * r, gl.size * r * 0.5, V(gl.color, 1.1), gl.peak));
     // arco suave no topo (make_themes.py, "arc"): transição em OKLCH, sem cinza nem neon
-    if (fx.arc) desenharArco(ctx, px, fx.arc);
+    if (fx.arc) desenharArco(ctx, px, fx.arc, T);
     // anéis octogonais esfumados
     if (fx.octo) {
       const m = makeCanvas(px), mx = m.getContext("2d");
@@ -159,11 +191,11 @@
         mx.stroke();
       });
       blurAlpha(m, r * 0.035);
-      drawMasked(ctx, m, viv(fx.octo.color, 1.1), fx.octo.peak);
+      drawMasked(ctx, m, V(fx.octo.color, 1.1), fx.octo.peak);
     }
     // borda escura esfumada
     if (fx.rim) {
-      const w = fx.rim.w * r, gr = ctx.createRadialGradient(r, r, 0, r, r, r), col = viv(fx.rim.color, 1.1);
+      const w = fx.rim.w * r, gr = ctx.createRadialGradient(r, r, 0, r, r, r), col = V(fx.rim.color, 1.1);
       for (let k = 0; k <= 32; k++) { const rho = k / 32 * r; gr.addColorStop(k / 32, rgba(col, fx.rim.peak * Math.exp(-((r - rho) ** 2) / (2 * w * w)))); }
       ctx.fillStyle = gr; ctx.fillRect(0, 0, px, px);
     }
@@ -177,7 +209,7 @@
         mx.beginPath(); mx.ellipse(x, y, r * sz * 0.75, r * sz * 0.5, 0, 0, Math.PI * 2); mx.fill();
       });
       blurAlpha(m, r * 0.13);
-      drawMasked(ctx, m, viv(fx.mist.color, 1.1), fx.mist.peak);
+      drawMasked(ctx, m, V(fx.mist.color, 1.1), fx.mist.peak);
     }
     // estrelas da Gwen
     if (fx.gwen) {
@@ -185,10 +217,10 @@
       let R = r * 0.36, col = "#0B4652", base = 0.04, rot = 0;
       if (side === 1) {
         rot = 45; col = "#FF1FA8"; base = 0.085; R = r * 0.37;
-        ctx.fillStyle = rgba(viv("#0A4E78"), 0.035);
+        ctx.fillStyle = rgba(V("#0A4E78"), 0.035);
         for (let i = 0; i < 24; i++) { ctx.beginPath(); ctx.arc(sc, sy, r * (0.62 - 0.012 * i), 0, Math.PI * 2); ctx.fill(); }
       }
-      ctx.fillStyle = rgba(col, base);
+      ctx.fillStyle = rgba(T(col), base);
       const N = 20;
       for (let i = 0; i < N; i++) {
         const k2 = 2.0 - 1.15 * i / (N - 1);
@@ -202,7 +234,7 @@
       }
     }
     ctx.restore();
-    if (ch.camadas && ch.camadas.length) aplicarCamadas(cv, ch, side);
+    if (ch.camadas && ch.camadas.length) aplicarCamadas(cv, ch, side, !!opts.pastel);
     return cv;
   }
   const sideMatters = ch => !!(ch._metades || (ch.camadas && ch.camadas.length) || ch.colors2 || (ch.fx && (ch.fx.mist || ch.fx.gwen)));
@@ -223,7 +255,8 @@
     [.5, -.45, .35], [-.1, .15, .3], [.3, .2, .22], [-.2, -.2, .25], [0, -.65, .3], [.7, -.2, .25], [-.5, .05, .22]];
   const KANJI_FONTE = '"SinintKanji", "Noto Serif JP", "Noto Serif CJK JP", "Yu Mincho", "MS Mincho", serif';
 
-  function vivRgb(hex, sat) { return hexToRgb(viv(hex, sat)).map(v => v / 255); }
+  // kp: fração da transformação pastel aplicada na cor final (0 = versão normal)
+  function vivRgb(hex, sat, kp = 0) { const v = viv(hex, sat); return hexToRgb(kp ? pastel(v, kp) : v).map(x => x / 255); }
   function starPts(cx, cy, R, k = 5, inner = 0.45, rot = -90) {
     const pts = [];
     for (let j = 0; j < 2 * k; j++) { const a = (rot + 180 / k * j) * Math.PI / 180, rr = j % 2 === 0 ? R : R * inner; pts.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]); }
@@ -416,20 +449,22 @@
     };
   }
 
-  function aplicarCamadas(cv, ch, side) {
+  function aplicarCamadas(cv, ch, side, emPastel) {
     const E = Olho(cv), n = E.n, r = E.r, tom = ch.tom ?? 1, espelha = side === 1 && ch.espelhar !== false;
     for (const L0 of ch.camadas) {
       const L = { ...(PADRAO_CAMADA[L0.t] || {}), ...L0 };
       if ((L.lado === "e" && side !== 0) || (L.lado === "d" && side !== 1)) continue;
       const m = L.esp && espelha ? -1 : 1, fase = espelha ? (L.fase2 || 0) : 0;
+      // na versão pastel, a cor final de cada camada passa por pastel(); os kanji só pela metade, para continuarem legíveis
+      const kp = emPastel ? (L.t === "kanji" ? 0.5 : 1) : 0;
       if (L.t === "brilho") {   // glow: alfa = pico·exp(−d²/2σ²), sem o tone
-        const sig = (L.tam ?? .6) * r * .5, gx = r + (L.x || 0) * m * r, gy = r - (L.y || 0) * r, cor = vivRgb(L.cor, L.sat ?? 1.1), k = 1 / (2 * sig * sig);
+        const sig = (L.tam ?? .6) * r * .5, gx = r + (L.x || 0) * m * r, gy = r - (L.y || 0) * r, cor = vivRgb(L.cor, L.sat ?? 1.1, kp), k = 1 / (2 * sig * sig);
         E.over(cor, i => { const x = i % n - gx, y = (i / n | 0) - gy; return L.pico * Math.exp(-(x * x + y * y) * k); });
       } else if (L.t === "borda") {   // rim: borda escura esfumada, sem o tone
-        const cor = vivRgb(L.cor, 1.1), w = (L.w ?? .1) * r, k = 1 / (2 * w * w);
+        const cor = vivRgb(L.cor, 1.1, kp), w = (L.w ?? .1) * r, k = 1 / (2 * w * w);
         E.over(cor, i => { const x = i % n - r, y = (i / n | 0) - r, d = r - Math.sqrt(x * x + y * y); return L.pico * Math.exp(-d * d * k); });
       } else if (L.t === "setores") {   // Doma: setores em arco-íris pastel
-        const cs = (L.cores || ["#F6A8D8", "#F8E07A", "#A8EE9A", "#8ADCF2", "#C8A8F4", "#F6A8D8"]).map(c => vivRgb(c, 1.0)), st = cs.map((_, i) => 360 * i / (cs.length - 1));
+        const cs = (L.cores || ["#F6A8D8", "#F8E07A", "#A8EE9A", "#8ADCF2", "#C8A8F4", "#F6A8D8"]).map(c => vivRgb(c, 1.0, kp)), st = cs.map((_, i) => 360 * i / (cs.length - 1));
         E.over(i => {
           const x = i % n - r, y = (i / n | 0) - r; let a = (Math.atan2(-y, x) * 180 / Math.PI + 360) % 360; if (m < 0) a = (180 - a + 360) % 360;
           let j = 0; while (j < st.length - 2 && a > st[j + 1]) j++;
@@ -444,18 +479,18 @@
         const desf = L.desf ?? .03;
         if (desf > 0) blurAlpha(mc, desf * r);
         const a = c.getImageData(0, 0, n, n).data, k = (L.pico ?? .5) * (L.forte ? 1 : tom) / 255;
-        E.over(vivRgb(L.cor, L.sat ?? 1.0), i => a[i * 4 + 3] * k);
+        E.over(vivRgb(L.cor, L.sat ?? 1.0, kp), i => a[i * 4 + 3] * k);
       }
     }
     E.fim();
   }
 
   // ---------- arco no topo (OKLCH), de make_themes.py ----------
-  function desenharArco(ctx, n, arc) {
+  function desenharArco(ctx, n, arc, T = c => c) {
     const r = n / 2, R2 = 1.75 * r, off = arc.off ?? .3, soft = arc.soft ?? .35;
     const lin = u => u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4, delin = u => u <= 0.0031308 ? 12.92 * u : 1.055 * Math.max(0, u) ** (1 / 2.4) - 0.055;
     const lab = hex => {
-      const [r_, g_, b_] = hexToRgb(viv(hex)).map(v => lin(v / 255));
+      const [r_, g_, b_] = hexToRgb(T(viv(hex))).map(v => lin(v / 255));
       const l = Math.cbrt(0.4122214708 * r_ + 0.5363325363 * g_ + 0.0514459929 * b_), m = Math.cbrt(0.2119034982 * r_ + 0.6806995451 * g_ + 0.1073969566 * b_), s = Math.cbrt(0.0883024619 * r_ + 0.2817188376 * g_ + 0.6299787005 * b_);
       return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
     };
@@ -526,7 +561,11 @@
   }
   const BROWN = "#4A2C1E";
 
-  function drawPage(P, page, eyeImg) {
+  /* eyeImg(ch, lado, pastel) devolve a imagem de um olho.
+   * Versão de cada personagem (ch.versao): "normal", "pastel" ou "metade" (em cada linha, os 3 primeiros
+   * pares saem normais e os 3 últimos em pastel, como na linha dividida).
+   * o.lab: folha para laboratório de foto (21×30 cm), com o aviso de imprimir sem cortar e sem ajustar. */
+  function drawPage(P, page, eyeImg, o = {}) {
     // No script Python (ReportLab), o espaçamento de 0,8 pt do nome do personagem continua valendo para
     // os textos seguintes da página (rótulos 12MM/10MM e régua). Reproduzido aqui para o PDF sair igual.
     // Os textos centralizados usam a largura sem o espaçamento, como o drawCentredString do ReportLab.
@@ -539,7 +578,9 @@
     if (page.title) P.text(page.title, W - 6, 11.6, { font: "Fredoka", size: 13, color: BROWN, align: "right" });
     if (page.total > 1) P.text(`folha ${page.index} de ${page.total}`, W - 6, 15.2, { font: "Quicksand", size: 7.5, color: BROWN, align: "right" });
     page.blocks.forEach(({ ch, y }) => {
-      const hc = ch.band;
+      const versao = ch.versao || "normal";
+      // a faixa do nome e a etiqueta de tamanho acompanham a versão (no "metade e metade" ficam na normal)
+      const hc = versao === "pastel" ? faixaPastel(ch.band) : ch.band;
       // faixa do nome
       const x0 = 6, x1 = W - 6, hgt = 8;
       P.band(x0, y, x1 - x0, hgt, hc);
@@ -566,8 +607,14 @@
         // linha dividida: os 3 primeiros pares são de um personagem e os 3 últimos do outro
         CENTERS.forEach(([a, b], i) => {
           const c = ch._metades ? ch._metades[i < 3 ? 0 : 1] : ch;
-          P.eye(eyeImg(c, 0), a - abre, cy, s); P.eye(eyeImg(c, 1), b + abre, cy, s);
+          const p = versao === "pastel" || (versao === "metade" && i >= 3);
+          P.eye(eyeImg(c, 0, p), a - abre, cy, s); P.eye(eyeImg(c, 1, p), b + abre, cy, s);
         });
+        // "metade e metade": etiqueta discreta acima do 4º par da primeira linha
+        if (versao === "metade" && k === 0) {
+          const xm = (CENTERS[3][0] + CENTERS[3][1]) / 2, t = "pastel";
+          P.text(t, xm - P.textWidth(t, "Quicksand", 6) / 2, yy - 0.9, { font: "Quicksand", size: 6, color: corFaixa(hc, (xm - x0) / (x1 - x0)) });
+        }
         yy += s + (k < rows.length - 1 ? 3.5 : 5);
       });
     });
@@ -577,7 +624,7 @@
     for (let i = 0; i <= 50; i++) { const h = (i % 10 === 0 ? 3 : i % 5 === 0 ? 1.8 : 1); P.line(rx + i, ry, rx + i, ry - h, "#333333", 0.3 * PT); }
     for (let i = 0; i <= 50; i += 10) centro(String(i / 10), rx + i, ry + 2.6, { font: "Quicksand", size: 6, color: "#333333" });
     P.text("cm", rx + 52, ry + 0.8, { font: "Quicksand", size: 6, color: "#333333", charSpace: resto });
-    P.text("Imprima em TAMANHO REAL (100%), sem 'ajustar à página'.", rx + 62, ry - 0.8, { font: "Quicksand", size: 7.2, color: "#333333", charSpace: resto });
+    P.text(o.lab ? "Imprimir em tamanho real, sem cortar e sem ajustar." : "Imprima em TAMANHO REAL (100%), sem 'ajustar à página'.", rx + 62, ry - 0.8, { font: "Quicksand", size: 7.2, color: "#333333", charSpace: resto });
     P.text("Confira com uma régua: a linha ao lado deve medir exatamente 5 cm.", rx + 62, ry + 2.4, { font: "Quicksand", size: 7.2, color: "#333333", charSpace: resto });
   }
 
@@ -599,7 +646,7 @@
     return [[0, lighten(hc, .16)], [.3, hc], [.7, hc], [1, lighten(hc, .16)]];
   }
   function bandCanvas(hc) {
-    const c = makeCanvas(1200, 48), x = c.getContext("2d"), g = x.createLinearGradient(0, 0, 1200, 0);
+    const c = makeCanvas(1200, 48), x = c.getContext("2d", { alpha: false }), g = x.createLinearGradient(0, 0, 1200, 0);
     bandStops(hc).forEach(([t, cor]) => g.addColorStop(t, cor));
     x.fillStyle = g; x.fillRect(0, 0, 1200, 48); return c;
   }
@@ -662,9 +709,74 @@
     }
   }
 
+  // ---------- imagens sem perda e sem alfa ----------
+  // PNG RGB de 8 bits (sem canal alfa), filtro Paeth, com pHYs opcional (resolução gravada no arquivo).
+  // O jsPDF embute um PNG RGB direto no PDF (FlateDecode, sem SMask).
+  const CRC_TAB = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function pngChunk(tipo, dados) {
+    const out = new Uint8Array(12 + dados.length), dv = new DataView(out.buffer);
+    dv.setUint32(0, dados.length);
+    for (let i = 0; i < 4; i++) out[4 + i] = tipo.charCodeAt(i);
+    out.set(dados, 8);
+    let crc = 0xFFFFFFFF; for (let i = 4; i < 8 + dados.length; i++) crc = CRC_TAB[(crc ^ out[i]) & 255] ^ (crc >>> 8);
+    dv.setUint32(8 + dados.length, (crc ^ 0xFFFFFFFF) >>> 0);
+    return out;
+  }
+  async function pngRGB(canvas, dpi = 0) {
+    if (typeof CompressionStream === "undefined") throw new Error("Este navegador não tem CompressionStream.");
+    const w = canvas.width, h = canvas.height, ctx = canvas.getContext("2d"), lw = w * 3;
+    const cs = new CompressionStream("deflate"), wr = cs.writable.getWriter(), saida = new Response(cs.readable).arrayBuffer();
+    const FAIXA = Math.max(1, Math.floor(4194304 / w));   // lê ~4 milhões de pixels por vez
+    let ant = new Uint8Array(lw), lin = new Uint8Array(lw);
+    for (let y0 = 0; y0 < h; y0 += FAIXA) {
+      const n = Math.min(FAIXA, h - y0), d = ctx.getImageData(0, y0, w, n).data, buf = new Uint8Array(n * (1 + lw));
+      for (let y = 0; y < n; y++) {
+        for (let i = y * w * 4, j = 0; j < lw; i += 4, j += 3) { lin[j] = d[i]; lin[j + 1] = d[i + 1]; lin[j + 2] = d[i + 2]; }
+        const o = y * (1 + lw) + 1; buf[o - 1] = 4;   // Paeth
+        for (let j = 0; j < lw; j++) {
+          const a = j >= 3 ? lin[j - 3] : 0, b = ant[j], c = j >= 3 ? ant[j - 3] : 0, p = a + b - c;
+          const pa = p > a ? p - a : a - p, pb = p > b ? p - b : b - p, pc = p > c ? p - c : c - p;
+          buf[o + j] = (lin[j] - (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255;
+        }
+        const t = ant; ant = lin; lin = t;
+      }
+      await wr.write(buf);
+    }
+    await wr.close();
+    const idat = new Uint8Array(await saida), ihdr = new Uint8Array(13), dv = new DataView(ihdr.buffer);
+    dv.setUint32(0, w); dv.setUint32(4, h); ihdr.set([8, 2, 0, 0, 0], 8);   // 8 bits, RGB, sem entrelaçamento
+    const partes = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), pngChunk("IHDR", ihdr)];
+    if (dpi) {
+      const ph = new Uint8Array(9), pv = new DataView(ph.buffer), ppm = Math.round(dpi / 0.0254);
+      pv.setUint32(0, ppm); pv.setUint32(4, ppm); ph[8] = 1;   // pixels por metro
+      partes.push(pngChunk("pHYs", ph));
+    }
+    partes.push(pngChunk("IDAT", idat), pngChunk("IEND", new Uint8Array(0)));
+    const out = new Uint8Array(partes.reduce((s, p) => s + p.length, 0));
+    partes.reduce((pos, p) => (out.set(p, pos), pos + p.length), 0);
+    return out;
+  }
+  // JPEG qualidade 1,0 com a densidade JFIF em DPI (o navegador grava 1:1 sem unidade)
+  async function jpegDPI(canvas, dpi) {
+    const blob = await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error("toBlob falhou")), "image/jpeg", 1.0));
+    const u = new Uint8Array(await blob.arrayBuffer());
+    if (u[2] === 0xFF && u[3] === 0xE0 && String.fromCharCode(...u.subarray(6, 11)) === "JFIF\0") {
+      u[13] = 1; u[14] = dpi >> 8; u[15] = dpi & 255; u[16] = dpi >> 8; u[17] = dpi & 255;
+      return u;
+    }
+    const app0 = new Uint8Array([0xFF, 0xE0, 0, 16, 0x4A, 0x46, 0x49, 0x46, 0, 1, 1, 1, dpi >> 8, dpi & 255, dpi >> 8, dpi & 255, 0, 0]);
+    const out = new Uint8Array(u.length + app0.length);
+    out.set(u.subarray(0, 2)); out.set(app0, 2); out.set(u.subarray(2), 2 + app0.length);
+    return out;
+  }
+  // olho de saída: canvas opaco, fundo branco, EYE_PX × EYE_PX
+  const chaveOlho = (ch, side, p) => { const s = sideMatters(ch) ? side : 0; return [ch._id + "_" + s + (p ? "_p" : "") + "_" + (ch._v || 0), s]; };
+  const olhoSaida = (ch, s, p) => renderEye(ch, s, EYE_PX, { background: "#FFFFFF", pastel: p });
+
   // ---------- PDF ----------
   // Sem nenhuma transparência (sem GState, sem imagem com alfa): drivers de jato de tinta "achatam"
   // camadas semitransparentes em degraus e aparecem listras nos esfumados.
+  // Cada olho entra como PNG RGB de 1200 × 1200 px, recortado por um círculo vetorial do diâmetro exato.
   async function buildPDF(chars, opts, onProgress) {
     const { jsPDF } = window.jspdf, A = window.SININT_ASSETS;
     const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
@@ -675,12 +787,10 @@
     const logo = await logoCanvas(), selo = await seloCanvas();
     const pages = paginate(chars, opts);
     const cache = new Map(), bands = new Map();
-    let done = 0; const total = chars.length;
-    const eyeImg = (ch, side) => {
-      const s = sideMatters(ch) ? side : 0, key = ch._id + "_" + s;
-      if (!cache.has(key)) cache.set(key, { key, data: renderEye(ch, s, EYE_PX, { background: "#FFFFFF" }).toDataURL("image/jpeg", 0.95) });
-      return cache.get(key);
-    };
+    const eyeImg = (ch, side, p) => cache.get(chaveOlho(ch, side, p)[0]);
+    // o desenho da folha é síncrono e a codificação PNG não: antes de cada folha, uma passada "a seco"
+    // lista os olhos e faixas que ela usa, e eles são codificados antes do desenho de verdade
+    const seco = new Proxy({}, { get: (_, k) => k === "textWidth" ? () => 0 : k === "band" ? (x, y, w, h, hc) => { if (!bands.has(hc)) bands.set(hc, null); } : () => { } });
     const P = {
       logo, logoRatio: logo.width / logo.height, selo, seloRatio: selo ? selo.width / selo.height : 1,
       // logo e selo entram como vetor (cores sólidas), direto dos SVGs de logo.js
@@ -691,9 +801,8 @@
       },
       textWidth(t, font, size, bold) { doc.setFont(font, bold ? "bold" : "normal"); doc.setFontSize(size); return doc.getTextWidth(t); },
       band(x, y, w, h, hc) {
-        if (!bands.has(hc)) bands.set(hc, bandCanvas(hc).toDataURL("image/jpeg", 0.95));
         doc.saveGraphicsState(); doc.roundedRect(x, y, w, h, h / 2, h / 2, null); doc.clip(); doc.discardPath();
-        doc.addImage(bands.get(hc), "JPEG", x, y, w, h, "band" + hc); doc.restoreGraphicsState();
+        doc.addImage(bands.get(hc), "PNG", x, y, w, h, "band" + hc); doc.restoreGraphicsState();
       },
       // pesponto branco a 42% sobre a faixa: como a faixa é um degradê, o contorno é desenhado em fatias
       // verticais (recorte), cada uma com a cor já misturada; fatias vizinhas da mesma cor se juntam
@@ -719,16 +828,22 @@
       eye(img, cx, cy, d) {
         const r = d / 2;
         doc.saveGraphicsState(); doc.circle(cx, cy, r, null); doc.clip(); doc.discardPath();
-        doc.addImage(img.data, "JPEG", cx - r, cy - r, d, d, img.key); doc.restoreGraphicsState();
+        doc.addImage(img.data, "PNG", cx - r, cy - r, d, d, img.key); doc.restoreGraphicsState();
       },
       line(x1, y1, x2, y2, color, w) { doc.setDrawColor(color); doc.setLineWidth(w); doc.line(x1, y1, x2, y2); },
     };
     for (let i = 0; i < pages.length; i++) {
       if (i) doc.addPage();
+      const faltam = new Map();
+      drawPage(seco, pages[i], (ch, side, p) => { const [key, s] = chaveOlho(ch, side, p); if (!cache.has(key)) faltam.set(key, [ch, s, p]); });
+      for (const [key, [ch, s, p]] of faltam) {
+        cache.set(key, { key, data: await pngRGB(olhoSaida(ch, s, p)) });
+        await new Promise(r => setTimeout(r, 0));   // deixa a tela respirar
+      }
+      for (const [hc, v] of bands) if (!v) bands.set(hc, await pngRGB(bandCanvas(hc)));
       drawPage(P, pages[i], eyeImg);
-      done = Math.min(total, done + pages[i].blocks.length);
       if (onProgress) onProgress(i + 1, pages.length);
-      await new Promise(r => setTimeout(r, 0));   // deixa a tela respirar
+      await new Promise(r => setTimeout(r, 0));
     }
     const temas = [...new Set(chars.map(c => c.theme))];
     const titulo = opts.title || (temas.length === 1 ? "Olhinhos " + temas[0] : "Olhinhos");
@@ -736,22 +851,13 @@
     return doc;
   }
 
-  // ---------- prévia da folha em canvas ----------
-  function drawPreview(canvas, page, scale) {
-    const ctx = canvas.getContext("2d"), A = window.SININT_ASSETS;
-    canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
-    const eyes = new Map();
-    const eyeImg = (ch, side) => {
-      const s = sideMatters(ch) ? side : 0, key = ch._id + "_" + s + "_" + (ch._v || 0);
-      if (!eyes.has(key)) eyes.set(key, renderEye(ch, s, Math.max(48, Math.round(12 * scale * 2))));
-      return eyes.get(key);
-    };
+  // ---------- folha em canvas (prévia e PNG/JPEG) ----------
+  // recortar: recorta cada olho num círculo do diâmetro exato (os olhos de saída são quadrados opacos)
+  function painelCanvas(ctx, logo, selo, recortar) {
     const fontCss = (o) => `${o.bold ? 700 : (o.font === "Fredoka" ? 600 : 500)} ${o.size * PT}px ${o.font === "Fredoka" ? "SinintFredoka" : "SinintQuicksand"}`;
-    const P = {
-      logo: drawPreview._logo, logoRatio: drawPreview._logo ? drawPreview._logo.width / drawPreview._logo.height : 1,
-      selo: drawPreview._selo, seloRatio: drawPreview._selo ? drawPreview._selo.width / drawPreview._selo.height : 1,
+    return {
+      logo, logoRatio: logo ? logo.width / logo.height : 1,
+      selo, seloRatio: selo ? selo.width / selo.height : 1,
       image(img, x, y, w, h) { ctx.drawImage(img, x, y, w, h); },
       text(t, x, y, o) {
         ctx.font = fontCss(o); ctx.fillStyle = o.color; ctx.textAlign = o.align || "left"; ctx.textBaseline = "alphabetic";
@@ -770,10 +876,64 @@
       },
       poly(pts, color, alpha) { ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); ctx.restore(); },
       pill(x, y, w, h, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill(); },
-      eye(img, cx, cy, d) { ctx.drawImage(img, cx - d / 2, cy - d / 2, d, d); },
+      eye(img, cx, cy, d) {
+        if (!recortar) { ctx.drawImage(img, cx - d / 2, cy - d / 2, d, d); return; }
+        ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, d / 2, 0, Math.PI * 2); ctx.clip();
+        ctx.drawImage(img, cx - d / 2, cy - d / 2, d, d); ctx.restore();
+      },
       line(x1, y1, x2, y2, color, w) { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); },
     };
-    drawPage(P, page, eyeImg);
+  }
+
+  // prévia na tela (olhos menores, para ser rápida)
+  function drawPreview(canvas, page, scale) {
+    const ctx = canvas.getContext("2d");
+    canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    const eyes = new Map();
+    const eyeImg = (ch, side, p) => {
+      const [key, s] = chaveOlho(ch, side, p);
+      if (!eyes.has(key)) eyes.set(key, renderEye(ch, s, Math.max(48, Math.round(12 * scale * 2)), { pastel: p }));
+      return eyes.get(key);
+    };
+    drawPage(painelCanvas(ctx, drawPreview._logo, drawPreview._selo, false), page, eyeImg);
+  }
+
+  /* Folhas em imagem a 600 DPI, sem redimensionar nada:
+   *   "png": A4 inteiro (210 × 297 mm = 4961 × 7016 px), PNG RGB sem perda;
+   *   "lab": 21 × 30 cm (4961 × 7087 px) para laboratório de foto, JPEG qualidade 1,0, layout A4 centralizado.
+   * Devolve um Uint8Array por folha. */
+  async function buildImagens(chars, opts, formato, onProgress) {
+    await carregarKanji();
+    const logo = await logoCanvas(), selo = await seloCanvas();
+    const S = DPI / 25.4, lab = formato === "lab";
+    const largura = Math.round(W * S), altura = Math.round((lab ? 300 : H) * S);
+    const ox = (largura - W * S) / 2, oy = (altura - H * S) / 2;
+    const pages = paginate(chars, opts), saidas = [];
+    // olhos de 1200 px pesam 5,8 MB cada: guarda só os mais recentes (um bloco usa no máximo 8)
+    const cache = new Map();
+    const eyeImg = (ch, side, p) => {
+      const [key, s] = chaveOlho(ch, side, p);
+      if (cache.has(key)) { const v = cache.get(key); cache.delete(key); cache.set(key, v); return v; }
+      const cv = olhoSaida(ch, s, p); cache.set(key, cv);
+      if (cache.size > 12) { const velho = cache.keys().next().value; cache.get(velho).width = 0; cache.delete(velho); }
+      return cv;
+    };
+    for (let i = 0; i < pages.length; i++) {
+      const cv = makeCanvas(largura, altura), ctx = cv.getContext("2d", { alpha: false, willReadFrequently: true });
+      if (!ctx) throw new Error("canvas grande demais para este navegador");
+      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, largura, altura);
+      ctx.setTransform(S, 0, 0, S, ox, oy);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+      drawPage(painelCanvas(ctx, logo, selo, true), pages[i], eyeImg, { lab });
+      saidas.push(lab ? await jpegDPI(cv, DPI) : await pngRGB(cv, DPI));
+      cv.width = cv.height = 0;   // libera a memória da folha
+      if (onProgress) onProgress(i + 1, pages.length);
+      await new Promise(r => setTimeout(r, 0));
+    }
+    cache.forEach(c => { c.width = 0; });
+    return saidas;
   }
 
   function loadImage(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
@@ -788,5 +948,5 @@
     return kanjiPronto;
   }
 
-  window.Olhos = { renderEye, paginate, buildPDF, drawPreview, loadImage, logoCanvas, seloCanvas, carregarKanji, bandStops, FORMAS, viv, sortKey, blockHeight, W, H, SPARK, GALAXY_DOTS };
+  window.Olhos = { renderEye, paginate, buildPDF, buildImagens, drawPreview, loadImage, logoCanvas, seloCanvas, carregarKanji, bandStops, FORMAS, viv, pastel, faixaPastel, sortKey, blockHeight, W, H, DPI, EYE_PX, SPARK, GALAXY_DOTS };
 })();
