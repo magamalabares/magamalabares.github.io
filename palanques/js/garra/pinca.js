@@ -259,14 +259,14 @@
   }
 
   // ---------------- haste em T e furo do palanque
-  function perfilT(rod, folga = 0) {
+  function perfilT(rod, folga = 0, junta = 'Miter') {
     // em XY: aba para +y (frente, lado da boneca), nervura para -y; centro da caixa em (0,0)
     const T = medidasT(rod), h2 = T.tot / 2;
     const aba = [[-T.aba / 2, h2 - T.abaT], [T.aba / 2, h2 - T.abaT], [T.aba / 2, h2], [-T.aba / 2, h2]];
     const n2 = T.nerv / 2;
     const nerv = [[-n2, -h2 + T.ch], [-n2 + T.ch, -h2], [n2 - T.ch, -h2], [n2, -h2 + T.ch], [n2, h2 - T.abaT + 0.01], [-n2, h2 - T.abaT + 0.01]];
     let cs = new M.CrossSection([aba]).add(new M.CrossSection([nerv]));
-    if (folga) cs = cs.offset(folga, 'Miter', 10);
+    if (folga) cs = cs.offset(folga, junta, 10, 32);
     return cs;
   }
   // haste deitada (aba na mesa), ao longo de x, com as orelhas redondas nas pontas
@@ -296,6 +296,52 @@
     fatias.push(base.offset(ch + 0.5, 'Miter', 10).extrude(1).translate([0, -off, ztopo]));
     return M.Manifold.union([m, ...fatias]);
   }
+  // ---------------- pé da haste nas bases finas (no lugar da torrinha quadrada com 4 aletas)
+  // Todos afinam para cima (imprimem sem suporte) e deixam o furo em T inteiro dentro do pé.
+  // Medidas da haste de 4 mm; na de 5 mm tudo escala 1,25×.
+  const PES = {
+    discreto: { nome: 'Discreto', parede: 1.6, chanfro: 0.4, saia: 1.8 },              // cantos redondos, saia côncava
+    elegante: { nome: 'Elegante', parede: 1.6, chanfro: 0.4, saia: 2.0, fSaia: 0.6 },  // cantos vivos, saia em parábola
+    trompete: { nome: 'Trompete', dTopo: 12, dBase: 20, borda: 0.8, fSaia: 0.7 },       // redondo, abre em curva côncava
+  };
+  const PASSO_PE = 0.12; // altura de cada fatia das curvas (a camada da impressão)
+  // pilha de fatias: recuo(z) diz quanto o contorno entra (negativo) ou sai (positivo) em relação ao corpo
+  function empilhar(corpo, h, folgaDe, juntaSaia) {
+    const n = Math.max(1, Math.ceil(h / PASSO_PE)), partes = [];
+    for (let k = 0; k < n; k++) {
+      const z0 = (k * h) / n, z1 = ((k + 1) * h) / n, d = folgaDe(z1); // usa o topo da fatia: nada passa da curva para fora
+      const cs = Math.abs(d) < 1e-4 ? corpo : corpo.offset(d, d > 0 ? juntaSaia : 'Miter', 10, 32);
+      if (cs.area() > 0.01) partes.push(cs.extrude(z1 - z0 + (k < n - 1 ? 0.005 : 0)).translate([0, 0, z0]));
+    }
+    return M.Manifold.union(partes);
+  }
+  function torre(rod, altura, off, tipo = peAtual()) {
+    const T = medidasT(rod), s = T.s, pe = PES[tipo] || PES.elegante, h = altura;
+    let m;
+    if (tipo === 'trompete') {
+      // perfil (raio, z) girado em volta do eixo da haste
+      const rT = (pe.dTopo / 2) * s, rB = (pe.dBase / 2) * s, b = Math.min(pe.borda * s, h * 0.3), hs = h * pe.fSaia, pts = [[0, 0]];
+      const N = 48;
+      for (let k = 0; k <= N; k++) { const z = (k / N) * hs, t = 1 - z / hs; pts.push([rT + (rB - rT) * t * t, z]); }
+      for (let k = 0; k <= 16; k++) { const a = (k / 16) * Math.PI / 2; pts.push([rT - b + b * Math.cos(a), h - b + b * Math.sin(a)]); }
+      pts.push([0, h]);
+      m = new M.CrossSection([pts]).revolve(96);
+    } else {
+      const junta = tipo === 'discreto' ? 'Round' : 'Miter';
+      const corpo = perfilT(rod, BASE.folgaEncaixe + pe.parede * s, junta);
+      const ch = pe.chanfro * s, sa = pe.saia * s;
+      const hs = tipo === 'discreto' ? Math.min(sa, h * 0.4) : h * pe.fSaia;
+      const curva = tipo === 'discreto'
+        ? z => { const r = hs, u = Math.min(z, r); return r - Math.sqrt(Math.max(0, r * r - (r - u) * (r - u))); } // quarto de círculo côncavo
+        : z => { const t = Math.max(0, 1 - z / hs); return sa * t * t; };                                    // parábola tangente à parede
+      const saia = empilhar(corpo, hs, curva, 'Round');
+      const meio = corpo.extrude(Math.max(0.01, h - hs - ch) + 0.005).translate([0, 0, hs - 0.005]);
+      const topo = empilhar(corpo, ch, z => -z, 'Miter').translate([0, 0, h - ch]);
+      m = M.Manifold.union([saia, meio, topo]);
+      corpo.delete?.();
+    }
+    return m.translate([0, -off, 0]);
+  }
   // lado da torrinha quadrada das bases finas (cabe o furo em T com 1,9 mm de parede)
   const torreLado = rod => { const T = medidasT(rod); return Math.max(T.aba, T.tot) + 2 * BASE.folgaEncaixe + 2 * 1.9; };
   const meiaFuro = rod => { const T = medidasT(rod); return (Math.max(T.aba, T.tot) + 2 * BASE.folgaEncaixe) / 2; };
@@ -311,7 +357,8 @@
   };
   const estiloAtual = () => radio('estiloGarra', ESTILOS, 'coracao');
   const firmezaAtual = () => radio('firmezaGarra', FIRMEZAS, 'firme');
-  // lembra a escolha de estilo e firmeza
+  const peAtual = () => radio('peHaste', PES, 'elegante');
+  // lembra a escolha de estilo, firmeza e pé da haste
   if (typeof document !== 'undefined') {
     const CH = 'sinint-pinca-escolha';
     const aplicar = () => {
@@ -323,13 +370,13 @@
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', aplicar) : aplicar();
     document.addEventListener('change', ev => {
       const n = ev.target && ev.target.name;
-      if (n !== 'estiloGarra' && n !== 'firmezaGarra') return;
-      try { localStorage.setItem(CH, JSON.stringify({ estiloGarra: estiloAtual(), firmezaGarra: firmezaAtual() })); } catch { }
+      if (n !== 'estiloGarra' && n !== 'firmezaGarra' && n !== 'peHaste') return;
+      try { localStorage.setItem(CH, JSON.stringify({ estiloGarra: estiloAtual(), firmezaGarra: firmezaAtual(), peHaste: peAtual() })); } catch { }
     });
   }
   let atual = null, emCurso = null, aguardando = [];
   const api = {
-    ESTILOS, FIRMEZAS, BASE, init, layout, corte2D, meiaPeca, afinar, garra3D, perfilT, hasteDeitada, hasteEmPe, furoT, torreLado, meiaFuro, medidasT,
+    ESTILOS, FIRMEZAS, BASE, init, layout, corte2D, meiaPeca, afinar, garra3D, perfilT, hasteDeitada, hasteEmPe, furoT, torreLado, meiaFuro, medidasT, PES, torre, peAtual,
     usarSimulador(fn) { simular = fn; },
     onUpdate: null,
     get pendente() { return !!emCurso; },

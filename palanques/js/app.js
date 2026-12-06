@@ -28931,7 +28931,7 @@ void main() {
           ]).extrude(Xe).rotate([90, 0, 0]).translate([0, Xe / 2, 0]);
           Re.push(Me.rotate([0, 0, 45 + 90 * k]))
         }
-        y = y.add(c([Le, ...Re]).translate([0, -X, x - .01]))
+        y = y.add(globalThis.SinintPinca.torre(I.rod, ne + .01, X).translate([0, 0, x - .01]))
       }
       return {
         m: y.subtract(globalThis.SinintPinca.furoT(I.rod, ae, W, X, N)),
@@ -29164,7 +29164,7 @@ void main() {
         for (let Oe of document.querySelectorAll("input[name=segura]")) Oe.disabled = !ve[Oe.value];
         ve[f("segura")] || h("segura", M.garra ? "garra" : "pes");
         let ge = f("segura");
-        e("opGarra").hidden = ge !== "garra", e("opCentral").hidden = ge !== "central", e("opPes").hidden = ge !== "pes", e("pecasGarra").hidden = ge !== "garra", e("nomeAno").hidden = f("selo") !== "peca", e("avisoTema").hidden = !(dp(f("modelo")) && ["8", "10"].includes(f("tam")))
+        e("opGarra").hidden = ge !== "garra", e("opCentral").hidden = ge !== "central", e("opPes").hidden = ge !== "pes", e("pecasGarra").hidden = ge !== "garra", e("nomeAno").hidden = f("selo") !== "peca", e("avisoTema").hidden = !(dp(f("modelo")) && ["8", "10"].includes(f("tam"))), typeof marcarVistas == "function" && marcarVistas()
       },
       p = function() {
         try {
@@ -29287,13 +29287,37 @@ void main() {
           let M = z();
           p();
           let ve = S(M);
-          if (r(ve), e("baixar").disabled = !!ve, e("baixarStl").disabled = !!ve, ve) return;
+          if (r(ve), e("baixar").disabled = !!ve, ["baixarStl", "baixarGar", "baixarHas"].forEach(k => e(k).disabled = !!ve), ve) return;
           let ge = we.montar(M, !1),
             Oe = jt[M.tam],
-            Se = [
-              [ie(ge.m), B.ruby]
-            ],
-            yt = ge.info.zt + 10;
+            Se = [],
+            yt = ge.info.zt + 10,
+            pv = vistaPrevia(M.segura), // SinintVista: peça sozinha, como vai para a mesa
+            pd = null;
+          if (pv !== "tudo") {
+            let pc = pecaSo(pv, M, ge),
+              bb = pc.boundingBox(),
+              pt = pc.translate([-(bb.min[0] + bb.max[0]) / 2, -(bb.min[1] + bb.max[1]) / 2, -bb.min[2]]);
+            Se.push([ie(pt), B.ruby]), pt.delete?.(), pc !== ge.m && pc.delete?.();
+            pd = bb.max.map((v, k) => v - bb.min[k]);
+            M.segura === "garra" && globalThis.SinintPinca.mostrar();
+            $(Se), ge.m.delete?.();
+            {
+              let rr = Math.hypot(...pd) / 2, ck = "v:" + pv + ":" + Math.round(rr);
+              if (w && ck !== fe) {
+                fe = ck;
+                let dd = rr * 4.3 + 4;
+                T.target.set(0, 0, pd[2] / 2), w.position.set(dd * .6, -dd * .7, pd[2] / 2 + dd * .38), w.far = dd * 8, w.updateProjectionMatrix()
+              }
+            }
+            ue(M, we.selo(M.selo.modo, M.modelo, M.tam, M.selo.nome, M.selo.ano)), be(M, ge.info);
+            let mm = v => String(Math.round(v * 10) / 10).replace(".", ",");
+            e("dims").innerHTML = "";
+            let N = document.createElement("div"), X = document.createElement("b");
+            N.append({ palanque: "Palanque", garra: "Garra", haste: "Haste" }[pv] + ": "), X.textContent = pd.map(mm).join(" × ") + " mm", N.append(X), e("dims").append(N);
+            return
+          }
+          Se.push([ie(ge.m), B.ruby]);
           if (M.segura === "garra") {
             Se.push([ie(we.hasteEmPe(M.tam, ge.info.zt - ge.info.prof, ge.info.L, ge.info.off)), B.ruby]);
             let N = we.garra(M.tam, M.pescD, ge.info.off);
@@ -29389,6 +29413,15 @@ void main() {
       },
       J = new Ur;
     H && H.add(J);
+    var vistaSel = "tudo"; // SinintVista
+    function vistaPrevia(seg) { return seg !== "garra" && (vistaSel === "garra" || vistaSel === "haste") ? "tudo" : vistaSel }
+    function pecaSo(q, M, ge) { return q === "palanque" ? ge.m : q === "garra" ? we.garra(M.tam, M.pescD, ge.info.off) : we.haste(M.tam, ge.info.L) }
+    function marcarVistas() {
+      let seg = f("segura"), v = vistaPrevia(seg);
+      for (let x of document.querySelectorAll("input[name=vista]")) x.closest("label").hidden = seg !== "garra" && (x.value === "garra" || x.value === "haste"), x.checked = x.value === v;
+      e("stlGarra").hidden = seg !== "garra"
+    }
+    for (let x of document.querySelectorAll("input[name=vista]")) x.addEventListener("change", () => { vistaSel = x.value, fe = "", marcarVistas(), ze() });
     let j = "sinint-gerador-cor";
     for (let M of document.querySelectorAll(".cores button")) M.addEventListener("click", () => _(M.dataset.cor));
     e("corPrev").addEventListener("input", M => _(M.target.value));
@@ -29413,7 +29446,7 @@ void main() {
         }), Ie.setup(), we = pp(Ie, {
           fredoka: ff.parse(o.buffer.slice(0)),
           nunito: ff.parse(c.buffer.slice(0))
-        }), R ? e("load").hidden = !0 : e("load").textContent = "Este aparelho n\xE3o mostra a pr\xE9via 3D, mas o gerador funciona: ajuste a ficha e baixe o .zip.", e("baixar").disabled = !1, e("baixarStl").disabled = !1, ze()
+        }), R ? e("load").hidden = !0 : e("load").textContent = "Este aparelho n\xE3o mostra a pr\xE9via 3D, mas o gerador funciona: ajuste a ficha e baixe o .zip.", e("baixar").disabled = !1, ["baixarStl", "baixarGar", "baixarHas"].forEach(k => e(k).disabled = !1), ze()
       } catch (M) {
         console.error(M), e("load").textContent = "N\xE3o consegui carregar o gerador. Recarregue a p\xE1gina."
       }
@@ -29528,26 +29561,28 @@ void main() {
       } finally {
         e("baixar").disabled = !!S(z())
       }
-    }), e("baixarStl").addEventListener("click", async () => {
+    }), [["baixarStl", "palanque"], ["baixarGar", "garra"], ["baixarHas", "haste"]].forEach(([id, q]) => e(id).addEventListener("click", async () => { // SinintVista: um .stl por peça
       let M = z(),
         ve = S(M);
       if (ve) {
         r(ve);
         return
       }
-      e("baixarStl").disabled = !0, r("Montando o palanque\u2026"), await new Promise(ge => setTimeout(ge, 40));
+      if (q !== "palanque" && M.segura !== "garra") return;
+      e(id).disabled = !0, r("Montando a peça…"), await new Promise(ge => setTimeout(ge, 40));
       try {
-        let ge = await (async () => { let s = we.montar(M, !0); if (globalThis.SinintPinca?.pendente) { r("Calculando a mola da garra\u2026"); await globalThis.SinintPinca.pronto(); s = we.montar(M, !0) } return s })(),
-          Oe = `${ct(M)}-${at()}.stl`;
-        r("Confirme o download\u2026"), await Mt(Oe, qs(ge.m), "model/stl"), r("Pronto! " + Oe)
+        let ge = await (async () => { let s = we.montar(M, !0); if (globalThis.SinintPinca?.pendente) { r("Calculando a mola da garra…"); await globalThis.SinintPinca.pronto(); s = we.montar(M, !0) } return s })(),
+          pc = pecaSo(q, M, ge),
+          Oe = q === "palanque" ? `${ct(M)}-${at()}.stl` : `${ct(M).replace(/-garra$/, "")}-${q}.stl`;
+        r("Confirme o download…"), await Mt(Oe, qs(pc), "model/stl"), r("Pronto! " + Oe)
       } catch (ge) {
         console.error(ge);
         let Oe = ge && ge.code;
-        r(Oe === "declined" ? "Download cancelado." : Oe === "rate_limited" ? "Espere um instante e tente de novo." : Oe === "host_unavailable" ? "Este app n\xE3o salva arquivos; abra no navegador do computador." : "N\xE3o deu certo: " + (ge.message || Oe || ge))
+        r(Oe === "declined" ? "Download cancelado." : Oe === "rate_limited" ? "Espere um instante e tente de novo." : Oe === "host_unavailable" ? "Este app não salva arquivos; abra no navegador do computador." : "Não deu certo: " + (ge.message || Oe || ge))
       } finally {
-        e("baixarStl").disabled = !!S(z())
+        e(id).disabled = !!S(z())
       }
-    }), st()
+    })), st()
   }
 })();
 /*! Bundled license information:

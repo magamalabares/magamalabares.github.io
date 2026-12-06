@@ -27,6 +27,12 @@
     <div class="pl-grade">
       <!-- ===================== PRÉVIA ===================== -->
       <section class="pl-vitrine" aria-label="Prévia">
+        <div class="mg-segmento pl-vistas" role="radiogroup" aria-label="O que mostrar na prévia">
+          <label><input type="radio" name="vista" value="tudo" checked><span>Montado</span></label>
+          <label><input type="radio" name="vista" value="palanque"><span>Palanque</span></label>
+          <label><input type="radio" name="vista" value="garra"><span>Garra</span></label>
+          <label><input type="radio" name="vista" value="haste"><span>Haste</span></label>
+        </div>
         <div class="pl-fig" id="fig">
           <canvas id="cv"></canvas>
           <div class="pl-load" id="load">Preparando o ateliê…</div>
@@ -79,6 +85,12 @@
               <label><input type="radio" name="firmezaGarra" value="firme" checked>Firme<small>2,3 N</small></label>
               <label><input type="radio" name="firmezaGarra" value="bemfirme">Bem firme<small>2,8 N</small></label>
             </div>
+            <p class="pl-sub">Pé da haste <small>(só nas bases finas)</small></p>
+            <div class="chips" role="radiogroup" aria-label="Pé da haste">
+              <label><input type="radio" name="peHaste" value="discreto">Discreto<small>cantos redondos</small></label>
+              <label><input type="radio" name="peHaste" value="elegante" checked>Elegante<small>saia suave</small></label>
+              <label><input type="radio" name="peHaste" value="trompete">Trompete<small>redondo</small></label>
+            </div>
             <div class="pl-mola">
               <canvas id="molaMapa" width="180" height="240" aria-label="Mapa de tensão da garra: azul folgado, vermelho mais forçado"></canvas>
               <div>
@@ -115,7 +127,7 @@
           </div>
         </fieldset>
 
-        <fieldset><legend>Peças no arquivo</legend>
+        <fieldset><legend>Peças no .zip</legend>
           <label class="mg-check"><input type="checkbox" id="pPal" checked><span>Palanque</span></label>
           <div class="pl-opcoes pl-sem-borda" id="pecasGarra">
             <label class="mg-check"><input type="checkbox" id="pGar" checked><span>Garra</span></label>
@@ -125,7 +137,14 @@
 
         <div class="pl-downloads">
           <button class="mg-botao pl-baixar" id="baixar" type="submit" disabled>Baixar .zip</button>
-          <button class="mg-botao-sec" id="baixarStl" type="button" disabled>Baixar só o .stl do palanque</button>
+          <p class="pl-sub">Ou só uma peça, em .stl</p>
+          <div class="pl-stls">
+            <button class="mg-botao-sec mg-mini-botao" id="baixarStl" type="button" disabled>Palanque</button>
+            <span class="pl-stls-garra" id="stlGarra">
+              <button class="mg-botao-sec mg-mini-botao" id="baixarGar" type="button" disabled>Garra</button>
+              <button class="mg-botao-sec mg-mini-botao" id="baixarHas" type="button" disabled>Haste</button>
+            </span>
+          </div>
           <p class="pl-status" id="status" aria-live="polite"></p>
         </div>
 

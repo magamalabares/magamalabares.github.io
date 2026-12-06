@@ -62,6 +62,7 @@
 .pl-opcoes { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 2px dashed var(--mg-borda); border-radius: 6px; }
 .pl-opcoes.pl-sem-borda { padding: 0; border: 0; }
 .pl-sub { margin: 4px 0 -4px; font-size: 14px; font-weight: 800; }
+.pl-sub small { font-weight: 400; font-size: 13px; color: var(--mg-suave); }
 .pl-dica { margin: 0; font-size: 13px; line-height: 1.45; color: var(--mg-suave); }
 .pl-ficha .mg-check small { font-size: 13px; color: var(--mg-suave); }
 
@@ -93,10 +94,20 @@
 .pl-mola .mg-mini-titulo { margin: 0 0 4px; }
 .pl-mola #molaInfo { color: var(--mg-texto); margin-bottom: 6px; }
 
+/* ---------- O que mostrar na prévia ---------- */
+.pl-vistas { margin: 10px; }
+.pl-vistas span { padding: 9px 2px; }
+
 /* ---------- Downloads ---------- */
 .pl-downloads { display: grid; gap: 8px; }
 .pl-baixar { width: 100%; padding: 14px; font-size: 17px; }
 .pl-downloads button:disabled { opacity: .45; cursor: progress; }
+.pl-stls, .pl-stls-garra { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; }
+.pl-stls { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.pl-stls:has(> .pl-stls-garra[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.pl-stls-garra { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pl-stls button { width: 100%; }
+.pl-downloads .pl-sub { margin: 8px 0 0; }
 .pl-status { margin: 0; min-height: 1.4em; font-size: 14px; color: var(--mg-suave); }
 
 .pl-guia { gap: 14px; font-size: 14px; }

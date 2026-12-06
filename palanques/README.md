@@ -23,7 +23,7 @@ js/vendor/malha.js      Delaunator + Constrainautor (malha triangular), num arqu
 testes/                 testes no Node (a página não usa)
 ```
 
-`js/app.js` é o gerador antigo (arquivo único) formatado. As únicas mudanças nele chamam `globalThis.SinintPinca` (busque por esse nome): furo do palanque, torrinha das bases finas, haste deitada e em pé, garra, afastamento da haste (`stMax`), prévia, download e textos do LEIA-ME.
+`js/app.js` é o gerador antigo (arquivo único) formatado. As únicas mudanças nele chamam `globalThis.SinintPinca` (busque por esse nome): furo do palanque, torrinha das bases finas, haste deitada e em pé, garra, afastamento da haste (`stMax`), prévia, download e textos do LEIA-ME. As marcadas com `SinintVista` (busque por esse nome) mostram cada peça sozinha na prévia (Montado, Palanque, Garra, Haste) e baixam o .stl de uma peça só.
 
 ## Como a garra funciona
 
@@ -31,6 +31,16 @@ testes/                 testes no Node (a página não usa)
 - A garra é uma chapa impressa deitada. A fenda da nervura é mais estreita que a nervura (o **aperto**). A cabeça é cortada ao meio e as duas metades só se ligam pela moldura da janela e pelo arco de trás da argola: isso é a **mola**.
 - Ao abrir, cada metade gira (abre em "V", mais atrás que na frente). Por isso a fenda da nervura é levemente **cônica**, mais estreita atrás: na haste, as paredes ficam paralelas e encostam na nervura inteira.
 - A haste entra pelo lado de baixo da garra (a face da mesa, com chanfro de 0,6 mm).
+
+## Pé da haste (bases finas)
+
+Nas bases finas o furo em T não cabe no palanque, então a haste ganha um pé em volta do furo (no lugar da antiga torrinha quadrada com 4 aletas). O pé é escolhido na ficha (`name="peHaste"`) e fica lembrado no navegador. Medidas da haste de 4 mm; na de 5 mm (25 e 30 cm) tudo escala 1,25×. Todos afinam para cima (imprimem sem suporte) e deixam o furo em T inteiro dentro do pé.
+
+- **Discreto:** contorno do T + 1,6 mm de parede, cantos redondos, chanfro de 0,4 mm no topo, saia côncava de 1,8 mm na base.
+- **Elegante** (padrão): contorno do T + 1,6 mm de parede com cantos vivos, chanfro de 0,4 mm no topo, saia em parábola que encosta na parede sem quina, abrindo 2 mm na base, nos 60% de baixo; os cantos da saia são arredondados.
+- **Trompete:** redondo, Ø 12 mm no topo com borda arredondada de 0,8 mm, abrindo em curva côncava até Ø 20 mm nos 70% de baixo.
+
+O pé fica em `torre(rod, altura, off, tipo)` no `pinca.js` (medidas em `PES`). As curvas são empilhadas em fatias de 0,12 mm, a altura da camada; o trompete é girado em volta da haste.
 
 ## Ajuste automático (pinca.js → `afinar`)
 
