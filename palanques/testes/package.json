@@ -1,0 +1,14 @@
+{
+  "name": "sinint-gerador-testes",
+  "private": true,
+  "type": "module",
+  "description": "Testes do simulador da garra-pinça (rodam no Node, fora do site).",
+  "scripts": {
+    "validar": "node validar-fea.mjs",
+    "pinca": "node testar-pinca.mjs 12 19",
+    "hastes": "node testar-hastes.mjs"
+  },
+  "dependencies": {
+    "manifold-3d": "^3.5.5"
+  }
+}

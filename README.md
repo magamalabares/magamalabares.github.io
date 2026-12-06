@@ -9,6 +9,7 @@ Repositório pessoal de utilitários: calculadoras, scripts e pequenas ferrament
 | 1 | Quanto eu ganho vendendo? Shopee (CPF) e Nuvemshop, regras de nov/2026 | [abrir](vendas/) |
 | 2 | Qual embalagem eu cadastro? Peso e medidas do pacote a partir do produto | [abrir](vendas/embalagem.html) |
 | 3 | Folha de olhinhos para amigurumi (Sinint): PDF A4, PNG a 600 DPI ou JPEG 21×30 cm com olhos em degradê nos tamanhos exatos, em versão normal, pastel ou metade e metade | [abrir](olhinhos/) |
+| 4 | Gerador de palanques (Sinint): palanque, haste em T e garra-pinça com a mola ajustada no navegador, num .zip pronto para o Bambu Studio (A1 mini) | [abrir](palanques/) |
 
 ## Estrutura
 
@@ -33,6 +34,11 @@ olhinhos/
   logo.js               ← logo e selo Sinint obrigatórios dos PDFs (SVG)
   assets-kanji.js       ← subset de Noto Serif JP Bold só com 上弦壱弐参肆伍陸 (OFL)
   app.js, assets.js, vendor/, fontes/, gerador_olhinhos_sinint.zip
+palanques/
+  index.html, palanques.css ← Nº 4 · página e estilos próprios
+  js/                   ← o gerador (three.js, manifold, garra-pinça e simulador da mola)
+  testes/               ← testes no Node: cd palanques/testes && npm install
+  README.md             ← como a garra funciona, ajuste automático e calibração
 ```
 
 Os PDFs do Nº 3 saem iguais aos de referência gerados pelos scripts Python (mesmo texto e posições, olhos iguais pixel a pixel nas prévias), inclusive detalhes do original: os personagens com quantidade dobrada ficam no fim da seção, e o espaçamento de 0,8 pt do nome vale também para os rótulos 12MM/10MM e para a régua.

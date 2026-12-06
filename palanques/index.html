@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nº 4 · Gerador de palanques · magamalabares</title>
+<meta name="description" content="Gere o palanque, a haste em T e a garra-pinça de um amigurumi (Sinint amigurumis) e baixe um .zip pronto para o Bambu Studio.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpattern id='x' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Crect width='16' height='16' fill='%23fff8ec'/%3E%3Crect width='8' height='16' fill='%23e24a60' fill-opacity='.4'/%3E%3Crect width='16' height='8' fill='%23e24a60' fill-opacity='.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23x)' stroke='%23b8865a' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='24.5' fill='%23fff8ec'/%3E%3Cpath d='M18 44V25M18 31a7 7 0 0 1 14 0V44M32 31a7 7 0 0 1 14 0V44' fill='none' stroke='%23d13c53' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Patrick+Hand&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/magamalabares.css">
+<link rel="stylesheet" href="palanques.css">
+</head>
+<body>
+<div class="mg-pagina">
+  <header class="mg-topo">
+    <a class="mg-marca" href="../">magamalabares</a>
+  </header>
+
+  <main class="mg-rotulo">
+    <div class="mg-cabeca">
+      <p class="mg-numero">Variedade Nº 4</p>
+      <h1>Gerador de palanques</h1>
+      <p class="mg-sub">Sinint amigurumis · .zip pronto para o Bambu Studio (A1 mini)</p>
+    </div>
+
+    <div class="pl-grade">
+      <!-- ===================== PRÉVIA ===================== -->
+      <section class="pl-vitrine" aria-label="Prévia">
+        <div class="pl-fig" id="fig">
+          <canvas id="cv"></canvas>
+          <div class="pl-load" id="load">Preparando o ateliê…</div>
+          <div class="pl-dims" id="dims"></div>
+          <div class="cores" role="radiogroup" aria-label="Cor da prévia">
+            <button type="button" data-cor="#b3122e" aria-label="Rubi" style="--c:#b3122e"></button><button type="button" data-cor="#f2a7b9" aria-label="Rosa" style="--c:#f2a7b9"></button><button type="button" data-cor="#b7a3e0" aria-label="Lilás" style="--c:#b7a3e0"></button><button type="button" data-cor="#9cc38f" aria-label="Verde" style="--c:#9cc38f"></button><button type="button" data-cor="#a6d0e6" aria-label="Azul" style="--c:#a6d0e6"></button><button type="button" data-cor="#f5f1ea" aria-label="Branco" style="--c:#f5f1ea"></button><button type="button" data-cor="#2b2b2f" aria-label="Preto" style="--c:#2b2b2f"></button>
+            <label class="outra" title="Outra cor"><input type="color" id="corPrev" value="#b3122e" aria-label="Outra cor da prévia">+</label>
+          </div>
+        </div>
+        <div class="pl-selo">
+          <svg id="seloSvg" viewBox="-47 -47 94 94" role="img" aria-label="Fundo do palanque com o selo"></svg>
+          <div>
+            <span class="mg-selo" id="seloTipo">selo</span>
+            <h3>Fundo do palanque</h3>
+            <p>Gravado 0,96 mm e espelhado, para ler certinho com a peça virada. Sai o maior selo que cabe.</p>
+            <p class="warn" id="seloAviso" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== FICHA ===================== -->
+      <form class="pl-ficha" id="ficha" autocomplete="off">
+        <fieldset><legend>Tamanho da boneca</legend><div class="chips" id="tamanhos" role="radiogroup" aria-label="Tamanho da boneca"></div></fieldset>
+        <fieldset><legend>Modelo</legend><div class="chips" id="modelos" role="radiogroup" aria-label="Modelo do palanque"></div></fieldset>
+        <fieldset><legend>Temáticos <small>(desenhados em Ø 6 cm e ajustados ao tamanho; imprimem sem suporte)</small></legend>
+          <div class="chips" id="tematicos" role="radiogroup" aria-label="Palanques temáticos"></div>
+          <p class="pl-dica warn" id="avisoTema" hidden>Neste tamanho a peça fica bem pequena: os detalhes mais finos podem sumir na impressão.</p>
+        </fieldset>
+
+        <fieldset><legend>Como a boneca fica presa</legend>
+          <div class="chips" id="segura" role="radiogroup" aria-label="Como segura">
+            <label><input type="radio" name="segura" value="garra">Garra<small>no pescoço</small></label>
+            <label><input type="radio" name="segura" value="central">Pino central<small>sob a saia</small></label>
+            <label><input type="radio" name="segura" value="pes">Pinos<small>nos pés</small></label>
+          </div>
+
+          <div class="pl-opcoes" id="opGarra">
+            <div class="row"><label for="garraH">Altura da garra<small>do topo do palanque ao pescoço</small></label><div class="unit"><input id="garraH" type="number" inputmode="decimal" step="0.1"><span>cm</span></div></div>
+            <div class="row"><label for="hasteH">Altura da haste<small>ponta da haste</small></label><div class="unit"><input id="hasteH" type="number" inputmode="decimal" step="0.1"><span>cm</span></div></div>
+            <label class="mg-check"><input type="checkbox" id="link" checked><span>Haste sempre 3 mm acima da garra</span></label>
+            <div class="row"><label for="pesc">Diâmetro do pescoço</label><div class="unit"><input id="pesc" type="number" inputmode="decimal" step="0.5"><span>mm</span></div></div>
+            <p class="pl-sub">Estilo da garra</p>
+            <div class="chips" role="radiogroup" aria-label="Estilo da garra">
+              <label><input type="radio" name="estiloGarra" value="coracao" checked>Coração<small>janela de coração</small></label>
+              <label><input type="radio" name="estiloGarra" value="lisa">Lisa<small>janela redonda</small></label>
+            </div>
+            <p class="pl-sub">Firmeza na haste</p>
+            <div class="chips" role="radiogroup" aria-label="Firmeza da garra">
+              <label><input type="radio" name="firmezaGarra" value="normal">Normal<small>1,8 N</small></label>
+              <label><input type="radio" name="firmezaGarra" value="firme" checked>Firme<small>2,3 N</small></label>
+              <label><input type="radio" name="firmezaGarra" value="bemfirme">Bem firme<small>2,8 N</small></label>
+            </div>
+            <div class="pl-mola">
+              <canvas id="molaMapa" width="180" height="240" aria-label="Mapa de tensão da garra: azul folgado, vermelho mais forçado"></canvas>
+              <div>
+                <p class="mg-mini-titulo">Mola da garra</p>
+                <p id="molaInfo" class="pl-dica" aria-live="polite">Calculando…</p>
+                <p class="pl-dica">Azul é folgado, vermelho é onde a garra mais trabalha. A conta roda aqui no navegador.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pl-opcoes" id="opCentral">
+            <div class="row"><label for="central">Altura do pino<small>acima do palanque</small></label><div class="unit"><input id="central" type="number" inputmode="decimal" step="0.1"><span>cm</span></div></div>
+          </div>
+
+          <div class="pl-opcoes" id="opPes">
+            <div class="row"><label for="vao">Distância entre os pés<small>de centro a centro</small></label><div class="unit"><input id="vao" type="number" inputmode="decimal" step="0.5"><span>mm</span></div></div>
+            <div class="row"><label for="pesE">Pino do pé esquerdo</label><div class="unit"><input id="pesE" type="number" inputmode="decimal" step="0.1"><span>cm</span></div></div>
+            <div class="row"><label for="pesD">Pino do pé direito</label><div class="unit"><input id="pesD" type="number" inputmode="decimal" step="0.1"><span>cm</span></div></div>
+            <label class="mg-check"><input type="checkbox" id="linkPes" checked><span>Os dois pinos com a mesma altura</span></label>
+          </div>
+
+          <label class="mg-check"><input type="checkbox" id="tampa" checked><span>Tampinha de 0,24 mm nos furos <small>(o ironing passa direto, sem manchar; abra depois)</small></span></label>
+        </fieldset>
+
+        <fieldset><legend>Selo do fundo</legend>
+          <div class="chips" role="radiogroup" aria-label="Tipo de selo">
+            <label><input type="radio" name="selo" value="peca" checked>Sinint + nome + ano</label>
+            <label><input type="radio" name="selo" value="marca">Só Sinint</label>
+            <label><input type="radio" name="selo" value="nenhum">Sem selo</label>
+          </div>
+          <div class="pl-nome-ano" id="nomeAno">
+            <input class="pl-txt" id="nome" maxlength="16" value="Jennie" aria-label="Nome do amigurumi" placeholder="Nome">
+            <input class="pl-txt" id="ano" maxlength="4" inputmode="numeric" value="2026" aria-label="Ano" placeholder="Ano">
+          </div>
+        </fieldset>
+
+        <fieldset><legend>Peças no arquivo</legend>
+          <label class="mg-check"><input type="checkbox" id="pPal" checked><span>Palanque</span></label>
+          <div class="pl-opcoes pl-sem-borda" id="pecasGarra">
+            <label class="mg-check"><input type="checkbox" id="pGar" checked><span>Garra</span></label>
+            <div class="row"><label for="pHas">Hastes<small>a segunda fica de reserva</small></label><select class="pl-select" id="pHas"><option value="0">Nenhuma</option><option value="1">1</option><option value="2" selected>2</option></select></div>
+          </div>
+        </fieldset>
+
+        <div class="pl-downloads">
+          <button class="mg-botao pl-baixar" id="baixar" type="submit" disabled>Baixar .zip</button>
+          <button class="mg-botao-sec" id="baixarStl" type="button" disabled>Baixar só o .stl do palanque</button>
+          <p class="pl-status" id="status" aria-live="polite"></p>
+        </div>
+
+        <aside class="mg-nota" id="arame" hidden><b>ARAME DOS PINOS</b><ul id="arameLista"></ul></aside>
+
+        <aside class="mg-nota"><b>BOM SABER</b><span>A haste em T e a garra-pinça foram testadas na A1 mini com bonecas de 17 a 20 cm. Nas de 25 e 30 cm, imprima só a garra e um pedaço de haste antes.</span></aside>
+
+        <details class="mg-sanfona">
+          <summary>Como imprimir na A1 mini</summary>
+          <div class="mg-sanfona-corpo pl-guia">
+            <p>Ao abrir o .3mf, escolha “Carregar apenas geometria” e ajuste cada peça em Objetos. Filamento GTMax3D PLA Speed+, seco.</p>
+            <div>
+              <p class="mg-mini-titulo">Palanque</p>
+              <ul class="mg-texto-curto">
+                <li>Camada <b>0,12 mm</b> · 2 paredes · giroide <b>15%</b></li>
+                <li>Topo: Linha monotônica · <b>15 a 20</b> camadas de topo · linha do topo <b>0,35</b></li>
+                <li>Pé de elefante <b>0</b> (senão some o miolo das letras)</li>
+                <li>Uma parede na 1ª camada · pontes espessas ligado · costura <b>Atrás</b></li>
+                <li>Ironing <b>Retilíneo</b> · <b>50 mm/s</b> · fluxo <b>18%</b> · espaçamento <b>0,15</b> · recuo 0,21 · ventilador do ironing 0</li>
+              </ul>
+            </div>
+            <div>
+              <p class="mg-mini-titulo">Haste e garra</p>
+              <ul class="mg-texto-curto">
+                <li>Preenchimento <b>100%</b> (padrão normal), sem brim, sem ironing</li>
+                <li>A haste entra pelo lado de baixo da garra (a face que ficou na mesa). Regula na mão e fica firme em qualquer altura</li>
+                <li>As orelhas redondas seguram a haste na mesa; corte depois</li>
+                <li>Haste comprida vem em arquivo próprio, já na diagonal</li>
+                <li>Bico <b>205 °C</b> · mesa <b>60 °C</b></li>
+              </ul>
+            </div>
+          </div>
+        </details>
+
+        <details class="mg-sanfona mg-letrinha">
+          <summary>Sobre o gerador</summary>
+          <div class="mg-sanfona-corpo mg-letra-miuda">
+            <p>As peças são montadas no seu navegador; nada é enviado para servidores. A conta da mola de cada combinação fica guardada neste navegador.</p>
+            <p>Bibliotecas embutidas: three.js, opentype.js e fflate (MIT), manifold-3d (Apache-2.0), Delaunator e Constrainautor (ISC), robust-predicates (Unlicense). Fontes Fredoka e Nunito (SIL OFL).</p>
+          </div>
+        </details>
+      </form>
+    </div>
+  </main>
+</div>
+
+<script src="js/assets.js"></script>
+<script src="js/garra/pinca.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
