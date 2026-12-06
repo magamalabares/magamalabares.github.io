@@ -28720,13 +28720,11 @@ void main() {
         ae = le => le.subtract(re).area() < .01 && _(le) < 3;
       N = (N || "").trim().toUpperCase(), X = (X || "").trim();
       let W = [];
-      y === "peca" && (N || X) && (I >= 44 && W.push(["Selo \xD71,5", () => w(N, X, 1.5)]), I >= 37 && W.push(["Selo \xD71,3", () => w(N, X, 1.3)], ["Selo \xD71,15", () => w(N, X, 1.15)]), W.push(["Selo", () => w(N, X)], ["Compacto", () => T(N, X)]), N && W.push(["Moeda", () => {
+      y === "peca" && (N || X) && (W.push(["Selo", () => w(N, X)], ["Compacto", () => T(N, X)]), N && W.push(["Moeda", () => {
         let le = be(re);
         return le >= 15.5 ? B(N, X, Math.min(le, 19)) : null
       }]));
       for (let [le, ne] of [
-          [10.9, "S\xF3 a marca"],
-          [9.7, "S\xF3 a marca"],
           [8.4, "S\xF3 a marca"],
           [6, "S\xF3 a marca"],
           [5, "S\xF3 a marca"]
