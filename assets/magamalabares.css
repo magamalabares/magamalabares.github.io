@@ -1,5 +1,5 @@
 /* Sementes de magamalabares · cores, fontes e componentes
-   Visual de pacote de sementes de morango: creme da flor, topo xadrez, contorno verde-folha, tracejado e letra à mão.
+   Visual de pacote de sementes de morango: papel creme, topo xadrez, contorno verde-folha, tracejado e letra à mão.
    Só o modo claro. As cores saem do cursor de morango.
    As páginas em vendas/ têm uma cópia deste arquivo embutida (funcionam sozinhas). */
 
@@ -10,22 +10,22 @@
   --mg-fonte-mono: "DM Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 
   /* morango */
-  --mg-fundo: #ffe1e7;
-  --mg-superficie: #fffdf3;
-  --mg-nota: #f6f5d9;          /* superfície 2 */
+  --mg-fundo: #efe3cf;
+  --mg-superficie: #fff8ec;
+  --mg-nota: #f6ead6;          /* superfície 2 */
   --mg-linha: #176a4e;
-  --mg-borda: #f2b8c5;         /* linha suave */
-  --mg-texto: #4a1a29;
-  --mg-suave: #84495a;
-  --mg-destaque: #cf0038;      /* morango */
-  --mg-logo: #f0134d;
+  --mg-borda: #dcc4a2;         /* linha suave */
+  --mg-texto: #4a3220;
+  --mg-suave: #7a5a3c;
+  --mg-destaque: #c4161c;      /* morango */
+  --mg-logo: #d81e20;
   --mg-verde: #176a4e;         /* folha */
-  --mg-campo: #ffffff;
+  --mg-campo: #fffdf7;
   --mg-botao-texto: #ffffff;
   --mg-positivo: #176a4e;
-  --mg-negativo: #96200f;
+  --mg-negativo: #8f1d0c;
   --mg-atencao: #805300;
-  --mg-xadrez: rgba(255, 89, 129, .42);
+  --mg-xadrez: rgba(65, 158, 47, .34);
   color-scheme: light;
 }
 
@@ -162,7 +162,7 @@ dialog.mg-dialogo {
   border: 2px solid var(--mg-linha); border-radius: 0; padding: 0; width: min(420px, calc(100vw - 32px));
   background: var(--mg-superficie); color: var(--mg-texto);
 }
-dialog.mg-dialogo::backdrop { background: rgba(74, 26, 41, .5); }
+dialog.mg-dialogo::backdrop { background: rgba(36, 25, 18, .55); }
 .mg-dialogo-topo {
   height: 28px; border-bottom: 2px solid var(--mg-linha); background-color: var(--mg-superficie);
   background-image: linear-gradient(90deg, var(--mg-xadrez) 50%, transparent 50%), linear-gradient(var(--mg-xadrez) 50%, transparent 50%);
@@ -188,6 +188,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 800; }
   background: var(--mg-destaque); color: var(--mg-botao-texto); border: 2px solid var(--mg-destaque);
   font-family: var(--mg-fonte-texto); font-size: 15px; font-weight: 800; padding: 10px 22px; border-radius: 99px; cursor: var(--mg-cursor-mao);
 }
+.mg-botao:disabled { background: var(--mg-borda); border-color: var(--mg-borda); color: var(--mg-texto); }
 .mg-botao-sec {
   background: transparent; color: var(--mg-texto); border: 2px solid var(--mg-linha);
   font-family: var(--mg-fonte-texto); font-size: 15px; font-weight: 800; padding: 10px 20px; border-radius: 99px; cursor: var(--mg-cursor-mao);

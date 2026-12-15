@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nº 1 · Quanto eu ganho vendendo? · magamalabares</title>
 <meta name="description" content="Calculadora de quanto sobra de uma venda na Shopee (vendedor CPF) e na Nuvemshop com Nuvem Pago. Regras de nov/2026.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpattern id='x' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Crect width='16' height='16' fill='%23fffdf3'/%3E%3Crect width='8' height='16' fill='%23ff5981' fill-opacity='.4'/%3E%3Crect width='16' height='8' fill='%23ff5981' fill-opacity='.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23x)' stroke='%23176a4e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='24.5' fill='%23fffdf3'/%3E%3Cpath d='M18 44V25M18 31a7 7 0 0 1 14 0V44M32 31a7 7 0 0 1 14 0V44' fill='none' stroke='%23cf0038' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpattern id='x' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Crect width='16' height='16' fill='%23fff8ec'/%3E%3Crect width='8' height='16' fill='%23419e2f' fill-opacity='.4'/%3E%3Crect width='16' height='8' fill='%23419e2f' fill-opacity='.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23x)' stroke='%23176a4e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='24.5' fill='%23fff8ec'/%3E%3Cpath d='M18 44V25M18 31a7 7 0 0 1 14 0V44M32 31a7 7 0 0 1 14 0V44' fill='none' stroke='%23c4161c' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <!-- Fontes da marca. Sem internet, cai no fallback do sistema (ver --mg-fonte-*). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Patrick+Hand&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
 /* Este arquivo funciona sozinho (dois cliques, sem internet).
    Cópia de ../assets/magamalabares.css — ao mudar o visual, mude lá e copie para cá. */
 /* Sementes de magamalabares · cores, fontes e componentes
-   Visual de pacote de sementes de morango: creme da flor, topo xadrez, contorno verde-folha, tracejado e letra à mão.
+   Visual de pacote de sementes de morango: papel creme, topo xadrez, contorno verde-folha, tracejado e letra à mão.
    Só o modo claro. As cores saem do cursor de morango.
    As páginas em vendas/ têm uma cópia deste arquivo embutida (funcionam sozinhas). */
 
@@ -24,22 +24,22 @@
   --mg-fonte-mono: "DM Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 
   /* morango */
-  --mg-fundo: #ffe1e7;
-  --mg-superficie: #fffdf3;
-  --mg-nota: #f6f5d9;          /* superfície 2 */
+  --mg-fundo: #efe3cf;
+  --mg-superficie: #fff8ec;
+  --mg-nota: #f6ead6;          /* superfície 2 */
   --mg-linha: #176a4e;
-  --mg-borda: #f2b8c5;         /* linha suave */
-  --mg-texto: #4a1a29;
-  --mg-suave: #84495a;
-  --mg-destaque: #cf0038;      /* morango */
-  --mg-logo: #f0134d;
+  --mg-borda: #dcc4a2;         /* linha suave */
+  --mg-texto: #4a3220;
+  --mg-suave: #7a5a3c;
+  --mg-destaque: #c4161c;      /* morango */
+  --mg-logo: #d81e20;
   --mg-verde: #176a4e;         /* folha */
-  --mg-campo: #ffffff;
+  --mg-campo: #fffdf7;
   --mg-botao-texto: #ffffff;
   --mg-positivo: #176a4e;
-  --mg-negativo: #96200f;
+  --mg-negativo: #8f1d0c;
   --mg-atencao: #805300;
-  --mg-xadrez: rgba(255, 89, 129, .42);
+  --mg-xadrez: rgba(65, 158, 47, .34);
   color-scheme: light;
 }
 
@@ -176,7 +176,7 @@ dialog.mg-dialogo {
   border: 2px solid var(--mg-linha); border-radius: 0; padding: 0; width: min(420px, calc(100vw - 32px));
   background: var(--mg-superficie); color: var(--mg-texto);
 }
-dialog.mg-dialogo::backdrop { background: rgba(74, 26, 41, .5); }
+dialog.mg-dialogo::backdrop { background: rgba(36, 25, 18, .55); }
 .mg-dialogo-topo {
   height: 28px; border-bottom: 2px solid var(--mg-linha); background-color: var(--mg-superficie);
   background-image: linear-gradient(90deg, var(--mg-xadrez) 50%, transparent 50%), linear-gradient(var(--mg-xadrez) 50%, transparent 50%);
@@ -202,6 +202,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 800; }
   background: var(--mg-destaque); color: var(--mg-botao-texto); border: 2px solid var(--mg-destaque);
   font-family: var(--mg-fonte-texto); font-size: 15px; font-weight: 800; padding: 10px 22px; border-radius: 99px; cursor: var(--mg-cursor-mao);
 }
+.mg-botao:disabled { background: var(--mg-borda); border-color: var(--mg-borda); color: var(--mg-texto); }
 .mg-botao-sec {
   background: transparent; color: var(--mg-texto); border: 2px solid var(--mg-linha);
   font-family: var(--mg-fonte-texto); font-size: 15px; font-weight: 800; padding: 10px 20px; border-radius: 99px; cursor: var(--mg-cursor-mao);
@@ -458,7 +459,7 @@ html[data-cursor="pequeno"] {
   aplicarCursor();   // antes de a página aparecer
 
   /* ---------- Brilhinhos caindo atrás do mouse ---------- */
-  const CORES = ["#ff5981", "#ff1c58", "#e6df68", "#86c92e", "#fffdf3"];
+  const CORES = ["#d81e20", "#eaac25", "#e6df68", "#86c92e", "#419e2f"];
   const INTERVALO = 45, MAXIMO = 28;
   const semMovimento = matchMedia("(prefers-reduced-motion: reduce)");
   let brilhinhos = ler("mg-brilhinhos") !== "nao", ultimo = 0, vivos = 0;

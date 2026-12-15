@@ -19,7 +19,7 @@
   aplicarCursor();   // antes de a página aparecer
 
   /* ---------- Brilhinhos caindo atrás do mouse ---------- */
-  const CORES = ["#ff5981", "#ff1c58", "#e6df68", "#86c92e", "#fffdf3"];
+  const CORES = ["#d81e20", "#eaac25", "#e6df68", "#86c92e", "#419e2f"];
   const INTERVALO = 45, MAXIMO = 28;
   const semMovimento = matchMedia("(prefers-reduced-motion: reduce)");
   let brilhinhos = ler("mg-brilhinhos") !== "nao", ultimo = 0, vivos = 0;

@@ -100,7 +100,7 @@
   border: 2px solid var(--mg-linha); border-radius: 0; padding: 0; width: min(980px, calc(100vw - 24px)); max-height: calc(100vh - 24px);
   background: var(--mg-superficie); color: var(--mg-texto);
 }
-.editor::backdrop { background: rgba(74, 26, 41, .5); }
+.editor::backdrop { background: rgba(36, 25, 18, .55); }
 .editor form { display: flex; flex-direction: column; max-height: calc(100vh - 28px); }
 .ed-cab {
   display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 54px 20px 14px; position: relative;

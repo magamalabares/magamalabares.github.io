@@ -29294,7 +29294,7 @@ void main() {
           Oe = jt[M.tam].R,
           Se = 44 / Oe,
           yt = Ze => Ze.toPolygons().map(y => "M" + y.map(([x, D]) => (x * Se).toFixed(2) + "," + (-D * Se).toFixed(2)).join("L") + "Z").join("");
-        e("seloSvg").innerHTML = `<path d="${yt(ge)}" style="fill:light-dark(#fbeeee,#3a1820)" stroke="#B3122E" stroke-width="0.9"/>` + (ve.cs ? `<path d="${yt(ve.cs)}" fill="#6E1530" fill-rule="evenodd"/>` : '<text x="0" y="2" text-anchor="middle" font-size="6" fill="#9a7c83" font-family="Nunito">sem selo</text>'), e("seloTipo").textContent = ve.tipo, e("seloAviso").hidden = !ve.aviso, e("seloAviso").textContent = ve.aviso || ""
+        e("seloSvg").innerHTML = `<path d="${yt(ge)}" style="fill:light-dark(#fff8ec,#3a1820)" stroke="#B3122E" stroke-width="0.9"/>` + (ve.cs ? `<path d="${yt(ve.cs)}" fill="#6E1530" fill-rule="evenodd"/>` : '<text x="0" y="2" text-anchor="middle" font-size="6" fill="#9a7c83" font-family="Nunito">sem selo</text>'), e("seloTipo").textContent = ve.tipo, e("seloAviso").hidden = !ve.aviso, e("seloAviso").textContent = ve.aviso || ""
       },
       be = function(M, ve) {
         let ge = e("arameLista");

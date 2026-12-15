@@ -68,7 +68,7 @@ As páginas em `vendas/` têm uma cópia do CSS e do `cursor.js` embutida para f
 ## Marca, em resumo
 
 - **Logotipo** em Cherry Bomb One, sempre em minúsculas: `magamalabares`.
-- **Cores:** só o modo claro, com as cores do cursor: fundo rosa, papel creme e contorno verde-folha. Morango para títulos, links e botões; texto em folha só para resultado positivo e rótulos de variedade.
+- **Cores:** só o modo claro, fundo e papel creme, com o vermelho e o verde-folha do cursor de morango (xadrez verde). Sem rosa. Morango para títulos, links e botões; texto em folha só para resultado positivo e rótulos de variedade.
 - **Fontes:** Cherry Bomb One (títulos e valores), Patrick Hand (subtítulos e anotações, nunca em campos), Nunito (texto), DM Mono (variedade, etiquetas).
 - **Pacote:** topo xadrez, bordas de 2px, tracejado nas divisórias, cantos de 6px em campos, botões em pílula, sem sombras.
 
