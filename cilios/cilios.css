@@ -47,7 +47,7 @@
 
 .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 52px), 1fr)); gap: 6px; }
 .chips button {
-  min-height: 38px; padding: 4px 6px; cursor: pointer; border: 2px solid var(--mg-borda); border-radius: 6px; background: var(--mg-campo);
+  min-height: 38px; padding: 4px 6px; cursor: var(--mg-cursor-mao); border: 2px solid var(--mg-borda); border-radius: 6px; background: var(--mg-campo);
   font-family: var(--mg-fonte-texto); font-weight: 800; font-size: 14px; color: var(--mg-texto);
 }
 .chips button[aria-pressed="true"] { background: var(--mg-destaque); border-color: var(--mg-destaque); color: var(--mg-botao-texto); }
@@ -55,7 +55,7 @@
 
 .ci-modelos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr)); gap: 8px; }
 .ci-cartao {
-  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 8px 10px; cursor: pointer;
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 8px 10px; cursor: var(--mg-cursor-mao);
   border: 2px solid var(--mg-borda); border-radius: 6px; background: var(--mg-campo); text-align: center;
 }
 .ci-cartao input { position: absolute; opacity: 0; pointer-events: none; }
@@ -79,7 +79,7 @@
 /* ---------- Download ---------- */
 .ci-downloads { display: grid; gap: 8px; }
 .ci-baixar { width: 100%; padding: 14px; font-size: 17px; }
-.ci-baixar:disabled { opacity: .45; cursor: not-allowed; }
+.ci-baixar:disabled { opacity: .45; cursor: var(--mg-cursor-nao); }
 .ci-status { margin: 0; min-height: 1.4em; font-size: 14px; color: var(--mg-suave); }
 
 .ci-guia { gap: 14px; font-size: 14px; }

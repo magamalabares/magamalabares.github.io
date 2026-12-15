@@ -1,0 +1,92 @@
+/* Cursor de morango, brilhinhos e a caixa Configurações, em todas as páginas.
+   As imagens do cursor ficam no magamalabares.css. Arte: Strawberry Macro e Micro, de Karenza Sparks
+   (https://toumeya.itch.io/strawberry-macromicro-cursor-pack), uso não comercial com crédito.
+   As páginas em vendas/ têm uma cópia deste arquivo embutida. */
+(() => {
+  "use strict";
+  const html = document.documentElement;
+  const CURSORES = [["grande", "Morango grande"], ["pequeno", "Morango pequeno"], ["sistema", "Do sistema"]];
+  const ler = chave => { try { return localStorage.getItem(chave); } catch { return null; } };
+  const guardar = (chave, valor) => { try { localStorage.setItem(chave, valor); } catch {} };
+
+  /* ---------- Cursor ---------- */
+  let cursor = ler("mg-cursor");
+  if (!CURSORES.some(([valor]) => valor === cursor)) cursor = "grande";
+  const aplicarCursor = () => {
+    if (cursor === "sistema") delete html.dataset.cursor;
+    else html.dataset.cursor = cursor;
+  };
+  aplicarCursor();   // antes de a página aparecer
+
+  /* ---------- Brilhinhos caindo atrás do mouse ---------- */
+  const CORES = ["#ff5981", "#ff1c58", "#e6df68", "#86c92e", "#fffdf3"];
+  const INTERVALO = 45, MAXIMO = 28;
+  const semMovimento = matchMedia("(prefers-reduced-motion: reduce)");
+  let brilhinhos = ler("mg-brilhinhos") !== "nao", ultimo = 0, vivos = 0;
+  const entre = (a, b) => a + Math.random() * (b - a);
+
+  addEventListener("pointermove", e => {
+    if (!brilhinhos || e.pointerType === "touch" || semMovimento.matches) return;
+    if (e.timeStamp - ultimo < INTERVALO || vivos >= MAXIMO) return;
+    ultimo = e.timeStamp;
+    const b = document.createElement("span"), tamanho = entre(8, 15), duracao = entre(700, 1100);
+    b.className = "mg-brilhinho";
+    b.setAttribute("aria-hidden", "true");
+    b.style.cssText = `left:${e.clientX + entre(-4, 18)}px;top:${e.clientY + entre(6, 22)}px;width:${tamanho}px;height:${tamanho}px;` +
+      `color:${CORES[Math.floor(Math.random() * CORES.length)]};animation-duration:${duracao}ms;` +
+      `--queda:${entre(36, 72)}px;--deriva:${entre(-14, 14)}px;--giro:${entre(-120, 120)}deg`;
+    b.innerHTML = '<svg viewBox="-1 -1 22 22"><path d="M10 0C11.5 7 13 8.5 20 10C13 11.5 11.5 13 10 20C8.5 13 7 11.5 0 10C7 8.5 8.5 7 10 0Z"/></svg>';
+    // Uma caixa de diálogo aberta fica por cima de tudo: o brilhinho precisa nascer dentro dela.
+    const alvo = e.target instanceof Element && e.target.closest("dialog[open]");
+    (alvo || document.body).append(b);
+    vivos++;
+    setTimeout(() => { b.remove(); vivos--; }, duracao);
+  }, { passive: true });
+
+  /* ---------- Configurações ---------- */
+  const montar = () => {
+    const topo = document.querySelector(".mg-topo");
+    if (!topo) return;
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "mg-botao-sec mg-mini-botao mg-config-botao";
+    botao.textContent = "Configurações";
+    topo.append(botao);
+
+    const caixa = document.createElement("dialog");
+    caixa.className = "mg-dialogo";
+    caixa.setAttribute("aria-labelledby", "mg-config-titulo");
+    caixa.innerHTML = `
+      <div class="mg-dialogo-topo" aria-hidden="true"></div>
+      <div class="mg-dialogo-corpo">
+        <h2 id="mg-config-titulo">Configurações</h2>
+        <fieldset><legend>Cursor</legend>
+          <div class="mg-cursores">${CURSORES.map(([valor, nome]) => `
+            <label><input type="radio" name="mg-cursor" value="${valor}"${valor === cursor ? " checked" : ""}>
+              <span><i class="mg-previa-cursor mg-previa-${valor}" aria-hidden="true">${valor === "sistema"
+                ? '<svg viewBox="0 0 24 24"><path d="M5 2v17l4.4-4.2 2.9 6.4 2.7-1.2-2.8-6.3h6z"/></svg>' : ""}</i>${nome}</span></label>`).join("")}
+          </div>
+        </fieldset>
+        <label class="mg-check"><input type="checkbox" name="mg-brilhinhos"${brilhinhos ? " checked" : ""}><span>Brilhinhos caindo</span></label>
+        <p class="mg-dica">Cursores de <a href="https://toumeya.itch.io/" target="_blank" rel="noopener">Karenza Sparks</a></p>
+      </div>
+      <div class="mg-dialogo-acoes"><button class="mg-botao" type="button">Fechar</button></div>`;
+    document.body.append(caixa);
+
+    botao.addEventListener("click", () => caixa.showModal());
+    caixa.querySelector(".mg-botao").addEventListener("click", () => caixa.close());
+    caixa.addEventListener("click", e => { if (e.target === caixa) caixa.close(); });
+    caixa.addEventListener("change", e => {
+      if (e.target.name === "mg-cursor") {
+        cursor = e.target.value;
+        guardar("mg-cursor", cursor);
+        aplicarCursor();
+      } else if (e.target.name === "mg-brilhinhos") {
+        brilhinhos = e.target.checked;
+        guardar("mg-brilhinhos", brilhinhos ? "sim" : "nao");
+      }
+    });
+  };
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", montar);
+  else montar();
+})();

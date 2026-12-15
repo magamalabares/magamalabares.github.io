@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nº 1 · Quanto eu ganho vendendo? · magamalabares</title>
 <meta name="description" content="Calculadora de quanto sobra de uma venda na Shopee (vendedor CPF) e na Nuvemshop com Nuvem Pago. Regras de nov/2026.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpattern id='x' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Crect width='16' height='16' fill='%23fff8ec'/%3E%3Crect width='8' height='16' fill='%23e24a60' fill-opacity='.4'/%3E%3Crect width='16' height='8' fill='%23e24a60' fill-opacity='.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23x)' stroke='%23b8865a' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='24.5' fill='%23fff8ec'/%3E%3Cpath d='M18 44V25M18 31a7 7 0 0 1 14 0V44M32 31a7 7 0 0 1 14 0V44' fill='none' stroke='%23d13c53' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpattern id='x' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Crect width='16' height='16' fill='%23fffdf3'/%3E%3Crect width='8' height='16' fill='%23ff5981' fill-opacity='.4'/%3E%3Crect width='16' height='8' fill='%23ff5981' fill-opacity='.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23x)' stroke='%23176a4e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='24.5' fill='%23fffdf3'/%3E%3Cpath d='M18 44V25M18 31a7 7 0 0 1 14 0V44M32 31a7 7 0 0 1 14 0V44' fill='none' stroke='%23cf0038' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <!-- Fontes da marca. Sem internet, cai no fallback do sistema (ver --mg-fonte-*). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Patrick+Hand&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -13,8 +13,8 @@
 /* Este arquivo funciona sozinho (dois cliques, sem internet).
    Cópia de ../assets/magamalabares.css — ao mudar o visual, mude lá e copie para cá. */
 /* Sementes de magamalabares · cores, fontes e componentes
-   Visual de pacote de sementes: papel kraft, topo xadrez, tracejado e letra à mão.
-   Só o modo claro (kraft).
+   Visual de pacote de sementes de morango: creme da flor, topo xadrez, contorno verde-folha, tracejado e letra à mão.
+   Só o modo claro. As cores saem do cursor de morango.
    As páginas em vendas/ têm uma cópia deste arquivo embutida (funcionam sozinhas). */
 
 :root {
@@ -23,23 +23,23 @@
   --mg-fonte-texto: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mg-fonte-mono: "DM Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 
-  /* kraft */
-  --mg-fundo: #efe3cf;
-  --mg-superficie: #fff8ec;
-  --mg-nota: #f6ead6;          /* superfície 2 */
-  --mg-linha: #b8865a;
-  --mg-borda: #dcc4a2;         /* linha suave */
-  --mg-texto: #4a3220;
-  --mg-suave: #7a5a3c;
-  --mg-destaque: #d13c53;      /* morango */
-  --mg-logo: #e24a60;
-  --mg-verde: #3f7a3b;         /* folha */
-  --mg-campo: #fffdf7;
+  /* morango */
+  --mg-fundo: #ffe1e7;
+  --mg-superficie: #fffdf3;
+  --mg-nota: #f6f5d9;          /* superfície 2 */
+  --mg-linha: #176a4e;
+  --mg-borda: #f2b8c5;         /* linha suave */
+  --mg-texto: #4a1a29;
+  --mg-suave: #84495a;
+  --mg-destaque: #cf0038;      /* morango */
+  --mg-logo: #f0134d;
+  --mg-verde: #176a4e;         /* folha */
+  --mg-campo: #ffffff;
   --mg-botao-texto: #ffffff;
-  --mg-positivo: #3f7a3b;
-  --mg-negativo: #a8261b;
-  --mg-atencao: #8a5a00;
-  --mg-xadrez: rgba(226, 74, 96, .35);
+  --mg-positivo: #176a4e;
+  --mg-negativo: #96200f;
+  --mg-atencao: #805300;
+  --mg-xadrez: rgba(255, 89, 129, .42);
   color-scheme: light;
 }
 
@@ -99,7 +99,7 @@ h2 { margin: 0; font-family: var(--mg-fonte-marca); font-weight: 400; font-size:
 .mg-abas button {
   flex: 1 1 0; min-width: 0; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px;
   padding: 12px 4px; font-family: var(--mg-fonte-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
-  color: var(--mg-suave); cursor: pointer;
+  color: var(--mg-suave); cursor: var(--mg-cursor-mao);
 }
 .mg-abas button[aria-selected="true"] { color: var(--mg-destaque); border-bottom-color: var(--mg-destaque); }
 .mg-abas button:focus-visible { outline: 2px solid var(--mg-destaque); outline-offset: -3px; }
@@ -130,7 +130,7 @@ h2 { margin: 0; font-family: var(--mg-fonte-marca); font-weight: 400; font-size:
 .mg-campo input::placeholder { color: var(--mg-suave); opacity: .75; }
 /* Seletor nativo com a seta do app */
 .mg-campo select, select.mg-select {
-  appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 44px;
+  appearance: none; -webkit-appearance: none; cursor: var(--mg-cursor-mao); padding-right: 44px;
   background-image: linear-gradient(45deg, transparent 50%, var(--mg-destaque) 50%), linear-gradient(135deg, var(--mg-destaque) 50%, transparent 50%);
   background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat;
 }
@@ -142,7 +142,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 /* Seletor de cor: amostra redonda com borda do app */
 input[type=color] {
-  -webkit-appearance: none; appearance: none; width: 40px; height: 32px; padding: 3px; cursor: pointer;
+  -webkit-appearance: none; appearance: none; width: 40px; height: 32px; padding: 3px; cursor: var(--mg-cursor-mao);
   border: 2px solid var(--mg-borda); border-radius: 99px; background: var(--mg-campo);
 }
 input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
@@ -150,7 +150,7 @@ input[type=color]::-webkit-color-swatch { border: 0; border-radius: 99px; }
 input[type=color]::-moz-color-swatch { border: 0; border-radius: 99px; }
 input[type=color]:focus-visible { outline: 2px solid var(--mg-destaque); outline-offset: 2px; }
 /* Controle deslizante */
-input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; cursor: pointer; margin: 0; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; cursor: var(--mg-cursor-mao); margin: 0; }
 input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: var(--mg-borda); }
 input[type=range]::-moz-range-track { height: 6px; border-radius: 99px; background: var(--mg-borda); }
 input[type=range]::-moz-range-progress { height: 6px; border-radius: 99px; background: var(--mg-destaque); }
@@ -163,10 +163,10 @@ input[type=range]:focus-visible { outline: 2px solid var(--mg-destaque); outline
 .mg-dica { font-weight: 400; font-size: 13px; line-height: 1.5; color: var(--mg-suave); margin: 0; }
 .mg-dica strong { color: var(--mg-texto); font-weight: 800; }
 
-.mg-check { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; cursor: pointer; }
+.mg-check { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; cursor: var(--mg-cursor-mao); }
 .mg-check input {
   appearance: none; -webkit-appearance: none; flex: 0 0 20px; width: 20px; height: 20px; margin: 1px 0 0;
-  border: 2px solid var(--mg-linha); border-radius: 4px; background: var(--mg-campo); cursor: pointer;
+  border: 2px solid var(--mg-linha); border-radius: 4px; background: var(--mg-campo); cursor: var(--mg-cursor-mao);
 }
 .mg-check input:checked { background: var(--mg-verde); border-color: var(--mg-verde); box-shadow: inset 0 0 0 3px var(--mg-campo); }
 .mg-check input[type=radio] { border-radius: 50%; }
@@ -176,7 +176,7 @@ dialog.mg-dialogo {
   border: 2px solid var(--mg-linha); border-radius: 0; padding: 0; width: min(420px, calc(100vw - 32px));
   background: var(--mg-superficie); color: var(--mg-texto);
 }
-dialog.mg-dialogo::backdrop { background: rgba(36, 25, 18, .55); }
+dialog.mg-dialogo::backdrop { background: rgba(74, 26, 41, .5); }
 .mg-dialogo-topo {
   height: 28px; border-bottom: 2px solid var(--mg-linha); background-color: var(--mg-superficie);
   background-image: linear-gradient(90deg, var(--mg-xadrez) 50%, transparent 50%), linear-gradient(var(--mg-xadrez) 50%, transparent 50%);
@@ -191,20 +191,20 @@ dialog.mg-dialogo::backdrop { background: rgba(36, 25, 18, .55); }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 800; }
 .mg-segmento { display: flex; border: 2px solid var(--mg-borda); border-radius: 99px; overflow: hidden; background: var(--mg-campo); }
-.mg-segmento label { flex: 1 1 0; min-width: 0; position: relative; cursor: pointer; }
+.mg-segmento label { flex: 1 1 0; min-width: 0; position: relative; cursor: var(--mg-cursor-mao); }
 .mg-segmento label + label { border-left: 2px solid var(--mg-borda); }
-.mg-segmento input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.mg-segmento input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: var(--mg-cursor-mao); }
 .mg-segmento span { display: block; text-align: center; padding: 12px 2px; font-size: 14px; font-weight: 600; color: var(--mg-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mg-segmento input:checked + span { background: var(--mg-destaque); color: var(--mg-botao-texto); font-weight: 800; }
 
 /* ---------- Botões ---------- */
 .mg-botao {
   background: var(--mg-destaque); color: var(--mg-botao-texto); border: 2px solid var(--mg-destaque);
-  font-family: var(--mg-fonte-texto); font-size: 15px; font-weight: 800; padding: 10px 22px; border-radius: 99px; cursor: pointer;
+  font-family: var(--mg-fonte-texto); font-size: 15px; font-weight: 800; padding: 10px 22px; border-radius: 99px; cursor: var(--mg-cursor-mao);
 }
 .mg-botao-sec {
   background: transparent; color: var(--mg-texto); border: 2px solid var(--mg-linha);
-  font-family: var(--mg-fonte-texto); font-size: 15px; font-weight: 800; padding: 10px 20px; border-radius: 99px; cursor: pointer;
+  font-family: var(--mg-fonte-texto); font-size: 15px; font-weight: 800; padding: 10px 20px; border-radius: 99px; cursor: var(--mg-cursor-mao);
 }
 .mg-mini-botao { padding: 6px 14px; font-size: 14px; }
 .mg-botao:focus-visible, .mg-botao-sec:focus-visible, .mg-x:focus-visible { outline: 2px solid var(--mg-texto); outline-offset: 2px; }
@@ -260,7 +260,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 800; }
 /* ---------- Dropdown (sanfona) ---------- */
 details.mg-sanfona { border: 2px dashed var(--mg-borda); border-radius: 6px; min-width: 0; }
 details.mg-sanfona > summary {
-  cursor: pointer; list-style: none; padding: 13px 16px;
+  cursor: var(--mg-cursor-mao); list-style: none; padding: 13px 16px;
   display: flex; justify-content: space-between; gap: 12px; align-items: center; font-weight: 800;
 }
 details.mg-sanfona > summary::-webkit-details-marker { display: none; }
@@ -349,7 +349,7 @@ details.mg-letrinha .mg-sanfona-corpo { padding: 0 14px 14px; gap: 0; }
 .mg-cat-cab { font-family: var(--mg-fonte-mono); font-size: 11px; letter-spacing: .06em; color: var(--mg-suave); }
 .mg-cat-linha { padding-bottom: 8px; border-bottom: 2px dashed var(--mg-borda); }
 .mg-cat input { height: 40px; width: 100%; min-width: 0; padding: 0 8px; border: 2px solid var(--mg-borda); border-radius: 6px; background: var(--mg-campo); color: var(--mg-texto); font-family: var(--mg-fonte-texto); font-size: 16px; }
-.mg-x { height: 40px; width: 40px; border: 2px solid var(--mg-borda); border-radius: 50%; background: transparent; color: var(--mg-suave); font-size: 16px; cursor: pointer; }
+.mg-x { height: 40px; width: 40px; border: 2px solid var(--mg-borda); border-radius: 50%; background: transparent; color: var(--mg-suave); font-size: 16px; cursor: var(--mg-cursor-mao); }
 .mg-x:hover { color: var(--mg-negativo); border-color: var(--mg-negativo); }
 .mg-cat-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .mg-confirmar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; border: 2px solid var(--mg-negativo); border-radius: 6px; padding: 10px 12px; }
@@ -381,8 +381,155 @@ details.mg-letrinha .mg-sanfona-corpo { padding: 0 14px 14px; gap: 0; }
 .mg-semente-vazia .mg-numero { color: var(--mg-suave); }
 .mg-semente-vazia span:last-child { font-family: var(--mg-fonte-mao); font-size: 21px; color: var(--mg-suave); }
 
+/* ---------- Cursor de morango, brilhinhos e configurações (assets/cursor.js) ----------
+   Arte: Strawberry Macro e Micro, de Karenza Sparks (https://toumeya.itch.io/), uso não comercial com crédito. */
+:root {
+  --mg-cursor-seta: default; --mg-cursor-mao: pointer; --mg-cursor-texto: text; --mg-cursor-nao: not-allowed;
+  --mg-img-grande: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADYUlEQVR4nMVXTUwTQRR+UxYELoAUsVooMU1ATECj4SDpxZ9ww3BBORmuKPEgF0mM6MWLkhjDVeOJwMV4MkZEEwIxKqEXUBIDgoXaVMATlUZb8950tm93S3eXNPgl05nZfTvfN9+8md0KyCCdTqdVWwghYJ+gKfKYaIf/IUbj5LX+eqr3U4ymGjp5ZFVvE+p66BoXU0ghHt5BotRyC2w+XjME6YJQjGgnIQoFc0Ch9OcOVPUfhVRNjX4tPjcrhYXnoba/vqCueHindiAEVWOHAK4EiFS/3tMBvkEfCH8QIHRcd6r4eRGJwbJXR4QhCQdCVMceTBEBuTHcsOvDm90TUHnvpJxJPC4vfh915YYHf9aLZoiQA8nTka95Hz44fgE8TV4q6AwtW8YNVwKO/D0LlqXoShABR2z0lXWEqc+y4GAZIW5EeFTDN1JhvIMDmchLPjaS7YRqjYijU5Vy12BfFRciNNVIvdkGz/lyWn9yoafDEIj9qDcKpRCUJACQvN4G1WMAG5cBkotlemwJJJxM3ijAnHwwDBb4HtZRnfRLskRQPl4+2wyJII8sgy080MCFAE88DjWnTsOvcBgqMLObTJFq1ow8GSg2hPhvv4WqY79lp88LcO0SLUO+XaGZL+C2omRiSaeWA8mRuHFyAkCeQ4StpVKqh+5+sRActhGhgQ1oew5m+0h+4+o3Q8zQnSaa+aNn2TPDHGO7C2KR1exhkgHOHPNBz3wX4GKc7YLlFohiooXikFJ7GiBzEmL5A/Wpd45n5lSEwPWZ0wQ0vO+VhF0JOtGUAI4DW/M5B9ETj+UDYuflmCTJk4RCCcDT0PAdgAnUuW0ZmJM1n1mheuFTQI/hiYgO/Bh5kVeAhjeVCIhkb7T2eQ12m+1U5Ko9Pd6Ycxe4eh2vF81YyJHYyVqiM7gb3ELDH+6CFNEJewUXa2e/LsAsItdgPLkQ00tmy1dgAQJEyse0E6zxjhKBR6iZuL170fIwWq5EXDyBL74VOvm4CFcC8q2vJJB4PS8o83GbIaHKFy4CYfceQFgEKBfuf2ilviLhQHK1vhjLRSCe3Fxz9B7IKYCLuNUGu5KYY3PdV0JcOaDAVXMSp9ld0BwwJGiO7OYC+QHlBMJVtA1QxLmn8jMdMdkbtnWq4H823f6Z/QegaMd5gRXIHAAAAABJRU5ErkJggg==");
+  --mg-img-pequeno: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB4UlEQVR4nGNkgIL/////ZyABMDIyMjJQAbDALH/JaE2UBnEZOQaYHmo4ggVmOcxgFGCoDGe+SzoEYazShNBRTfBQo8QhTHALJj9FtRjJcgYeNgZGGRUGoVUuCLHD1xkYZCPJtRfTAXBgqAz2LdzHPGxgSrBPAa7kedtzVAdTwwFCudJwwZ8G2gxC8+zglqMD9gtXUUODAsCIkgZgwY5mMcjHICBZJcnAIAxOtwwMGy5D6MfLKUoDLHAWDsvhPt7rwcAgzMDwS4aTQe7RAQYGP6hktj9FOYIRFgKs65nhwf6+6AHDDxF2iI9BQJgFYTEDA4O+9RO4AQ4qf8B0pdlFskKCCYUH9f3/J3ewWp4f/wAsdPGoDBhTNw1EumPKYrEcBCYuROSI9/c4GH5uX0l2OmAhpADdcpilgko/GF5M3chAtYIIBN6F7WFABiDfgyxD9jG1ASNyNgQVLqASD1boSAieBSc4WHyDHAMDoBAAye2MOktZNmRkZEQ4Yp4jRJQHu2KQpejAfZkxRdmQBUTAHAEu20HlwZdfKOUBLBRgcQ6ylFqABYX3eDmqbLY/PJ8fWIwIflCwb7tnQhUHMOKSgFW17af0sRY0yA0YajVOsAKQRaS2lkbBKBgFo2AUjIIhBQCRI8z7Ds9tvwAAAABJRU5ErkJggg==");
+}
+html[data-cursor="grande"] {
+  cursor: var(--mg-cursor-seta);
+  --mg-cursor-seta: var(--mg-img-grande) 2 2, default;
+  --mg-cursor-mao: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAC30lEQVR4nMVXP2gTURz+vfQqVYRSIjVFE5xcCmrm4BY6tUWSTdrBbFo71qGCQwdB3Azolm5uWqqO2Zyc6lLHUhIk8R8lIFQiJfLd3e/d7909Lndp1A+Oe+/de/d97/t9d5co8jEYDAbcVkop+kdwNHkjT/9DjAqTR1Br098U4wydYXFmnEIc3ZoteufFNxHisJhxlsgxel/3AiIWxONcClwboyvKyMD8RnBl/6kpgt15txwVBPj9tEIc6yjIJQELATlQuEnUvE1Ufum1s1mjPGlEZGxpj8XU+aANEYziLe9o5I2MjObA/AbRh2fRcViPHUu03hO1PAH97GWi8n0644tI4kRGt2yEANvPdYftAGwHOcZqbY+ciH5Mn6NO9UFiJzLW+uMAvjWDcblzkLM4zoVPDhz0J2m0EuyL8PGNZc331o3p/Wslj7hXJxqB3BQgd2sj512D2LfbJRfEy4VPNFnmNatEO5tDs+AYPViKZDMxahyyH+SFtZ5Y1KPfzZ/etN0Tty+RW4oX4egWQhZ+8QB+SfqtJx7JWo/m1k2SVnPC3XmnHoyF5yQPoYS/cyZPg059eoQX0aL/IfLRv3pdk6PWtt2fVoRjGwSxBMgRMtQadocRBI90Htx1x967JS6ESn+MZov6sWLS4koncmNJlqtMuefu6196zpVXgcDPL85S9+3jWAEOLgZfxJLebXWlZdjdIdNOJud2+953gzwpHNnR5LWAPGmY4Mxh1XQgsQDluzDXyNPB0kM6DWA7Y5j9WoAUUXJLsRrZvQwX0A7VO1eZoa5PKu+ZqgSK87CzGSHOP78QWXxYDeo+cfHIFYE3nxSRSkBcfUHAOPky4yYfjxkIL909jogAkvwmyIQHsEDugJ9lCZBzfXGWdQcKW0fuwd+B1A4oLsVC0JY7tc21XYeIkUughHWSJGm6x5oBwxVLuqXAXIVSQaWbHg+IuLG9pfsf7zwa6tTY/2ym/dv2B9wIedLzsIWGAAAAAElFTkSuQmCC") 2 2, pointer;
+  --mg-cursor-texto: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAcklEQVR4nO2WyxGAIAxENxnasDArtDALiScOOshEUKPDviPfZd6BBQgJRrwLzcx2G0WkNu4luS+f5nKgwviVEIq/KkB++brgcQXHg3u9f0qBMgCoIBhlAFBBMDp8gNT8HZ/MvdaIkHvAsI1IbiqlhCCaDXUIOYixmBAcAAAAAElFTkSuQmCC") 15 16, text;
+  --mg-cursor-nao: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAw0lEQVR4nO2W0Q2DMAxEbatrMBgTMlgGcZWoSEVJyMUx7Y/fBxKRyD3AnGAiIlVV+sDMTBOsXJt5lQ22/bIhutHKtSdSrWz75a7QcCvSXB1IeIUXgfLI0gFLdMPTYZoByQdUwju8ZH+f3AWcQp7hlcCtRIvF8Ew1hN3X8UB4UwCScArvCvwSaS0O5wAsK5OAokPoJCFQeJ6HibIyCeigZGYbc0pAwYZ7QkJm69VbQizfOVxWJoGElYyXBP/7lywIgiAI3uVopwOBFrvwAAAAAElFTkSuQmCC") 10 10, not-allowed;
+}
+html[data-cursor="pequeno"] {
+  cursor: var(--mg-cursor-seta);
+  --mg-cursor-seta: var(--mg-img-pequeno) 1 1, default;
+  --mg-cursor-mao: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABqUlEQVR4nGNkgIL/////ZyABMDIyMjJQAbDALZ8nS5wOMUMGmB5qOIIRr+VQy8DAZxOEPp+LEDOcDDGEAocwwVlJj1EtRrZcWh7T8qcPGRi2+JFrLxYHwADIYpBvYT7GZjnI5zB5qjlgHlo0gHwHsxwbQHYQVRwAArBgBxmObDnIx9D4/iUsw/DrUSeYplouQLEch69BljIIyzC85ediMIx5DhXVYWCYWUVRjmCBs0BxCktUUN/CghlkOcLijwwSQRxwbWwGzxnMzmeS7QgmFB6y72GWI/laruk9WOzFuh9gTA3ACC8HDAMwJLFZDgKP6gTh7N97vjC8/T6JgfIowAHQLYdZyurCw/BicxsVCyLkuIcCkO9BliH7mNqACaVkQ3MEyPey00TAbJAj7lqxgjEMGMxvotgBLKDgg6cDWC7AkRVBwY4OQI6gJBsygQiwZuS6ABYaUADLdqA4B2EQHzkrUgJYUHgY5XsVOJ+DwO8sRNBfSKxjkPCtQihLJN8BjLgkYA0UUCEDAqcMp6OkduQGDLUaJ1gByCJSW0ujYBSMglEwCkbBkAIA4B2qPGSrU+4AAAAASUVORK5CYII=") 1 1, pointer;
+  --mg-cursor-texto: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAc0lEQVR4nO3WwQ2AIAwF0F/SMXQvndDBHKReC+jhh5he/rvRlNLAoQAiUsyY5IiIbrOZvcWYmg7WfvYNpTXuC7+K0XZMIbamM8n5evNh7LVnDcWaGoCeoFhTA9ATFHMm+WvYrMwFB2scv4vj2Ko/JCKCag/BxkjtW9kvAwAAAABJRU5ErkJggg==") 16 17, text;
+  --mg-cursor-nao: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAlUlEQVR4nO2VSwrAIAxEk9BreDBP2IP1ICn2R8VGLUTczNsJ4hsxg0REpBfUoHffH5bjwBAfATOzJe/Z9xfJViGeoorcGzlusq1miEK+reR1+wTXRHegUfIswGeINwPkiWwGiucYLC8CzEC6nsBoh2sA/RrCSjtcA6hRtVZFXQJoo+ejQ0jPtJvt8EInfkYAAAAAAGAHD16G1foh/0YAAAAASUVORK5CYII=") 7 7, not-allowed;
+}
+/* :where não pesa: qualquer regra de componente continua valendo. */
+:where(a[href], button, summary, select, input) { cursor: var(--mg-cursor-mao); }
+:where(textarea, input:is(:not([type]), [type=text], [type=search], [type=number], [type=email], [type=url], [type=tel], [type=password])) { cursor: var(--mg-cursor-texto); }
+:where(html[data-cursor] label) { cursor: inherit; }
+:where(button, input, select):disabled { cursor: var(--mg-cursor-nao); }
+
+.mg-brilhinho { position: fixed; z-index: 9999; pointer-events: none; animation: mg-cai .9s ease-in forwards; }
+.mg-brilhinho svg { display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor; stroke: var(--mg-destaque); stroke-width: 1; stroke-linejoin: round; }
+@keyframes mg-cai {
+  0% { opacity: 0; transform: scale(.4); }
+  15% { opacity: 1; transform: translate(calc(var(--deriva) * .15), calc(var(--queda) * .1)) rotate(calc(var(--giro) * .15)); }
+  100% { opacity: 0; transform: translate(var(--deriva), var(--queda)) rotate(var(--giro)) scale(.5); }
+}
+
+/* Sem mouse não há cursor para escolher */
+.mg-config-botao { display: none; flex: 0 0 auto; }
+@media (any-pointer: fine) { .mg-config-botao { display: inline-block; } }
+.mg-cursores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mg-cursores label { position: relative; display: flex; cursor: var(--mg-cursor-mao); }
+.mg-cursores input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+.mg-cursores span {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 6px;
+  border: 2px solid var(--mg-borda); border-radius: 6px; background: var(--mg-campo);
+  font-size: 14px; font-weight: 700; line-height: 1.2; text-align: center;
+}
+.mg-cursores input:checked + span { border-color: var(--mg-destaque); background: var(--mg-nota); color: var(--mg-destaque); }
+.mg-cursores input:focus-visible + span { outline: 2px solid var(--mg-destaque); outline-offset: 2px; }
+.mg-previa-cursor { display: grid; place-items: center; width: 64px; height: 64px; background: center / 64px no-repeat; image-rendering: pixelated; }
+.mg-previa-grande { background-image: var(--mg-img-grande); }
+.mg-previa-pequeno { background-image: var(--mg-img-pequeno); }
+.mg-previa-cursor svg { width: 34px; fill: #fff; stroke: var(--mg-texto); stroke-width: 1.4; stroke-linejoin: round; }
+
 @media (prefers-reduced-motion: reduce) { .mg-semente { transition: none; } .mg-semente:hover { transform: none; } }
 </style>
+<script>
+/* Cursor de morango, brilhinhos e a caixa Configurações, em todas as páginas.
+   As imagens do cursor ficam no magamalabares.css. Arte: Strawberry Macro e Micro, de Karenza Sparks
+   (https://toumeya.itch.io/strawberry-macromicro-cursor-pack), uso não comercial com crédito.
+   As páginas em vendas/ têm uma cópia deste arquivo embutida. */
+(() => {
+  "use strict";
+  const html = document.documentElement;
+  const CURSORES = [["grande", "Morango grande"], ["pequeno", "Morango pequeno"], ["sistema", "Do sistema"]];
+  const ler = chave => { try { return localStorage.getItem(chave); } catch { return null; } };
+  const guardar = (chave, valor) => { try { localStorage.setItem(chave, valor); } catch {} };
+
+  /* ---------- Cursor ---------- */
+  let cursor = ler("mg-cursor");
+  if (!CURSORES.some(([valor]) => valor === cursor)) cursor = "grande";
+  const aplicarCursor = () => {
+    if (cursor === "sistema") delete html.dataset.cursor;
+    else html.dataset.cursor = cursor;
+  };
+  aplicarCursor();   // antes de a página aparecer
+
+  /* ---------- Brilhinhos caindo atrás do mouse ---------- */
+  const CORES = ["#ff5981", "#ff1c58", "#e6df68", "#86c92e", "#fffdf3"];
+  const INTERVALO = 45, MAXIMO = 28;
+  const semMovimento = matchMedia("(prefers-reduced-motion: reduce)");
+  let brilhinhos = ler("mg-brilhinhos") !== "nao", ultimo = 0, vivos = 0;
+  const entre = (a, b) => a + Math.random() * (b - a);
+
+  addEventListener("pointermove", e => {
+    if (!brilhinhos || e.pointerType === "touch" || semMovimento.matches) return;
+    if (e.timeStamp - ultimo < INTERVALO || vivos >= MAXIMO) return;
+    ultimo = e.timeStamp;
+    const b = document.createElement("span"), tamanho = entre(8, 15), duracao = entre(700, 1100);
+    b.className = "mg-brilhinho";
+    b.setAttribute("aria-hidden", "true");
+    b.style.cssText = `left:${e.clientX + entre(-4, 18)}px;top:${e.clientY + entre(6, 22)}px;width:${tamanho}px;height:${tamanho}px;` +
+      `color:${CORES[Math.floor(Math.random() * CORES.length)]};animation-duration:${duracao}ms;` +
+      `--queda:${entre(36, 72)}px;--deriva:${entre(-14, 14)}px;--giro:${entre(-120, 120)}deg`;
+    b.innerHTML = '<svg viewBox="-1 -1 22 22"><path d="M10 0C11.5 7 13 8.5 20 10C13 11.5 11.5 13 10 20C8.5 13 7 11.5 0 10C7 8.5 8.5 7 10 0Z"/></svg>';
+    // Uma caixa de diálogo aberta fica por cima de tudo: o brilhinho precisa nascer dentro dela.
+    const alvo = e.target instanceof Element && e.target.closest("dialog[open]");
+    (alvo || document.body).append(b);
+    vivos++;
+    setTimeout(() => { b.remove(); vivos--; }, duracao);
+  }, { passive: true });
+
+  /* ---------- Configurações ---------- */
+  const montar = () => {
+    const topo = document.querySelector(".mg-topo");
+    if (!topo) return;
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "mg-botao-sec mg-mini-botao mg-config-botao";
+    botao.textContent = "Configurações";
+    topo.append(botao);
+
+    const caixa = document.createElement("dialog");
+    caixa.className = "mg-dialogo";
+    caixa.setAttribute("aria-labelledby", "mg-config-titulo");
+    caixa.innerHTML = `
+      <div class="mg-dialogo-topo" aria-hidden="true"></div>
+      <div class="mg-dialogo-corpo">
+        <h2 id="mg-config-titulo">Configurações</h2>
+        <fieldset><legend>Cursor</legend>
+          <div class="mg-cursores">${CURSORES.map(([valor, nome]) => `
+            <label><input type="radio" name="mg-cursor" value="${valor}"${valor === cursor ? " checked" : ""}>
+              <span><i class="mg-previa-cursor mg-previa-${valor}" aria-hidden="true">${valor === "sistema"
+                ? '<svg viewBox="0 0 24 24"><path d="M5 2v17l4.4-4.2 2.9 6.4 2.7-1.2-2.8-6.3h6z"/></svg>' : ""}</i>${nome}</span></label>`).join("")}
+          </div>
+        </fieldset>
+        <label class="mg-check"><input type="checkbox" name="mg-brilhinhos"${brilhinhos ? " checked" : ""}><span>Brilhinhos caindo</span></label>
+        <p class="mg-dica">Cursores de <a href="https://toumeya.itch.io/" target="_blank" rel="noopener">Karenza Sparks</a></p>
+      </div>
+      <div class="mg-dialogo-acoes"><button class="mg-botao" type="button">Fechar</button></div>`;
+    document.body.append(caixa);
+
+    botao.addEventListener("click", () => caixa.showModal());
+    caixa.querySelector(".mg-botao").addEventListener("click", () => caixa.close());
+    caixa.addEventListener("click", e => { if (e.target === caixa) caixa.close(); });
+    caixa.addEventListener("change", e => {
+      if (e.target.name === "mg-cursor") {
+        cursor = e.target.value;
+        guardar("mg-cursor", cursor);
+        aplicarCursor();
+      } else if (e.target.name === "mg-brilhinhos") {
+        brilhinhos = e.target.checked;
+        guardar("mg-brilhinhos", brilhinhos ? "sim" : "nao");
+      }
+    });
+  };
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", montar);
+  else montar();
+})();
+</script>
 </head>
 <body>
 <div class="mg-pagina">

@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-label="Sementes de magamalabares · utilitários pessoais">
   <defs>
     <pattern id="xadrez" width="24" height="24" patternUnits="userSpaceOnUse">
-      <rect width="24" height="24" fill="#fff8ec"/>
-      <rect width="12" height="24" fill="#e24a60" fill-opacity=".35"/>
-      <rect width="24" height="12" fill="#e24a60" fill-opacity=".35"/>
+      <rect width="24" height="24" fill="#fffdf3"/>
+      <rect width="12" height="24" fill="#ff5981" fill-opacity=".42"/>
+      <rect width="24" height="12" fill="#ff5981" fill-opacity=".42"/>
     </pattern>
   </defs>
-  <rect width="1280" height="400" fill="#efe3cf"/>
+  <rect width="1280" height="400" fill="#ffe1e7"/>
   <g transform="rotate(-3 340 200)">
-    <rect x="236" y="62" width="208" height="276" fill="#fff8ec" stroke="#b8865a" stroke-width="4"/>
+    <rect x="236" y="62" width="208" height="276" fill="#fffdf3" stroke="#176a4e" stroke-width="4"/>
     <rect x="238" y="64" width="204" height="84" fill="url(#xadrez)"/>
-    <line x1="236" y1="150" x2="444" y2="150" stroke="#b8865a" stroke-width="4"/>
-    <text x="340" y="272" text-anchor="middle" font-family="'Cherry Bomb One', 'Arial Rounded MT Bold', 'Arial Black', sans-serif" font-size="96" fill="#e24a60">m</text>
+    <line x1="236" y1="150" x2="444" y2="150" stroke="#176a4e" stroke-width="4"/>
+    <text x="340" y="272" text-anchor="middle" font-family="'Cherry Bomb One', 'Arial Rounded MT Bold', 'Arial Black', sans-serif" font-size="96" fill="#f0134d">m</text>
   </g>
-  <text x="510" y="150" font-family="'DM Mono', Consolas, monospace" font-size="22" letter-spacing="6" fill="#3f7a3b">SEMENTES DE</text>
-  <text x="504" y="236" font-family="'Cherry Bomb One', 'Arial Rounded MT Bold', 'Arial Black', sans-serif" font-size="92" fill="#e24a60">magamalabares</text>
-  <text x="510" y="290" font-family="'Patrick Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="38" fill="#6b4a2e">utilitários pessoais</text>
+  <text x="510" y="150" font-family="'DM Mono', Consolas, monospace" font-size="22" letter-spacing="6" fill="#176a4e">SEMENTES DE</text>
+  <text x="504" y="236" font-family="'Cherry Bomb One', 'Arial Rounded MT Bold', 'Arial Black', sans-serif" font-size="92" fill="#f0134d">magamalabares</text>
+  <text x="510" y="290" font-family="'Patrick Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="38" fill="#84495a">utilitários pessoais</text>
 </svg>

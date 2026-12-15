@@ -18,7 +18,8 @@ Repositório pessoal de utilitários: calculadoras, scripts e pequenas ferrament
 ```
 index.html              ← canteiro com todas as utilidades
 assets/
-  magamalabares.css     ← cores, fontes e componentes
+  magamalabares.css     ← cores, fontes, componentes e imagens do cursor
+  cursor.js             ← cursor de morango, brilhinhos e a caixa Configurações
   banner-dia.svg
 modelo/index.html       ← copie para plantar uma utilidade nova
 vendas/
@@ -62,12 +63,12 @@ cilios/
 
 Os PDFs do Nº 3 saem iguais aos de referência gerados pelos scripts Python (mesmo texto e posições, olhos iguais pixel a pixel nas prévias), inclusive detalhes do original: os personagens com quantidade dobrada ficam no fim da seção, e o espaçamento de 0,8 pt do nome vale também para os rótulos 12MM/10MM e para a régua.
 
-As páginas em `vendas/` têm uma cópia do CSS embutida para funcionar sozinhas. Ao mudar o visual, mude `assets/magamalabares.css` e copie para elas.
+As páginas em `vendas/` têm uma cópia do CSS e do `cursor.js` embutida para funcionar sozinhas. Ao mudar o visual, mude `assets/magamalabares.css` ou `assets/cursor.js` e copie para elas.
 
 ## Marca, em resumo
 
 - **Logotipo** em Cherry Bomb One, sempre em minúsculas: `magamalabares`.
-- **Cores:** só o modo claro (kraft). Morango para títulos, links e botões; folha só para resultado positivo e rótulos de variedade.
+- **Cores:** só o modo claro, com as cores do cursor: fundo rosa, papel creme e contorno verde-folha. Morango para títulos, links e botões; texto em folha só para resultado positivo e rótulos de variedade.
 - **Fontes:** Cherry Bomb One (títulos e valores), Patrick Hand (subtítulos e anotações, nunca em campos), Nunito (texto), DM Mono (variedade, etiquetas).
 - **Pacote:** topo xadrez, bordas de 2px, tracejado nas divisórias, cantos de 6px em campos, botões em pílula, sem sombras.
 
@@ -78,3 +79,7 @@ As páginas em `vendas/` têm uma cópia do CSS embutida para funcionar sozinhas
 3. Título como pergunta ou ação; subtítulo com contexto e data das regras.
 4. Bloco BOM SABER curto para limitações; regras, fontes e explicações longas dentro de um dropdown (`details.mg-sanfona.mg-letrinha`).
 5. Adicione a linha na tabela acima e um `.mg-semente` no `index.html`.
+
+## Créditos
+
+Cursores: [Strawberry Macro & Micro](https://toumeya.itch.io/strawberry-macromicro-cursor-pack), de [Karenza Sparks](https://toumeya.itch.io/). Grátis para uso não comercial com crédito; a arte não pode ser modificada nem redistribuída.

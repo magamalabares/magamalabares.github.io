@@ -19,7 +19,7 @@
 
 .cores { position: absolute; right: 10px; bottom: 10px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: calc(100% - 20px); }
 .cores button, .cores .outra {
-  width: 24px; height: 24px; padding: 0; border-radius: 50%; cursor: pointer;
+  width: 24px; height: 24px; padding: 0; border-radius: 50%; cursor: var(--mg-cursor-mao);
   border: 2px solid var(--mg-campo); background: var(--c); box-shadow: 0 0 0 2px var(--mg-borda);
 }
 .cores button[aria-checked=true] { box-shadow: 0 0 0 2px var(--mg-destaque); }
@@ -28,7 +28,7 @@
   position: relative; overflow: hidden; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 15px;
   background: conic-gradient(#f2a7b9, #f5c26b, #9cc38f, #a6d0e6, #b7a3e0, #f2a7b9);
 }
-.cores .outra input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.cores .outra input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: var(--mg-cursor-mao); }
 
 /* ---------- Selo do fundo ---------- */
 .pl-selo { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 16px; border-top: 2px dashed var(--mg-borda); }
@@ -47,7 +47,7 @@
 
 .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr)); gap: 6px; }
 .chips label {
-  display: grid; place-items: center; text-align: center; min-height: 44px; padding: 6px 8px; cursor: pointer;
+  display: grid; place-items: center; text-align: center; min-height: 44px; padding: 6px 8px; cursor: var(--mg-cursor-mao);
   border: 2px solid var(--mg-borda); border-radius: 6px; background: var(--mg-campo);
   font-weight: 800; font-size: 14px; line-height: 1.2; color: var(--mg-texto);
 }
@@ -56,7 +56,7 @@
 .chips input { position: absolute; opacity: 0; pointer-events: none; }
 .chips label:has(input:checked) { background: var(--mg-destaque); border-color: var(--mg-destaque); color: var(--mg-botao-texto); }
 .chips label:has(input:checked) small { color: var(--mg-botao-texto); opacity: .85; }
-.chips label:has(input:disabled) { opacity: .35; cursor: not-allowed; }
+.chips label:has(input:disabled) { opacity: .35; cursor: var(--mg-cursor-nao); }
 .chips label:has(input:focus-visible) { outline: 2px solid var(--mg-destaque); outline-offset: 2px; }
 
 .pl-opcoes { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 2px dashed var(--mg-borda); border-radius: 6px; }
@@ -83,7 +83,7 @@
 }
 .pl-txt:focus, .pl-select:focus { outline: none; border-color: var(--mg-destaque); }
 .pl-select {
-  appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 36px;
+  appearance: none; -webkit-appearance: none; cursor: var(--mg-cursor-mao); padding-right: 36px;
   background-image: linear-gradient(45deg, transparent 50%, var(--mg-destaque) 50%), linear-gradient(135deg, var(--mg-destaque) 50%, transparent 50%);
   background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat;
 }
