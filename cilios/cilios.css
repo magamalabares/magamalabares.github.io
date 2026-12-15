@@ -1,0 +1,86 @@
+/* Nº 6 · Gerador de cílios · estilos próprios (usa os tokens de ../assets/magamalabares.css) */
+
+.ci-grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+@media (min-width: 920px) {
+  .ci-grade { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+  .ci-vitrine { position: sticky; top: 16px; }
+}
+.warn { color: var(--mg-negativo) !important; font-weight: 800; }
+
+/* ---------- Prévia ---------- */
+.ci-vitrine { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.ci-fig { margin: 0; border: 2px solid var(--mg-linha); background: var(--mg-campo); padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ci-par { background: var(--mg-nota); border-radius: 6px; min-height: 200px; display: grid; place-items: center; }
+.ci-par svg, .ci-mesa svg { width: 100%; height: auto; display: block; }
+.ci-olho { fill: #1d1715; }
+.ci-brilho { fill: #fffdf7; }
+.ci-cilio { fill: #1d1715; }
+.ci-escondido { fill: none; stroke: var(--mg-borda); stroke-width: 1; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
+.ci-cota { stroke: var(--mg-destaque); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ci-cota-txt { fill: var(--mg-destaque); font-family: var(--mg-fonte-mono); font-size: 1.15px; }
+.ci-medidas { display: flex; flex-wrap: wrap; gap: 4px 16px; font-family: var(--mg-fonte-mono); font-size: 13px; color: var(--mg-suave); }
+.ci-medidas b { font-weight: 500; color: var(--mg-texto); white-space: nowrap; }
+
+.ci-mesa-tit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 14px; color: var(--mg-suave); }
+.ci-mesa-tit b { font-family: var(--mg-fonte-marca); font-weight: 400; font-size: 20px; color: var(--mg-texto); }
+.ci-mesa-fundo { fill: var(--mg-nota); stroke: var(--mg-linha); stroke-width: .8; }
+.ci-grade-l { stroke: var(--mg-borda); stroke-width: .35; stroke-dasharray: 1.5 1.5; }
+.ci-peca { fill: #1d1715; }
+.ci-ocupa { fill: none; stroke: var(--mg-destaque); stroke-width: .4; stroke-dasharray: 2 1.5; }
+.ci-mesa-txt { fill: var(--mg-suave); font-family: var(--mg-fonte-mono); font-size: 4.4px; }
+
+/* ---------- Ficha ---------- */
+.ci-ficha { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.ci-ficha fieldset { display: flex; flex-direction: column; gap: 12px; }
+.ci-linha { margin: 0; font-size: 13px; line-height: 1.45; color: var(--mg-suave); }
+.ci-sub { margin: 4px 0 -4px; font-size: 15px; font-weight: 800; }
+
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 10px; align-items: center; }
+.row > label { font-size: 15px; font-weight: 800; }
+.row small { display: block; font-weight: 400; font-size: 13px; line-height: 1.35; color: var(--mg-suave); }
+.unit { display: flex; align-items: center; min-height: 46px; padding-right: 10px; border: 2px solid var(--mg-borda); border-radius: 6px; background: var(--mg-campo); }
+.unit:focus-within { border-color: var(--mg-destaque); }
+.unit:has(input[aria-invalid="true"]) { border-color: var(--mg-negativo); }
+.unit input { width: 100%; min-width: 0; min-height: 42px; padding: 0 8px; border: 0; background: transparent; color: var(--mg-texto); text-align: right; font-family: var(--mg-fonte-texto); font-size: 17px; }
+.unit input:focus { outline: none; }
+.unit span { font-family: var(--mg-fonte-mono); font-size: 12px; color: var(--mg-suave); white-space: nowrap; }
+
+.chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 52px), 1fr)); gap: 6px; }
+.chips button {
+  min-height: 38px; padding: 4px 6px; cursor: pointer; border: 2px solid var(--mg-borda); border-radius: 6px; background: var(--mg-campo);
+  font-family: var(--mg-fonte-texto); font-weight: 800; font-size: 14px; color: var(--mg-texto);
+}
+.chips button[aria-pressed="true"] { background: var(--mg-destaque); border-color: var(--mg-destaque); color: var(--mg-botao-texto); }
+.chips button:focus-visible { outline: 2px solid var(--mg-destaque); outline-offset: 2px; }
+
+.ci-modelos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr)); gap: 8px; }
+.ci-cartao {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 8px 10px; cursor: pointer;
+  border: 2px solid var(--mg-borda); border-radius: 6px; background: var(--mg-campo); text-align: center;
+}
+.ci-cartao input { position: absolute; opacity: 0; pointer-events: none; }
+.ci-cartao .ci-mini { width: 100%; aspect-ratio: 1.25; display: grid; place-items: center; background: var(--mg-nota); border-radius: 4px; margin-bottom: 4px; }
+.ci-cartao svg { width: 100%; height: 100%; display: block; }
+.ci-nome { font-weight: 800; font-size: 14px; line-height: 1.2; }
+.ci-cartao:has(input:checked) { border-color: var(--mg-destaque); box-shadow: inset 0 0 0 2px var(--mg-destaque); }
+.ci-cartao:has(input:checked)::after {
+  content: "✓"; position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-content: center; font-size: 13px; font-weight: 800; color: var(--mg-botao-texto); background: var(--mg-destaque);
+}
+.ci-cartao:has(input:focus-visible) { outline: 2px solid var(--mg-destaque); outline-offset: 2px; }
+
+.ci-ajustes { display: grid; gap: 14px; }
+.ci-ajuste { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; font-size: 15px; font-weight: 800; }
+.ci-ajuste output { font-family: var(--mg-fonte-mono); font-size: 13px; font-weight: 400; color: var(--mg-suave); white-space: nowrap; }
+.ci-ajuste input { grid-column: 1 / -1; }
+.ci-ajustes .mg-mini-titulo { margin: 4px 0 -6px; }
+.ci-ajustes .mg-botao-sec { justify-self: start; }
+
+/* ---------- Download ---------- */
+.ci-downloads { display: grid; gap: 8px; }
+.ci-baixar { width: 100%; padding: 14px; font-size: 17px; }
+.ci-baixar:disabled { opacity: .45; cursor: not-allowed; }
+.ci-status { margin: 0; min-height: 1.4em; font-size: 14px; color: var(--mg-suave); }
+
+.ci-guia { gap: 14px; font-size: 14px; }
+.ci-guia .mg-mini-titulo { display: block; margin: 0 0 6px; }

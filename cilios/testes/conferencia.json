@@ -1,0 +1,182 @@
+{
+ "classico-arco-olho12": {
+  "olho_d": 12.0,
+  "haste_d": 4.5,
+  "espessura": 0.8,
+  "area_peca_mm2": 107.204,
+  "area_visivel_mm2": 21.021,
+  "caixa_peca_mm": [
+   -5.631,
+   -5.6,
+   10.011,
+   8.941
+  ],
+  "volume_par_mm3": 171.53,
+  "pecas": 1
+ },
+ "classico-redondo-olho12": {
+  "olho_d": 12.0,
+  "haste_d": 4.5,
+  "espessura": 0.8,
+  "area_peca_mm2": 106.302,
+  "area_visivel_mm2": 19.408,
+  "caixa_peca_mm": [
+   -5.6,
+   -5.6,
+   9.17,
+   8.601
+  ],
+  "volume_par_mm3": 170.08,
+  "pecas": 1
+ },
+ "dois-arco-olho12": {
+  "olho_d": 12.0,
+  "haste_d": 4.5,
+  "espessura": 0.8,
+  "area_peca_mm2": 104.653,
+  "area_visivel_mm2": 18.765,
+  "caixa_peca_mm": [
+   -5.686,
+   -5.6,
+   9.773,
+   8.986
+  ],
+  "volume_par_mm3": 167.45,
+  "pecas": 1
+ },
+ "dois-redondo-olho12": {
+  "olho_d": 12.0,
+  "haste_d": 4.5,
+  "espessura": 0.8,
+  "area_peca_mm2": 103.162,
+  "area_visivel_mm2": 16.875,
+  "caixa_peca_mm": [
+   -5.6,
+   -5.6,
+   9.17,
+   7.748
+  ],
+  "volume_par_mm3": 165.06,
+  "pecas": 1
+ },
+ "leque-arco-olho12": {
+  "olho_d": 12.0,
+  "haste_d": 4.5,
+  "espessura": 0.8,
+  "area_peca_mm2": 110.933,
+  "area_visivel_mm2": 24.512,
+  "caixa_peca_mm": [
+   -5.6,
+   -5.6,
+   10.276,
+   8.902
+  ],
+  "volume_par_mm3": 177.49,
+  "pecas": 1
+ },
+ "leque-redondo-olho12": {
+  "olho_d": 12.0,
+  "haste_d": 4.5,
+  "espessura": 0.8,
+  "area_peca_mm2": 109.212,
+  "area_visivel_mm2": 21.913,
+  "caixa_peca_mm": [
+   -5.647,
+   -5.6,
+   9.17,
+   8.902
+  ],
+  "volume_par_mm3": 174.74,
+  "pecas": 1
+ },
+ "classico-arco-olho10": {
+  "olho_d": 10.0,
+  "haste_d": 4.0,
+  "espessura": 0.8,
+  "area_peca_mm2": 71.29,
+  "area_visivel_mm2": 14.599,
+  "caixa_peca_mm": [
+   -4.684,
+   -4.6,
+   8.371,
+   7.42
+  ],
+  "volume_par_mm3": 114.06,
+  "pecas": 1
+ },
+ "classico-redondo-olho10": {
+  "olho_d": 10.0,
+  "haste_d": 4.0,
+  "espessura": 0.8,
+  "area_peca_mm2": 70.152,
+  "area_visivel_mm2": 12.96,
+  "caixa_peca_mm": [
+   -4.6,
+   -4.6,
+   7.608,
+   7.139
+  ],
+  "volume_par_mm3": 112.24,
+  "pecas": 1
+ },
+ "dois-arco-olho10": {
+  "olho_d": 10.0,
+  "haste_d": 4.0,
+  "espessura": 0.8,
+  "area_peca_mm2": 69.444,
+  "area_visivel_mm2": 13.006,
+  "caixa_peca_mm": [
+   -4.73,
+   -4.6,
+   8.173,
+   7.457
+  ],
+  "volume_par_mm3": 111.11,
+  "pecas": 1
+ },
+ "dois-redondo-olho10": {
+  "olho_d": 10.0,
+  "haste_d": 4.0,
+  "espessura": 0.8,
+  "area_peca_mm2": 67.917,
+  "area_visivel_mm2": 11.225,
+  "caixa_peca_mm": [
+   -4.6,
+   -4.6,
+   7.608,
+   6.435
+  ],
+  "volume_par_mm3": 108.67,
+  "pecas": 1
+ },
+ "leque-arco-olho10": {
+  "olho_d": 10.0,
+  "haste_d": 4.0,
+  "espessura": 0.8,
+  "area_peca_mm2": 74.02,
+  "area_visivel_mm2": 17.116,
+  "caixa_peca_mm": [
+   -4.655,
+   -4.6,
+   8.593,
+   7.386
+  ],
+  "volume_par_mm3": 118.43,
+  "pecas": 1
+ },
+ "leque-redondo-olho10": {
+  "olho_d": 10.0,
+  "haste_d": 4.0,
+  "espessura": 0.8,
+  "area_peca_mm2": 72.259,
+  "area_visivel_mm2": 14.733,
+  "caixa_peca_mm": [
+   -4.659,
+   -4.6,
+   7.608,
+   7.388
+  ],
+  "volume_par_mm3": 115.61,
+  "pecas": 1
+ }
+}

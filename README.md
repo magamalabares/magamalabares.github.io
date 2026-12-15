@@ -11,6 +11,7 @@ Repositório pessoal de utilitários: calculadoras, scripts e pequenas ferrament
 | 3 | Folha de olhinhos para amigurumi (Sinint): PDF A4, PNG a 600 DPI ou JPEG 21×30 cm com olhos em degradê nos tamanhos exatos, em versão normal, pastel ou metade e metade | [abrir](olhinhos/) |
 | 4 | Gerador de palanques (Sinint): palanque, haste em T e garra-pinça com a mola ajustada no navegador, num .zip pronto para o Bambu Studio (A1 mini) | [abrir](palanques/) |
 | 5 | Gerador de carinhas (Sinint): olhos, bocas e focinhos de amigurumi para imprimir em 3D e colar, em vários tamanhos na mesma mesa, num .zip com um STL por cor ou só os olhos, a boca, a língua ou os brilhos em .stl | [abrir](carinhas/) |
+| 6 | Gerador de cílios (Sinint): cílios 2D com furo para a haste do olho de segurança, em 6 modelos e qualquer diâmetro de olho, num .zip com os pares arrumados na mesa | [abrir](cilios/) |
 
 ## Estrutura
 
@@ -49,6 +50,14 @@ carinhas/
   js/vendor/            ← manifold-3d 3.5.5 como <script> comum, com o mesmo wasm do Nº 4
   testes/               ← testes no Node, sem instalar nada: node carinhas/testes/testar.js
                           (depois de mudar carinhas.json: node carinhas/testes/testar.js --atualizar-dados)
+cilios/
+  index.html, cilios.css    ← Nº 6 · página e estilos próprios
+  js/geometria.js       ← porte de ferramentas/cilios_ref.py: pálpebra, cílios, ponte escondida, furo,
+                          mesa 180 × 180, STL e .zip
+  js/app.js             ← olho, modelos com miniaturas, ajustes finos, prévia do par, mesa e download
+  js/vendor/            ← manifold-3d 3.5.5 como <script> comum, com o mesmo wasm do Nº 4
+  ferramentas/cilios_ref.py ← referência da geometria em Python (shapely)
+  testes/               ← testes no Node, sem instalar nada: node cilios/testes/testar.js
 ```
 
 Os PDFs do Nº 3 saem iguais aos de referência gerados pelos scripts Python (mesmo texto e posições, olhos iguais pixel a pixel nas prévias), inclusive detalhes do original: os personagens com quantidade dobrada ficam no fim da seção, e o espaçamento de 0,8 pt do nome vale também para os rótulos 12MM/10MM e para a régua.

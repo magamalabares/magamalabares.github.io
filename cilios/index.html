@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpattern id='x' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Crect width='16' height='16' fill='%23fff8ec'/%3E%3Crect width='8' height='16' fill='%23e24a60' fill-opacity='.4'/%3E%3Crect width='16' height='8' fill='%23e24a60' fill-opacity='.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23x)' stroke='%23b8865a' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='24.5' fill='%23fff8ec'/%3E%3Cpath d='M18 44V25M18 31a7 7 0 0 1 14 0V44M32 31a7 7 0 0 1 14 0V44' fill='none' stroke='%23d13c53' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Nº 6 · Gerador de cílios · magamalabares</title>
+<meta name="description" content="Gere cílios para olho de segurança de amigurumi (Sinint amigurumis), com furo para a haste, e baixe um .zip com os STL dos pares.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Patrick+Hand&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/magamalabares.css">
+<link rel="stylesheet" href="cilios.css">
+</head>
+<body>
+<div class="mg-pagina">
+  <header class="mg-topo">
+    <a class="mg-marca" href="../">magamalabares</a>
+  </header>
+
+  <main class="mg-rotulo">
+    <div class="mg-cabeca">
+      <p class="mg-numero">Variedade Nº 6</p>
+      <h1>Gerador de cílios</h1>
+      <p class="mg-sub">Sinint amigurumis · cílios com furo para a haste do olho de segurança, em STL para a A1 mini</p>
+    </div>
+
+    <div class="ci-grade">
+      <!-- ===================== PRÉVIA ===================== -->
+      <section class="ci-vitrine" aria-label="Prévia">
+        <figure class="ci-fig">
+          <div class="ci-par" id="par"><p class="mg-vazio">Preparando o gerador…</p></div>
+          <figcaption class="ci-medidas" id="medidas"></figcaption>
+        </figure>
+        <figure class="ci-fig">
+          <figcaption class="ci-mesa-tit"><b>Mesa</b> <span id="mesaTexto"></span></figcaption>
+          <aside class="mg-alerta" id="naoCabe" hidden><b>NÃO CABE</b><span>Estas peças passam da área útil de 180 × 180 mm. Diminua a quantidade de pares.</span></aside>
+          <div class="ci-mesa" id="mesa"></div>
+        </figure>
+      </section>
+
+      <!-- ===================== FICHA ===================== -->
+      <form class="ci-ficha" id="ficha" autocomplete="off" novalidate>
+        <fieldset><legend>Olho de segurança</legend>
+          <div class="row"><label for="olho">Diâmetro do olho</label><div class="unit"><input id="olho" type="number" inputmode="decimal" step="0.5" min="6" max="30"><span>mm</span></div></div>
+          <div class="chips ci-atalhos" id="atalhos" role="group" aria-label="Diâmetros comuns"></div>
+          <div class="row"><label for="haste">Diâmetro da haste<small>meça com paquímetro</small></label><div class="unit"><input id="haste" type="number" inputmode="decimal" step="0.1" min="1" max="12"><span>mm</span></div></div>
+          <div class="row"><label for="folga">Folga do furo<small>somada ao raio da haste</small></label><div class="unit"><input id="folga" type="number" inputmode="decimal" step="0.05" min="0" max="1"><span>mm</span></div></div>
+          <p class="ci-linha warn" id="avisoOlho" hidden></p>
+        </fieldset>
+
+        <fieldset><legend>Modelo</legend>
+          <div class="ci-modelos" id="modelos" role="radiogroup" aria-label="Modelo dos cílios"></div>
+        </fieldset>
+
+        <details class="mg-sanfona" id="ajustesCaixa">
+          <summary>Ajustes finos</summary>
+          <div class="mg-sanfona-corpo ci-ajustes" id="ajustes"></div>
+        </details>
+
+        <fieldset><legend>Impressão</legend>
+          <div class="row"><label for="pares">Quantidade de pares</label><div class="unit"><input id="pares" type="number" inputmode="numeric" step="1" min="1" max="200"><span>pares</span></div></div>
+          <p class="ci-sub">Espessura</p>
+          <div class="mg-segmento" role="radiogroup" aria-label="Espessura">
+            <label><input type="radio" name="espessura" value="0.6"><span>0,6 mm</span></label>
+            <label><input type="radio" name="espessura" value="0.8"><span>0,8 mm</span></label>
+            <label><input type="radio" name="espessura" value="1"><span>1,0 mm</span></label>
+            <label><input type="radio" name="espessura" value="1.2"><span>1,2 mm</span></label>
+          </div>
+          <p class="ci-linha" id="camadas"></p>
+        </fieldset>
+
+        <div class="ci-downloads">
+          <button class="mg-botao ci-baixar" id="baixar" type="submit" disabled>Baixar .zip</button>
+          <p class="ci-status" id="status" aria-live="polite">Preparando o gerador…</p>
+        </div>
+
+        <aside class="mg-nota"><b>BOM SABER</b><span>A base com o furo fica atrás do olho; só a pálpebra e os cílios aparecem. Meça a haste do seu olho antes de imprimir.</span></aside>
+
+        <details class="mg-sanfona">
+          <summary>Como imprimir e montar</summary>
+          <div class="mg-sanfona-corpo ci-guia">
+            <div>
+              <p class="mg-mini-titulo">Bambu Studio · A1 mini · PLA</p>
+              <ul class="mg-texto-curto">
+                <li>Altura de camada <b>0,2 mm</b>, inclusive a primeira</li>
+                <li>Gerador de parede <b>Arachne</b> · loops de parede <b>4</b></li>
+                <li>Preenchimento de lacunas <b>em todo lugar</b> · filtrar pequenas lacunas <b>0</b></li>
+                <li>Camadas de topo e de base <b>4</b></li>
+                <li>Arachne: largura mínima da parede <b>50%</b> · tamanho mínimo de recurso <b>10%</b></li>
+                <li>Ironing só na superfície superior mais alta · <b>20 mm/s</b> · fluxo <b>10 a 15%</b></li>
+                <li>Compensação de pé de elefante <b>0,1 mm</b></li>
+              </ul>
+            </div>
+            <div>
+              <p class="mg-mini-titulo">Montar</p>
+              <ul class="mg-texto-curto">
+                <li>Curve o cílio em água quente (uns 70 °C) para acompanhar a cabeça</li>
+                <li>Passe a haste do olho pelo furo do cílio, depois pelo crochê, e prenda a trava por trás</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+
+        <details class="mg-sanfona mg-letrinha">
+          <summary>Sobre o gerador</summary>
+          <div class="mg-sanfona-corpo mg-letra-miuda">
+            <p>Os 6 modelos são os aprovados, desenhados para olho de 12 mm. Em outro diâmetro o desenho escala junto; a haste, a folga do furo e a borda da base ficam iguais. Nenhum cílio passa da ponta da pálpebra: se passar, ele gira para cima e, se ainda precisar, encurta.</p>
+            <p>As peças são montadas no seu navegador; nada é enviado para servidores. Biblioteca embutida: manifold-3d (Apache-2.0).</p>
+          </div>
+        </details>
+      </form>
+    </div>
+  </main>
+</div>
+
+<script src="js/vendor/manifold-wasm.js"></script>
+<script src="js/vendor/manifold.js"></script>
+<script src="js/geometria.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
