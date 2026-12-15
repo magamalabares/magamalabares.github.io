@@ -1,0 +1,65 @@
+{
+ "coelho-preto": {
+  "volume_mm3": 126.94,
+  "dimensoes_mm": [
+   30.12,
+   21.77,
+   0.8
+  ],
+  "pecas": 3
+ },
+ "coelho-rosa": {
+  "volume_mm3": 19.76,
+  "dimensoes_mm": [
+   8.58,
+   9.59,
+   0.4
+  ],
+  "pecas": 1
+ },
+ "cenoura-preto": {
+  "volume_mm3": 50.67,
+  "dimensoes_mm": [
+   23.5,
+   9.36,
+   0.6
+  ],
+  "pecas": 3
+ },
+ "gato-preto": {
+  "volume_mm3": 51.86,
+  "dimensoes_mm": [
+   28.6,
+   11.6,
+   0.6
+  ],
+  "pecas": 3
+ },
+ "gato-focinho-preto": {
+  "volume_mm3": 51.73,
+  "dimensoes_mm": [
+   28.6,
+   11.25,
+   0.6
+  ],
+  "pecas": 3
+ },
+ "focinho-preto": {
+  "volume_mm3": 60.48,
+  "dimensoes_mm": [
+   28.6,
+   12.85,
+   0.6
+  ],
+  "pecas": 3
+ },
+ "tonto-preto": {
+  "volume_mm3": 39.06,
+  "dimensoes_mm": [
+   28.7,
+   10.84,
+   0.6
+  ],
+  "pecas": 3
+ }
+}

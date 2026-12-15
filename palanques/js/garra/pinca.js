@@ -342,6 +342,12 @@
     }
     return m.translate([0, -off, 0]);
   }
+  // contorno da base do pé (z = 0), em volta do eixo da haste: o gerador usa para manter o pé dentro do palanque
+  function pegada(rod, altura, tipo = peAtual()) {
+    const m = torre(rod, altura, 0, tipo), cs = m.slice(0.03);
+    m.delete?.();
+    return cs;
+  }
   // lado da torrinha quadrada das bases finas (cabe o furo em T com 1,9 mm de parede)
   const torreLado = rod => { const T = medidasT(rod); return Math.max(T.aba, T.tot) + 2 * BASE.folgaEncaixe + 2 * 1.9; };
   const meiaFuro = rod => { const T = medidasT(rod); return (Math.max(T.aba, T.tot) + 2 * BASE.folgaEncaixe) / 2; };
@@ -376,7 +382,7 @@
   }
   let atual = null, emCurso = null, aguardando = [];
   const api = {
-    ESTILOS, FIRMEZAS, BASE, init, layout, corte2D, meiaPeca, afinar, garra3D, perfilT, hasteDeitada, hasteEmPe, furoT, torreLado, meiaFuro, medidasT, PES, torre, peAtual,
+    ESTILOS, FIRMEZAS, BASE, init, layout, corte2D, meiaPeca, afinar, garra3D, perfilT, hasteDeitada, hasteEmPe, furoT, torreLado, meiaFuro, medidasT, PES, torre, pegada, peAtual,
     usarSimulador(fn) { simular = fn; },
     onUpdate: null,
     get pendente() { return !!emCurso; },

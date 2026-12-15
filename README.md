@@ -10,6 +10,7 @@ Repositório pessoal de utilitários: calculadoras, scripts e pequenas ferrament
 | 2 | Qual embalagem eu cadastro? Peso e medidas do pacote a partir do produto | [abrir](vendas/embalagem.html) |
 | 3 | Folha de olhinhos para amigurumi (Sinint): PDF A4, PNG a 600 DPI ou JPEG 21×30 cm com olhos em degradê nos tamanhos exatos, em versão normal, pastel ou metade e metade | [abrir](olhinhos/) |
 | 4 | Gerador de palanques (Sinint): palanque, haste em T e garra-pinça com a mola ajustada no navegador, num .zip pronto para o Bambu Studio (A1 mini) | [abrir](palanques/) |
+| 5 | Gerador de carinhas (Sinint): olhos, bocas e focinhos de amigurumi para imprimir em 3D e colar, em vários tamanhos na mesma mesa, num .zip com um STL por cor ou só os olhos, a boca ou a língua em .stl | [abrir](carinhas/) |
 
 ## Estrutura
 
@@ -39,6 +40,15 @@ palanques/
   js/                   ← o gerador (three.js, manifold, garra-pinça e simulador da mola)
   testes/               ← testes no Node: cd palanques/testes && npm install
   README.md             ← como a garra funciona, ajuste automático e calibração
+carinhas/
+  index.html, carinhas.css  ← Nº 5 · página e estilos próprios
+  carinhas.json         ← geometria das 6 carinhas aprovadas, em mm (a fonte da verdade)
+  js/dados.js           ← cópia de carinhas.json para abrir sem servidor
+  js/geometria.js       ← extrusão dos níveis, língua com folga, mesa 180 × 180, STL e .zip
+  js/app.js             ← miniaturas, tamanhos, prévia das mesas e download
+  js/vendor/            ← manifold-3d 3.5.5 como <script> comum, com o mesmo wasm do Nº 4
+  testes/               ← testes no Node, sem instalar nada: node carinhas/testes/testar.js
+                          (depois de mudar carinhas.json: node carinhas/testes/testar.js --atualizar-dados)
 ```
 
 Os PDFs do Nº 3 saem iguais aos de referência gerados pelos scripts Python (mesmo texto e posições, olhos iguais pixel a pixel nas prévias), inclusive detalhes do original: os personagens com quantidade dobrada ficam no fim da seção, e o espaçamento de 0,8 pt do nome vale também para os rótulos 12MM/10MM e para a régua.

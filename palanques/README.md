@@ -40,6 +40,8 @@ Nas bases finas o furo em T não cabe no palanque, então a haste ganha um pé e
 - **Elegante** (padrão): contorno do T + 1,6 mm de parede com cantos vivos, chanfro de 0,4 mm no topo, saia em parábola que encosta na parede sem quina, abrindo 2 mm na base, nos 60% de baixo; os cantos da saia são arredondados.
 - **Trompete:** redondo, Ø 12 mm no topo com borda arredondada de 0,8 mm, abrindo em curva côncava até Ø 20 mm nos 70% de baixo.
 
+O pé inteiro fica dentro do palanque, a pelo menos 1 mm da borda (2 mm no babadinho, por causa do babado em relevo). Se não couber, a haste chega mais perto do centro, como já acontece no degrau e no oval; o pescoço continua no centro e só o braço da garra encurta. Isso pesa mais no trompete (Ø 20 mm, 25 mm nas de 25 e 30 cm): no oval fino, no babadinho e nas bases finas de 25 cm a haste fica de 1 a 7 mm mais perto do centro. A conta fica em `peLimite` no `app.js`, com o contorno da base do pé que vem de `pegada()` no `pinca.js`.
+
 O pé fica em `torre(rod, altura, off, tipo)` no `pinca.js` (medidas em `PES`). As curvas são empilhadas em fatias de 0,12 mm, a altura da camada; o trompete é girado em volta da haste.
 
 ## Ajuste automático (pinca.js → `afinar`)

@@ -28666,10 +28666,37 @@ void main() {
       let D = jt[x];
       if (!D.off) return 0;
       let N = globalThis.SinintPinca.meiaFuro(D.rod) + .5 + 1.6;
-      return y === "degrau" ? Math.min(D.off, D.R * .76 - N) : y === "degrauq" ? Math.min(D.off, xe(D.R) * .8 / 2 - N) : y === "ovalfino" ? Math.min(D.off, D.R * .8667 - N - 1) : Rn[y] ? Math.min(D.off, Rn[y].off * fe(x)) : D.off
+      let o = y === "degrau" ? Math.min(D.off, D.R * .76 - N) : y === "degrauq" ? Math.min(D.off, xe(D.R) * .8 / 2 - N) : y === "ovalfino" ? Math.min(D.off, D.R * .8667 - N - 1) : Rn[y] ? Math.min(D.off, Rn[y].off * fe(x)) : D.off;
+      return Math.min(o, peLimite(y, x)) // SinintPinca: o pé da haste fica dentro do palanque
     }
 
+    // SinintPinca: nas bases finas o pé da haste (discreto, elegante ou trompete) tem que ficar inteiro
+    // dentro do palanque, a 1 mm da borda (2 mm no babadinho, por causa do babado em relevo).
+    // Devolve o maior afastamento da haste que respeita isso (Infinity quando não há pé).
+    let peCache = new Map();
+    function peLimite(y, x) {
+      let D = jt[x];
+      if (!D.off) return Infinity;
+      let topo = Tt(y, x, 0), re = D.rod === 5 ? 14 : 12;
+      if (Math.min(re, topo - Sf) >= 10) return Infinity;
+      let tipo = globalThis.SinintPinca.peAtual(), chave = `${y}|${x}|${tipo}`;
+      if (peCache.has(chave)) return peCache.get(chave);
+      let margem = y === "babadinho" ? 2 : 1,
+        pe = globalThis.SinintPinca.pegada(D.rod, re + Sf - topo, tipo).offset(margem, "Round", 2, 32),
+        area = pe.area(), c = Q(y, x), ok = 0;
+      for (let d = 0; d <= D.R * 1.3; d += .25) {
+        if (c.intersect(pe.translate([0, -d])).area() < area - .01) break;
+        ok = d
+      }
+      return peCache.set(chave, ok), ok
+    }
+
+    // SinintPinca: o limite de cada formato e, nas bases finas, o do pé da haste
     function stMax(y, x) {
+      return Math.min(stMaxForma(y, x), peLimite(y, x))
+    }
+
+    function stMaxForma(y, x) {
       let D = jt[x];
       if (!D.off) return 0;
       let N = globalThis.SinintPinca.meiaFuro(D.rod) + .5 + 1.6;

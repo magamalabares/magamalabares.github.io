@@ -1,0 +1,190 @@
+// Testes do Nº 5 · Gerador de carinhas. Rodam no Node 22+, sem instalar nada:
+//   node carinhas/testes/testar.js
+// Depois de mudar carinhas.json, atualize a cópia que a página carrega:
+//   node carinhas/testes/testar.js --atualizar-dados
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const assert = require("assert");
+
+const PASTA = path.join(__dirname, "..");
+const ler = f => fs.readFileSync(path.join(PASTA, f), "utf8");
+const json = JSON.parse(ler("carinhas.json"));
+
+if (process.argv.includes("--atualizar-dados")) {
+  fs.writeFileSync(path.join(PASTA, "js/dados.js"),
+    "// Cópia de ../carinhas.json para a página abrir sem servidor. Gerado por testes/testar.js --atualizar-dados.\n" +
+    "globalThis.CARINHAS_DADOS = " + JSON.stringify(json) + ";\n");
+  console.log("js/dados.js atualizado.");
+  process.exit(0);
+}
+
+for (const f of ["js/dados.js", "js/vendor/manifold-wasm.js", "js/vendor/manifold.js"]) {
+  vm.runInThisContext(ler(f), { filename: f });
+}
+const G = require("../js/geometria.js");
+const conferencia = JSON.parse(fs.readFileSync(path.join(__dirname, "conferencia.json"), "utf8"));
+
+let falhas = 0, total = 0;
+function caso(nome, fn) {
+  total++;
+  try { const info = fn(); console.log("ok   " + nome + (info ? "  " + info : "")); }
+  catch (e) { falhas++; console.log("FALHA " + nome + "\n      " + e.message); }
+}
+const perto = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a.toFixed(4)} ≠ ${b} (tolerância ${tol})`);
+
+(async () => {
+  const M = await globalThis.ManifoldModule({ wasmBinary: Buffer.from(globalThis.MANIFOLD_WASM, "base64"), locateFile: f => f });
+  M.setup();
+
+  caso("js/dados.js é igual a carinhas.json", () => {
+    assert.ok(JSON.stringify(globalThis.CARINHAS_DADOS) === JSON.stringify(json), "rode: node carinhas/testes/testar.js --atualizar-dados");
+  });
+
+  // ---------- Conferência no tamanho base, camada de 0,2 mm ----------
+  const vistos = new Set();
+  for (const c of json.carinhas) {
+    const solidos = G.gerarCarinha(M, c, c.largura_base_mm, 0.2);
+    for (const [cor, s] of Object.entries(solidos)) {
+      const chave = `${c.id}-${cor}`;
+      vistos.add(chave);
+      caso(chave, () => {
+        const ref = conferencia[chave];
+        assert.ok(ref, "sem referência em conferencia.json");
+        const vol = s.volume();
+        assert.ok(Math.abs(vol - ref.volume_mm3) <= ref.volume_mm3 * 0.01,
+          `volume: ${vol.toFixed(2)} mm³ ≠ ${ref.volume_mm3} mm³ (tolerância 1%)`);
+        const { min, max } = s.boundingBox();
+        ["x", "y", "z"].forEach((eixo, i) => perto(max[i] - min[i], ref.dimensoes_mm[i], 0.05, `dimensão ${eixo}`));
+        const partes = s.decompose();
+        assert.strictEqual(partes.length, ref.pecas, "número de peças");
+        partes.forEach(p => p.delete());
+        const d = [0, 1, 2].map(i => (max[i] - min[i]).toFixed(2)).join(" × ");
+        return `${vol.toFixed(2)} mm³ (ref. ${ref.volume_mm3}) · ${d} mm · ${partes.length} peça(s)`;
+      });
+      s.delete();
+    }
+  }
+  caso("todas as referências foram geradas", () => {
+    const faltam = Object.keys(conferencia).filter(k => !vistos.has(k));
+    assert.deepStrictEqual(faltam, []);
+  });
+
+  // ---------- Regras ----------
+  const coelho = json.carinhas.find(c => c.id === "coelho");
+  const lingua = coelho.pecas.find(p => p.encaixe);
+
+  caso("língua: folga de 0,15 mm em qualquer tamanho", () => {
+    for (const largura of [coelho.largura_base_mm, 25, 45]) {
+      const s = G.escalaDe(coelho, largura);
+      const vao = new M.CrossSection(G.aneis(lingua.encaixe.poligonos, s), "Positive");
+      const l = vao.offset(-0.15, "Round");
+      const devolta = l.offset(0.15, "Round");
+      perto(devolta.area() / vao.area(), 1, 0.005, `área do vão a ${largura} mm`);
+      [vao, l, devolta].forEach(x => x.delete());
+    }
+  });
+
+  caso("língua gerada no tamanho base bate com a do desenho", () => {
+    const s = G.gerarCarinha(M, coelho, coelho.largura_base_mm, 0.2);
+    const desenho = new M.CrossSection(lingua.niveis[0].poligonos.flat(), "Positive");
+    perto(s.rosa.volume() / 0.4, desenho.area(), desenho.area() * 0.01, "área da língua");
+    desenho.delete(); s.preto.delete(); s.rosa.delete();
+  });
+
+  caso("medidas da prévia batem com o STL", () => {
+    for (const c of json.carinhas) for (const largura of [c.largura_base_mm, 45]) {
+      const s = G.gerarCarinha(M, c, largura, 0.2);
+      for (const [cor, m] of Object.entries(s)) {
+        const cx = G.caixa(c, largura, cor), { min, max } = m.boundingBox();
+        perto(cx.x0, min[0], 0.05, `${c.id}-${cor} a ${largura} mm, x0`); perto(cx.x1, max[0], 0.05, `${c.id}-${cor}, x1`);
+        perto(cx.y0, min[1], 0.05, `${c.id}-${cor} a ${largura} mm, y0`); perto(cx.y1, max[1], 0.05, `${c.id}-${cor}, y1`);
+        m.delete();
+      }
+    }
+  });
+
+  caso("altura dos níveis é camadas × camada", () => {
+    const s = G.gerarCarinha(M, coelho, 30, 0.12);
+    const { min, max } = s.preto.boundingBox();
+    perto(max[2] - min[2], 4 * 0.12, 1e-6, "boca do coelho com 4 camadas de 0,12");
+    perto(s.rosa.boundingBox().max[2], 2 * 0.12, 1e-6, "língua com 2 camadas de 0,12");
+    s.preto.delete(); s.rosa.delete();
+  });
+
+  caso("tamanho mínimo", () => {
+    for (const c of json.carinhas) {
+      assert.ok(G.tamanhoValido(c, G.minimoMostrado(c)), `${c.id}: o mínimo mostrado precisa ser aceito`);
+      assert.ok(!G.tamanhoValido(c, G.minimo(c) - 0.01), `${c.id}: abaixo do mínimo precisa ser bloqueado`);
+      const traco = c.menor_traco_base_mm * G.minimo(c) / c.largura_base_mm;
+      assert.ok(traco >= json.regras.traco_minimo_mm - 0.01, `${c.id}: traço no mínimo ${traco.toFixed(3)} mm`);
+    }
+  });
+
+  caso("mesa: 6 mm entre carinhas, dentro de 180 × 180", () => {
+    const pedidos = json.carinhas.flatMap(c => [25, 30, 35].map(largura => ({ carinha: c, largura })));
+    const ms = G.mesas(pedidos, 0.2);
+    for (const mesa of Object.values(ms)) {
+      assert.ok(mesa.cabe, "devia caber");
+      const r = mesa.blocos.map(b => ({ x0: b.pos[0], y0: b.pos[1], x1: b.pos[0] + b.caixa.l, y1: b.pos[1] + b.caixa.a }));
+      for (const a of r) assert.ok(a.x0 >= -1e-9 && a.y0 >= -1e-9 && a.x1 <= 180 + 1e-9 && a.y1 <= 180 + 1e-9, "fora da mesa");
+      for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) {
+        const a = r[i], b = r[j];
+        const vaoX = Math.max(b.x0 - a.x1, a.x0 - b.x1), vaoY = Math.max(b.y0 - a.y1, a.y0 - b.y1);
+        assert.ok(Math.max(vaoX, vaoY) >= 6 - 1e-6, `blocos ${i} e ${j} com menos de 6 mm`);
+      }
+    }
+    const muitos = Array.from({ length: 40 }, () => ({ carinha: coelho, largura: 40 }));
+    assert.ok(!G.mesas(muitos, 0.2).preto.cabe, "40 coelhos de 40 mm não cabem");
+  });
+
+  caso("mesa gerada: STL no lugar da prévia, volume somado", () => {
+    const pedidos = [{ carinha: coelho, largura: 30 }, { carinha: coelho, largura: 25 }, { carinha: json.carinhas[2], largura: 28.6 }];
+    const r = G.gerarMesas(M, pedidos, 0.2);
+    for (const [cor, { solido, mesa }] of Object.entries(r)) {
+      const bb = solido.boundingBox();
+      assert.ok(bb.min[0] >= mesa.x0 - 0.01 && bb.max[0] <= mesa.x0 + mesa.largura + 0.01, `${cor}: x fora da área prevista`);
+      assert.ok(bb.min[1] >= mesa.y0 - 0.01 && bb.max[1] <= mesa.y0 + mesa.altura + 0.01, `${cor}: y fora da área prevista`);
+      let soma = 0;
+      for (const b of mesa.blocos) { const s = G.gerarCarinha(M, b.carinha, b.largura, 0.2); soma += s[cor].volume(); Object.values(s).forEach(x => x.delete()); }
+      perto(solido.volume(), soma, 1e-3, `${cor}: volume`);
+      const bin = G.stl(solido);
+      assert.strictEqual(bin.length, 84 + solido.numTri() * 50, "tamanho do STL");
+      assert.strictEqual(new DataView(bin.buffer).getUint32(80, true), solido.numTri(), "triângulos no STL");
+      solido.delete();
+    }
+  });
+
+  caso("partes separadas: olhos + boca + língua = mesa completa, no mesmo lugar", () => {
+    const partes = {};
+    for (const c of json.carinhas) for (const p of c.pecas) (partes[G.parteDe(p)] ||= new Set()).add(p.peca);
+    assert.deepStrictEqual(Object.keys(partes).sort(), ["boca", "lingua", "olhos"]);
+    assert.deepStrictEqual([...partes.olhos].sort(), ["olho direito", "olho esquerdo"]);
+    assert.deepStrictEqual([...partes.lingua], ["língua"]);
+    const pedidos = json.carinhas.map((c, i) => ({ carinha: c, largura: 30 + i }));
+    const tudo = G.gerarMesas(M, pedidos, 0.2);
+    const soma = {};
+    for (const parte of Object.keys(G.PARTES)) {
+      const r = G.gerarMesas(M, pedidos, 0.2, p => G.parteDe(p) === parte);
+      assert.strictEqual(Object.keys(r).length, 1, `${parte}: uma cor só`);
+      for (const [cor, { solido }] of Object.entries(r)) {
+        const juntos = M.Manifold.union(solido, tudo[cor].solido);
+        perto(juntos.volume(), tudo[cor].solido.volume(), 1e-3, `${parte} fora do lugar da mesa completa`);
+        soma[cor] = (soma[cor] || 0) + solido.volume();
+        juntos.delete(); solido.delete();
+      }
+    }
+    for (const [cor, { solido }] of Object.entries(tudo)) { perto(soma[cor], solido.volume(), 1e-3, `${cor}: soma das partes`); solido.delete(); }
+  });
+
+  caso(".zip com CRC certo", () => {
+    assert.strictEqual(G.crc32(new TextEncoder().encode("123456789")), 0xcbf43926);
+    const z = G.zip([{ nome: "LEIA-ME.txt", dados: "olá" }]);
+    assert.strictEqual(new DataView(z.buffer).getUint32(0, true), 0x04034b50);
+    assert.strictEqual(new DataView(z.buffer).getUint32(z.length - 22, true), 0x06054b50);
+  });
+
+  console.log(`\n${total - falhas}/${total} ok`);
+  process.exit(falhas ? 1 : 0);
+})();
