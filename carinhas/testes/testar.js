@@ -86,6 +86,51 @@ const perto = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a
     }
   });
 
+  // Vale para qualquer quantidade de peças com encaixe na mesma carinha (língua do coelho, 4 brilhos...).
+  const comEncaixe = json.carinhas.flatMap(c => c.pecas.filter(p => p.encaixe).map(peca => ({ c, peca })));
+
+  caso("encaixes: cada peça é o próprio vão recuado pela folga, em qualquer tamanho", () => {
+    assert.ok(comEncaixe.length >= 5, "esperava a língua e os 4 brilhos");
+    for (const { c, peca } of comEncaixe) for (const fator of [1, 1.5, 2]) {
+      const largura = c.largura_base_mm * fator, s = G.escalaDe(c, largura);
+      const folga = peca.encaixe.folga_mm ?? json.regras.folga_encaixe_mm;
+      const r = G.gerarCarinha(M, c, largura, 0.2, p => p === peca);
+      const solido = r[peca.cor];
+      const corte = solido.slice(0.1);
+      const vao = new M.CrossSection(G.aneis(peca.encaixe.poligonos, s), "Positive");
+      const esperado = vao.offset(-folga, "Round");
+      perto(corte.area(), esperado.area(), esperado.area() * 0.005, `${c.id} · ${peca.peca} a ${largura.toFixed(1)} mm: área`);
+      // Folga igual em toda a volta: devolvida a folga, a peça volta a ser o vão.
+      const devolta = corte.offset(folga, "Round"), sobra = vao.subtract(devolta), fora = devolta.subtract(vao);
+      assert.ok(sobra.area() < vao.area() * 0.005 && fora.area() < vao.area() * 0.005, `${c.id} · ${peca.peca}: folga desigual`);
+      const partes = solido.decompose();
+      assert.strictEqual(partes.length, 1, `${c.id} · ${peca.peca}: uma peça só`);
+      partes.forEach(p => p.delete());
+      [corte, vao, esperado, devolta, sobra, fora].forEach(x => x.delete());
+      Object.values(r).forEach(x => x.delete());
+    }
+  });
+
+  caso("encaixes: a peça cabe no vão e fica rente ao topo da peça de fora", () => {
+    for (const { c, peca } of comEncaixe) {
+      const vao = new M.CrossSection(peca.encaixe.poligonos.flat(), "Positive");
+      const anfitria = c.pecas.find(p => !p.encaixe && p.niveis.some(n => {
+        const cs = new M.CrossSection(n.poligonos.flat(), "Positive"), x = cs.intersect(vao), a = x.area();
+        cs.delete(); x.delete();
+        return a > vao.area() * 0.99;
+      }));
+      assert.ok(anfitria, `${c.id} · ${peca.peca}: nenhuma peça tem fundo debaixo do vão`);
+      const topo = Math.max(...anfitria.niveis.map(n => n.camadas));
+      const fundo = Math.min(...anfitria.niveis.map(n => n.camadas));
+      const nivelTopo = anfitria.niveis.find(n => n.camadas === topo);
+      const csTopo = new M.CrossSection(nivelTopo.poligonos.flat(), "Positive"), dentro = csTopo.intersect(vao);
+      assert.ok(dentro.area() < vao.area() * 0.001, `${c.id} · ${peca.peca}: o vão não está aberto no nível de cima de ${anfitria.peca}`);
+      const camadas = Math.max(...peca.niveis.map(n => n.camadas));
+      assert.strictEqual(fundo + camadas, topo, `${c.id} · ${peca.peca}: fundo ${fundo} + peça ${camadas} ≠ topo ${topo} camadas`);
+      [vao, csTopo, dentro].forEach(x => x.delete());
+    }
+  });
+
   caso("língua gerada no tamanho base bate com a do desenho", () => {
     const s = G.gerarCarinha(M, coelho, coelho.largura_base_mm, 0.2);
     const desenho = new M.CrossSection(lingua.niveis[0].poligonos.flat(), "Positive");
@@ -156,12 +201,14 @@ const perto = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a
     }
   });
 
-  caso("partes separadas: olhos + boca + língua = mesa completa, no mesmo lugar", () => {
+  caso("partes separadas: olhos + boca + língua + brilhos = mesa completa, no mesmo lugar", () => {
     const partes = {};
     for (const c of json.carinhas) for (const p of c.pecas) (partes[G.parteDe(p)] ||= new Set()).add(p.peca);
-    assert.deepStrictEqual(Object.keys(partes).sort(), ["boca", "lingua", "olhos"]);
-    assert.deepStrictEqual([...partes.olhos].sort(), ["olho direito", "olho esquerdo"]);
+    assert.deepStrictEqual(Object.keys(partes).sort(), Object.keys(G.PARTES).sort());
+    assert.deepStrictEqual([...partes.olhos].sort(), ["olho direito", "olho esquerdo", "sobrancelha direita", "sobrancelha esquerda"]);
     assert.deepStrictEqual([...partes.lingua], ["língua"]);
+    assert.deepStrictEqual([...partes.brilhos].sort(),
+      ["brilho 1 do olho direito", "brilho 1 do olho esquerdo", "brilho 2 do olho direito", "brilho 2 do olho esquerdo"]);
     const pedidos = json.carinhas.map((c, i) => ({ carinha: c, largura: 30 + i }));
     const tudo = G.gerarMesas(M, pedidos, 0.2);
     const soma = {};

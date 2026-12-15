@@ -4,7 +4,11 @@
   const DADOS = globalThis.CARINHAS_DADOS;
   const G = globalThis.CarinhasGeo;
   const CORES = DADOS.regras.cores;
-  const NOME_COR = { preto: "Preto", rosa: "Rosa" };
+  const NOME_COR = { preto: "Preto", rosa: "Rosa", branco: "Branco" };
+  // Cores que somem no fundo claro ganham contorno na prévia.
+  const CLARAS = new Set(["branco"]);
+  // Partes que só algumas carinhas têm: o botão some quando nenhuma escolhida tem.
+  const PARTES_OPCIONAIS = new Set(["lingua", "brilhos"]);
   const $ = id => document.getElementById(id);
   const NS = "http://www.w3.org/2000/svg";
 
@@ -42,7 +46,8 @@
         const niveis = [...peca.niveis].sort((a, b) => a.camadas - b.camadas);
         for (const n of niveis) {
           const op = n.camadas < topo ? ' fill-opacity=".62"' : "";
-          out += `<path d="${caminho(G.aneis(n.poligonos, s), f)}" fill="${CORES[corPeca]}"${op}/>`;
+          const contorno = CLARAS.has(corPeca) ? ' class="ca-claro"' : "";
+          out += `<path d="${caminho(G.aneis(n.poligonos, s), f)}" fill="${CORES[corPeca]}"${op}${contorno}/>`;
         }
       }
     }
@@ -163,7 +168,7 @@
       const lista = mesa.blocos.map(b =>
         `<li><span>${esc(b.carinha.nome)} · ${fmt(b.largura)} mm</span><span>${fmtFixo(b.caixa.l)} × ${fmtFixo(b.caixa.a)} mm</span></li>`).join("");
       return `<figure class="ca-fig">
-        <figcaption><span class="ca-bola" style="--c:${CORES[cor]}"></span><b>${NOME_COR[cor] || cor}</b> <span>carinhas-${cor}.stl · ${textoMesa(cor, mesa)}</span></figcaption>
+        <figcaption><span class="ca-bola${CLARAS.has(cor) ? " ca-bola-clara" : ""}" style="--c:${CORES[cor]}"></span><b>${NOME_COR[cor] || cor}</b> <span>carinhas-${cor}.stl · ${textoMesa(cor, mesa)}</span></figcaption>
         ${mesa.cabe ? "" : '<aside class="mg-alerta"><b>NÃO CABE</b><span>Estas peças passam da área útil de 180 × 180 mm. Tire carinhas ou tamanhos.</span></aside>'}
         ${desenharMesa(cor, mesa)}
         <ul class="ca-lista">${lista}</ul>
@@ -204,7 +209,7 @@
     $("baixar").disabled = bloqueado;
     const temParte = new Set(selecionadas().flatMap(c => c.pecas.map(G.parteDe)));
     document.querySelectorAll("[data-parte]").forEach(b => {
-      b.hidden = !temParte.has(b.dataset.parte) && b.dataset.parte === "lingua";
+      b.hidden = !temParte.has(b.dataset.parte) && PARTES_OPCIONAIS.has(b.dataset.parte);
       b.disabled = bloqueado || !temParte.has(b.dataset.parte);
     });
   }
@@ -237,6 +242,7 @@
     L.push("COLAR");
     L.push("- Antes de colar, curve a peça em água quente (uns 70 °C) em volta de um copo.");
     if (ms.rosa) L.push("- Língua do coelho: use cola instantânea, só uma gota no fundo do encaixe da boca.");
+    if (ms.branco) L.push("- Brilhos: cole no vão com uma gota de cola instantânea no fundo.");
     L.push("- No amigurumi: use cola de silicone. Passe uma camada fina no verso da peça e prenda com alfinetes por 24 horas.");
     return L.join("\r\n") + "\r\n";
   }
@@ -258,7 +264,7 @@
     $("status").textContent = `${nome} baixado.`;
   }
 
-  // parte: undefined para o .zip completo, ou "olhos", "boca", "lingua" para um .stl só daquela parte.
+  // parte: undefined para o .zip completo, ou "olhos", "boca", "lingua", "brilhos" para um .stl só daquela parte.
   async function gerarEBaixar(parte) {
     if (!pronto || podeBaixar()) return;
     const botoes = [$("baixar"), ...document.querySelectorAll("[data-parte]")];

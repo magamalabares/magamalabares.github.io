@@ -61,5 +61,23 @@
    0.6
   ],
   "pecas": 3
+ },
+ "brilho-sobrancelha-preto": {
+  "volume_mm3": 150.89,
+  "dimensoes_mm": [
+   52.9,
+   15.39,
+   0.6
+  ],
+  "pecas": 5
+ },
+ "brilho-sobrancelha-branco": {
+  "volume_mm3": 27.37,
+  "dimensoes_mm": [
+   50.11,
+   8.98,
+   0.4
+  ],
+  "pecas": 4
  }
 }

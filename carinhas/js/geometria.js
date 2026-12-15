@@ -31,12 +31,15 @@
 
   const coresDe = c => [...new Set(c.pecas.map(p => p.cor))];
 
-  // Partes para baixar separado: olhos, boca (ou focinho e boca) e língua.
-  const PARTES = { olhos: "Olhos", boca: "Boca e focinho", lingua: "Língua" };
-  const parteDe = peca => (peca.encaixe ? "lingua" : /^olho/i.test(peca.peca) ? "olhos" : "boca");
+  // Partes para baixar separado: olhos (com sobrancelhas), boca (ou focinho e boca), língua e brilhos.
+  // Peças com encaixe (língua, brilhos) são sempre partes próprias: cada uma é de outra cor.
+  const PARTES = { olhos: "Olhos", boca: "Boca e focinho", lingua: "Língua", brilhos: "Brilhos" };
+  const parteDe = peca =>
+    peca.encaixe ? (/^brilho/i.test(peca.peca) ? "brilhos" : "lingua")
+    : /^(olho|sobrancelha)/i.test(peca.peca) ? "olhos" : "boca";
 
   // Caixa de uma carinha numa cor, nas coordenadas do desenho.
-  // A língua é o vão do encaixe recuado pela folga: a caixa do vão encolhe a folga de cada lado.
+  // Peça com encaixe é o vão recuado pela folga: a caixa do vão encolhe a folga de cada lado.
   function caixa(c, largura, cor) {
     const s = escalaDe(c, largura);
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -110,7 +113,7 @@
     const partes = peca.niveis.map(nivel => {
       let cs;
       if (peca.encaixe) {
-        // A folga não escala: escala o vão e recua depois.
+        // Cada peça com encaixe usa o próprio vão. A folga não escala: escala o vão e recua depois.
         const vao = new CrossSection(aneis(peca.encaixe.poligonos, s), "Positive");
         cs = vao.offset(-(peca.encaixe.folga_mm ?? FOLGA_PADRAO_MM), "Round");
         vao.delete();

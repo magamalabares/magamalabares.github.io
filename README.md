@@ -10,7 +10,7 @@ Repositório pessoal de utilitários: calculadoras, scripts e pequenas ferrament
 | 2 | Qual embalagem eu cadastro? Peso e medidas do pacote a partir do produto | [abrir](vendas/embalagem.html) |
 | 3 | Folha de olhinhos para amigurumi (Sinint): PDF A4, PNG a 600 DPI ou JPEG 21×30 cm com olhos em degradê nos tamanhos exatos, em versão normal, pastel ou metade e metade | [abrir](olhinhos/) |
 | 4 | Gerador de palanques (Sinint): palanque, haste em T e garra-pinça com a mola ajustada no navegador, num .zip pronto para o Bambu Studio (A1 mini) | [abrir](palanques/) |
-| 5 | Gerador de carinhas (Sinint): olhos, bocas e focinhos de amigurumi para imprimir em 3D e colar, em vários tamanhos na mesma mesa, num .zip com um STL por cor ou só os olhos, a boca ou a língua em .stl | [abrir](carinhas/) |
+| 5 | Gerador de carinhas (Sinint): olhos, bocas e focinhos de amigurumi para imprimir em 3D e colar, em vários tamanhos na mesma mesa, num .zip com um STL por cor ou só os olhos, a boca, a língua ou os brilhos em .stl | [abrir](carinhas/) |
 
 ## Estrutura
 
@@ -42,7 +42,7 @@ palanques/
   README.md             ← como a garra funciona, ajuste automático e calibração
 carinhas/
   index.html, carinhas.css  ← Nº 5 · página e estilos próprios
-  carinhas.json         ← geometria das 6 carinhas aprovadas, em mm (a fonte da verdade)
+  carinhas.json         ← geometria das 7 carinhas aprovadas, em mm (a fonte da verdade)
   js/dados.js           ← cópia de carinhas.json para abrir sem servidor
   js/geometria.js       ← extrusão dos níveis, língua com folga, mesa 180 × 180, STL e .zip
   js/app.js             ← miniaturas, tamanhos, prévia das mesas e download
