@@ -34,7 +34,7 @@ olhinhos/
                           PASTEL_SAT, PASTEL_BRANCO e PASTEL_ESCURO_MAX no topo ajustam a versão pastel
   personagens.js        ← biblioteca: 80 personagens em 13 temas (edite aqui; "Prefixo · Categoria" vira subaba do anime)
   ferramentas/gerar_personagens.py  ← regenera personagens.js a partir de personagens_finais.json
-  logo.js               ← logo e selo Sinint obrigatórios dos PDFs (SVG)
+  logo.js               ← logo e selo Sinint obrigatórios dos PDFs (marca nova, SVG só com <path>)
   assets-kanji.js       ← subset de Noto Serif JP Bold só com 上弦壱弐参肆伍陸 (OFL)
   app.js, assets.js, vendor/, fontes/, gerador_olhinhos_sinint.zip
 palanques/
@@ -61,7 +61,7 @@ cilios/
   testes/               ← testes no Node, sem instalar nada: node cilios/testes/testar.js
 ```
 
-Os PDFs do Nº 3 saem iguais aos de referência gerados pelos scripts Python (mesmo texto e posições, olhos iguais pixel a pixel nas prévias), inclusive detalhes do original: os personagens com quantidade dobrada ficam no fim da seção, e o espaçamento de 0,8 pt do nome vale também para os rótulos 12MM/10MM e para a régua.
+Os PDFs do Nº 3 saem iguais aos de referência gerados pelos scripts Python (mesmo texto e posições, olhos iguais pixel a pixel nas prévias); a diferença é só o logo e o selo, que agora são os da marca nova. Os detalhes do original continuam: os personagens com quantidade dobrada ficam no fim da seção, e o espaçamento de 0,8 pt do nome vale também para os rótulos 12MM/10MM e para a régua.
 
 As páginas em `vendas/` têm uma cópia do CSS e do `cursor.js` embutida para funcionar sozinhas. Ao mudar o visual, mude `assets/magamalabares.css` ou `assets/cursor.js` e copie para elas.
 
