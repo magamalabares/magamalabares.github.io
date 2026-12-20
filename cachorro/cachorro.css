@@ -1,0 +1,59 @@
+/* Nº 8 · Cachorro ponto por ponto · estilos próprios (usa os tokens de ../assets/magamalabares.css) */
+
+.ca-botao {
+  min-height: 40px; padding: 4px 14px; border: 2px solid var(--mg-borda); border-radius: 99px; background: var(--mg-campo); color: var(--mg-texto);
+  font-family: var(--mg-fonte-texto); font-size: 14px; font-weight: 800; line-height: 1.2; cursor: var(--mg-cursor-mao);
+}
+.ca-botao[aria-pressed="true"] { background: var(--mg-destaque); border-color: var(--mg-destaque); color: var(--mg-botao-texto); }
+.ca-botao:disabled { opacity: .45; cursor: var(--mg-cursor-nao); }
+.ca-botao:focus-visible { outline: 2px solid var(--mg-texto); outline-offset: 2px; }
+
+/* ---------- bicho e modelos ---------- */
+.ca-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.ca-nome { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.ca-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.ca-soltar .mg-rotulo { outline: 4px dashed var(--mg-destaque); outline-offset: -10px; }
+.ca-grupo { flex: 1 1 100%; display: flex; flex-direction: column; gap: 6px; }
+.ca-lista { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ---------- 3D e painel ---------- */
+.ca-palco { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (min-width: 860px) { .ca-palco { grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 28px; } }
+.ca-esquerda { min-width: 0; }
+.ca-cena { position: relative; border: 2px solid var(--mg-linha); background: var(--mg-campo); overflow: hidden; }
+#tela { position: relative; display: block; width: 100%; aspect-ratio: 1; touch-action: pan-y; cursor: grab; }
+#tela.ca-pinta { cursor: crosshair; }
+.ca-modo { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; }
+.ca-carrega {
+  position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 8px 12px; text-align: center; background: var(--mg-nota);
+  border: 2px dashed var(--mg-borda); font-family: var(--mg-fonte-mao); font-size: 20px; color: var(--mg-texto);
+}
+.ca-est { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; font-size: 14px; color: var(--mg-suave); }
+.ca-qual { min-height: 1.5em; margin: 8px 0 0; font-size: 15px; color: var(--mg-suave); }
+
+.ca-lado { display: grid; gap: 22px; min-width: 0; }
+.ca-lado fieldset { gap: 10px; }
+.ca-fios { display: grid; gap: 8px; }
+.ca-fio { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 8px; }
+.ca-fio .ca-botao { display: flex; align-items: center; gap: 10px; min-height: 44px; text-align: left; font-size: 15px; }
+.ca-fio .ca-botao[aria-pressed="true"] small { color: var(--mg-botao-texto); }
+.ca-fio i { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 0 0 1px #a58b6c; }
+.ca-fio small { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--mg-suave); white-space: nowrap; }
+.ca-fio input { width: 48px; height: 44px; padding: 3px; border: 2px solid var(--mg-borda); border-radius: 6px; background: var(--mg-campo); cursor: var(--mg-cursor-mao); }
+.ca-lado .mg-check { align-items: center; font-weight: 700; }
+
+/* ---------- peça por peça ---------- */
+.ca-pecas { display: flex; flex-direction: column; gap: 12px; border-top: 2px dashed var(--mg-borda); padding-top: 24px; }
+.ca-pecas h2 { margin: 0; }
+.ca-faca { margin: 4px 0 0; min-height: 1.4em; font-weight: 800; }
+.ca-rola { overflow-x: auto; padding: 14px; border: 2px solid var(--mg-borda); background: var(--mg-campo); }
+#mapa { display: block; touch-action: pan-x pan-y; cursor: crosshair; }
+.ca-receita { width: 100%; margin-top: 12px; border-collapse: collapse; background: var(--mg-campo); border: 2px solid var(--mg-borda); font-size: 15px; }
+.ca-receita td { padding: 9px 12px; border-top: 2px dashed var(--mg-borda); vertical-align: top; }
+.ca-receita tr:first-child td { border-top: 0; }
+.ca-receita td:first-child { width: 52px; font-family: var(--mg-fonte-mono); font-size: 13px; color: var(--mg-verde); }
+.ca-receita td:last-child { width: 58px; text-align: right; font-family: var(--mg-fonte-mono); font-size: 13px; color: var(--mg-suave); }
+.ca-receita em { display: block; margin-top: 2px; font-style: normal; font-size: 14px; color: var(--mg-suave); }
+.ca-t { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; font-weight: 700; }
+.ca-t i { flex: none; width: 15px; height: 15px; border-radius: 50%; box-shadow: 0 0 0 1px #a58b6c; }
+@media (max-width: 520px) { .ca-receita td { padding: 8px 8px; } .ca-receita td:first-child { width: 40px; } .ca-receita td:last-child { width: 46px; } }

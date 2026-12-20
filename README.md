@@ -13,6 +13,7 @@ Repositório pessoal de utilitários: calculadoras, scripts e pequenas ferrament
 | 5 | Gerador de carinhas (Sinint): olhos, bocas e focinhos de amigurumi para imprimir em 3D e colar, em vários tamanhos na mesma mesa, num .zip com um STL por cor ou só os olhos, a boca, a língua ou os brilhos em .stl | [abrir](carinhas/) |
 | 6 | Gerador de cílios (Sinint): cílios 2D com furo para a haste do olho de segurança, em 6 modelos e qualquer diâmetro de olho, num .zip com os pares arrumados na mesa | [abrir](cilios/) |
 | 7 | Gatinhos com manchas (Sinint): pinte as manchas do gatinho de crochê num mapa de pontos ou no 3D e veja onde trocar de cor | [abrir](gatinhos/) |
+| 8 | Cachorro ponto por ponto (Sinint): pinte o cachorro de crochê ponto por ponto, no 3D ou no mapa de cada peça, e receba a receita de cada peça com as trocas de cor | [abrir](cachorro/) |
 
 ## Estrutura
 
@@ -71,9 +72,40 @@ gatinhos/
   js/app.js             ← estado, pintura, desfazer, controles e arquivos
   js/vendor/            ← three.js r128 como <script> comum
   testes/               ← testes no Node, sem instalar nada: node gatinhos/testes/testar.js
+cachorro/
+  index.html, cachorro.css  ← Nº 8 · página e estilos próprios (usa o three.js do Nº 7)
+  js/trama.js           ← receita escrita → pontos com pais, forma com enchimento e o caminho do fio de cada ponto
+  js/ver.js             ← cada ponto vira um gomo de chenille com cor por vértice (three.js r128)
+  js/plano.js           ← o mesmo bicho em canvas 2D, para quando o navegador não abre o 3D
+  js/bicho.js           ← lê e confere o arquivo de dados, acha o outro lado e escreve a receita com as trocas de cor
+  js/exemplo.js         ← bolinha de exemplo, no formato do arquivo de dados
+  js/editor.js          ← modelos, fios, pintar no 3D e no mapa, peça por peça, abrir e esquecer dados
+  testes/               ← testes no Node, sem instalar nada: node cachorro/testes/testar.js
 ```
 
 Os PDFs do Nº 3 saem iguais aos de referência gerados pelos scripts Python (mesmo texto e posições, olhos iguais pixel a pixel nas prévias); a diferença é só o logo e o selo, que agora são os da marca nova. Os detalhes do original continuam: os personagens com quantidade dobrada ficam no fim da seção, e o espaçamento de 0,8 pt do nome vale também para os rótulos 12MM/10MM e para a régua.
+
+### Arquivo de dados do Nº 8
+
+O Nº 8 não traz nenhum bicho de receita: ele abre um arquivo de dados. No computador, procura `cachorro-privado/cachorro-dados.js` (pasta fora do repositório); no site, o arquivo entra por **Abrir dados** ou arrastando, e fica guardado no navegador (IndexedDB) até **Esquecer dados**. Sem arquivo, abre a bolinha de `cachorro/js/exemplo.js`, que segue este formato.
+
+O arquivo é JSON, e pode vir depois de `window.SININT_BICHO =`. Ele é lido, nunca executado. Formato 1:
+
+| Campo | O que é |
+|---|---|
+| `formato` | `1` |
+| `id` | letras minúsculas, números e hífen; a pintura fica guardada com esse nome |
+| `nome` | aparece ao lado de "Bicho" |
+| `pecas` | `[{id, nome, par, eixo, fina, faca, notas}]`, na ordem dos pontos. `par`: a peça espelhada; `eixo`: o x do espelho (0 se faltar); `fina`: peça fina, vista dos dois lados; `faca`: por exemplo "faça 2"; `notas`: `{carreira: texto}`, mostrado embaixo da carreira |
+| `ops` | os nomes dos pontos usados em `pontos`: `pb`, `aum`, `dim`, `pip` (pipoca), `junta` (pb pegando os dois lados), `bx` (pbx), `tri` (3 pb no mesmo ponto), `mpa` |
+| `pontos` | um por ponto, na ordem em que é feito: `[peça, carreira, op, lado do aumento, fio de base, anterior, pais, x, y, z, nx, ny, nz, tx, ty, tz]`. `peça` e `op` são posições em `pecas` e `ops`; `anterior` é o ponto feito logo antes no mesmo fio (−1 no começo); `pais` são os pontos da carreira de baixo em que a agulha entrou; depois vêm a posição, a normal e a direção do fio |
+| `faces` | opcional: triângulos (3 posições de ponto cada) do forro por trás da trama |
+| `fios` | `[{id, nome, cor, mistura}]`: `id` é uma letra; `cor` em `#rrggbb`; `mistura` é a cor do segundo fio de um fio duplo |
+| `modelos` | `[{nome, cores}]`: `cores` tem uma letra de fio por ponto. O primeiro abre primeiro |
+| `inteiro` | `{nome, d, olha, rx, ry}`: a vista do bicho inteiro (distância, ponto que a câmera olha e ângulos) |
+| `vistas` | `[{nome, pecas, junto, d, rx, ry}]`: uma por botão de peça; a primeira de `pecas` dá o mapa e a receita; as de `junto` aparecem no desenho e também se pintam, sem mapa nem receita |
+| `olhos` | opcional: `{peca, itens: [{p, n, r, esc, f, lado}]}`; `lado` −1 e 1 são os olhos, 0 é o nariz |
+| `espelho` | opcional: para cada ponto, o ponto do outro lado. Sem ele, cada carreira é refletida no `eixo`, na peça `par` |
 
 As páginas em `vendas/` têm uma cópia do CSS e do `cursor.js` embutida para funcionar sozinhas. Ao mudar o visual, mude `assets/magamalabares.css` ou `assets/cursor.js` e copie para elas.
 
