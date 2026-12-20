@@ -12,6 +12,7 @@ Repositório pessoal de utilitários: calculadoras, scripts e pequenas ferrament
 | 4 | Gerador de palanques (Sinint): palanque, haste em T e garra-pinça com a mola ajustada no navegador, num .zip pronto para o Bambu Studio (A1 mini) | [abrir](palanques/) |
 | 5 | Gerador de carinhas (Sinint): olhos, bocas e focinhos de amigurumi para imprimir em 3D e colar, em vários tamanhos na mesma mesa, num .zip com um STL por cor ou só os olhos, a boca, a língua ou os brilhos em .stl | [abrir](carinhas/) |
 | 6 | Gerador de cílios (Sinint): cílios 2D com furo para a haste do olho de segurança, em 6 modelos e qualquer diâmetro de olho, num .zip com os pares arrumados na mesa | [abrir](cilios/) |
+| 7 | Gatinhos com manchas (Sinint): pinte as manchas do gatinho de crochê num mapa de pontos ou no 3D e veja onde trocar de cor | [abrir](gatinhos/) |
 
 ## Estrutura
 
@@ -59,6 +60,17 @@ cilios/
   js/vendor/            ← manifold-3d 3.5.5 como <script> comum, com o mesmo wasm do Nº 4
   ferramentas/cilios_ref.py ← referência da geometria em Python (shapely)
   testes/               ← testes no Node, sem instalar nada: node cilios/testes/testar.js
+gatinhos/
+  index.html, gatinhos.css  ← Nº 7 · página e estilos próprios
+  js/exemplo.js         ← bolinha de exemplo, no mesmo formato JSON das receitas que a página abre
+  js/receita.js         ← confere a receita, liga cada ponto aos pais, escreve as carreiras com as trocas de cor,
+                          calcula o fio levado por dentro, espelha para canhota e arredonda aumentos
+  js/forma.js           ← posição de cada ponto no 3D e no mapa, só números
+  js/gato3d.js          ← cena em three.js: ponto em X, orelhas, rabo, veludo, blush e as duas carinhas
+  js/mapa.js            ← mapa de pontos em SVG
+  js/app.js             ← estado, pintura, desfazer, controles e arquivos
+  js/vendor/            ← three.js r128 como <script> comum
+  testes/               ← testes no Node, sem instalar nada: node gatinhos/testes/testar.js
 ```
 
 Os PDFs do Nº 3 saem iguais aos de referência gerados pelos scripts Python (mesmo texto e posições, olhos iguais pixel a pixel nas prévias); a diferença é só o logo e o selo, que agora são os da marca nova. Os detalhes do original continuam: os personagens com quantidade dobrada ficam no fim da seção, e o espaçamento de 0,8 pt do nome vale também para os rótulos 12MM/10MM e para a régua.

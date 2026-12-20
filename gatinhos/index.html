@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpattern id='x' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Crect width='16' height='16' fill='%23fff8ec'/%3E%3Crect width='8' height='16' fill='%23419e2f' fill-opacity='.4'/%3E%3Crect width='16' height='8' fill='%23419e2f' fill-opacity='.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23x)' stroke='%23176a4e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='24.5' fill='%23fff8ec'/%3E%3Cpath d='M18 44V25M18 31a7 7 0 0 1 14 0V44M32 31a7 7 0 0 1 14 0V44' fill='none' stroke='%23c4161c' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Nº 7 · Gatinhos com manchas · magamalabares</title>
+<meta name="description" content="Pinte as manchas do gatinho de crochê num mapa de pontos ou no 3D (Sinint amigurumis) e receba as trocas de cor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Patrick+Hand&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/magamalabares.css">
+<script src="../assets/cursor.js"></script>
+<link rel="stylesheet" href="gatinhos.css">
+</head>
+<body>
+<div class="mg-pagina">
+  <header class="mg-topo">
+    <a class="mg-marca" href="../">magamalabares</a>
+  </header>
+
+  <main class="mg-rotulo">
+    <div class="mg-cabeca">
+      <p class="mg-numero">Variedade Nº 7</p>
+      <h1>Gatinhos com manchas</h1>
+      <p class="mg-sub">Sinint amigurumis · pinte as manchas e receba as trocas de cor</p>
+    </div>
+
+    <!-- ===================== RECEITA E MODELOS ===================== -->
+    <section class="ga-receita" aria-label="Receita e gatinhos">
+      <p class="ga-receita-nome"><span class="mg-mini-titulo">Receita</span> <b id="receitaNome"></b></p>
+      <div class="ga-receita-acoes">
+        <button class="mg-botao-sec mg-mini-botao" id="abrir" type="button">Abrir receita</button>
+        <button class="mg-botao-sec mg-mini-botao" id="esquecer" type="button" hidden>Esquecer receita</button>
+      </div>
+      <input type="file" id="arquivo" accept=".json,application/json" multiple hidden>
+      <div class="ga-grupo">
+        <span class="mg-mini-titulo" id="modelosNome">Modelos</span>
+        <div class="ga-modelos" id="modelos" role="group" aria-labelledby="modelosNome"></div>
+      </div>
+      <div class="ga-grupo">
+        <span class="mg-mini-titulo" id="meusNome">Meus gatinhos</span>
+        <div class="ga-modelos" id="meus" role="group" aria-labelledby="meusNome"></div>
+        <div class="ga-meus-acoes">
+          <button class="mg-botao-sec mg-mini-botao" id="salvar" type="button">Salvar gatinho</button>
+          <button class="mg-botao-sec mg-mini-botao" id="duplicar" type="button">Duplicar</button>
+          <button class="mg-botao-sec mg-mini-botao" id="renomear" type="button">Renomear</button>
+          <button class="mg-botao-sec mg-mini-botao" id="apagar" type="button">Apagar</button>
+          <button class="mg-botao-sec mg-mini-botao" id="exportar" type="button">Exportar</button>
+          <button class="mg-botao-sec mg-mini-botao" id="importar" type="button">Importar</button>
+          <input type="file" id="arquivoMeus" accept=".json,application/json" multiple hidden>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PINTAR ===================== -->
+    <section class="ga-barra" aria-label="Pintar">
+      <div class="ga-cores" id="cores" role="group" aria-label="Cor"></div>
+      <div class="mg-segmento ga-ferramentas" role="radiogroup" aria-label="Ferramenta">
+        <label><input type="radio" name="ferramenta" value="ponto" checked><span>Ponto</span></label>
+        <label><input type="radio" name="ferramenta" value="mancha"><span>Mancha</span></label>
+        <label><input type="radio" name="ferramenta" value="balde"><span>Balde</span></label>
+        <label><input type="radio" name="ferramenta" value="conta-gotas"><span>Conta-gotas</span></label>
+      </div>
+      <div class="ga-acoes">
+        <button class="ga-botao" id="espelhar" type="button" aria-pressed="false">Espelhar lados</button>
+        <button class="ga-botao ga-redondo" id="desfazer" type="button" aria-label="Desfazer" title="Desfazer (Ctrl+Z)">↶</button>
+        <button class="ga-botao ga-redondo" id="refazer" type="button" aria-label="Refazer" title="Refazer (Ctrl+Shift+Z)">↷</button>
+      </div>
+      <label class="ga-tamanho" id="tamanhoCaixa" hidden>Tamanho da mancha <input type="range" id="tamanho" min="1" max="4" step="0.25" value="1.75"></label>
+      <p class="ga-onde" id="onde"></p>
+    </section>
+
+    <div class="ga-grade">
+      <section class="ga-fig" aria-label="Gatinho em 3D">
+        <div class="ga-tela"><canvas id="tres" aria-label="Gatinho em 3D. Arraste para girar e toque num ponto para pintar."></canvas></div>
+        <aside class="mg-aviso" id="sem3d" hidden><b>SEM 3D</b><span>Este navegador não abriu o 3D. O mapa de pontos funciona normalmente.</span></aside>
+        <div class="ga-vistas" id="vistas" role="group" aria-label="Vistas">
+          <button class="ga-botao" type="button" data-vista="frente">Frente</button>
+          <button class="ga-botao" type="button" data-vista="costas">Costas</button>
+          <button class="ga-botao" type="button" data-vista="direita">Lado direito</button>
+          <button class="ga-botao" type="button" data-vista="esquerda">Lado esquerdo</button>
+          <button class="ga-botao" type="button" data-vista="cima">Cima</button>
+          <button class="ga-botao" type="button" data-vista="barriga">Barriga</button>
+        </div>
+      </section>
+      <section class="ga-fig" aria-label="Mapa de pontos">
+        <svg id="mapa" class="ga-mapa" tabindex="0" role="application" aria-label="Mapa de pontos. As setas andam pelos pontos e o espaço pinta."></svg>
+        <button class="ga-botao ga-inteiro" id="mapaInteiro" type="button" hidden>Ver o mapa inteiro</button>
+        <div class="mg-aviso ga-cortados" id="cortados" hidden><span id="cortadosTexto"></span><button class="mg-botao-sec mg-mini-botao" id="arredondar" type="button">Arredondar aumentos</button></div>
+      </section>
+    </div>
+
+    <!-- ===================== AJUSTES ===================== -->
+    <div class="ga-ajustes">
+      <fieldset><legend>Cores do gatinho</legend>
+        <div class="ga-paleta" id="paleta"></div>
+        <button class="mg-botao-sec mg-mini-botao ga-mais" id="maisCor" type="button">Adicionar cor</button>
+      </fieldset>
+
+      <fieldset><legend>Carinha</legend>
+        <div class="mg-segmento" role="radiogroup" aria-label="Carinha">
+          <label><input type="radio" name="carinha" value="olhinho"><span>Olhinho Sinint</span></label>
+          <label><input type="radio" name="carinha" value="soninho"><span>Soninho</span></label>
+        </div>
+        <div class="ga-linha" id="olhoLinha"><label for="olho">Cor dos olhos</label>
+          <span class="ga-olho-campos"><input type="text" id="olhoNome" maxlength="30" aria-label="Nome da cor dos olhos" placeholder="pretos"><input type="color" id="olho"></span></div>
+        <div class="ga-linha"><span id="narizNome">Nariz</span>
+          <div class="mg-segmento ga-curto" role="radiogroup" aria-labelledby="narizNome">
+            <label><input type="radio" name="nariz" value="preto"><span>Preto</span></label>
+            <label><input type="radio" name="nariz" value="rosa"><span>Rosa</span></label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset id="pecasCaixa"><legend>Orelhas e rabo</legend>
+        <div class="ga-pecas" id="orelhas"></div>
+        <div class="ga-rabo" id="rabo" role="group" aria-label="Rabo, carreira por carreira"></div>
+      </fieldset>
+
+      <fieldset><legend>Para a receita</legend>
+        <label class="mg-campo" for="nome">Nome do gatinho<input type="text" id="nome" maxlength="60"></label>
+        <label class="mg-campo ga-texto" for="materiais">Materiais <small>um por linha</small><textarea id="materiais" rows="4"></textarea></label>
+        <label class="mg-campo ga-texto" for="bordados">Bordados e detalhes <small>um por linha</small><textarea id="bordados" rows="3"></textarea></label>
+      </fieldset>
+
+      <fieldset><legend>Trama</legend>
+        <div class="mg-segmento" role="radiogroup" aria-label="Mão">
+          <label><input type="radio" name="mao" value="destra"><span>Destra</span></label>
+          <label><input type="radio" name="mao" value="canhota"><span>Canhota</span></label>
+        </div>
+        <label class="ga-faixa" for="inclinacao">Inclinação da trama <output id="inclinacaoTexto"></output>
+          <input type="range" id="inclinacao" min="0" max="2" step="0.25"></label>
+      </fieldset>
+    </div>
+
+    <!-- ===================== RECEITA INTEIRA ===================== -->
+    <section class="ga-resultado" aria-labelledby="recTitulo">
+      <div class="ga-res-topo">
+        <h2 id="recTitulo">Receita inteira</h2>
+        <button class="mg-botao" id="pdf" type="button">Baixar PDF</button>
+      </div>
+      <div class="ga-resumo" id="resumo"></div>
+      <label class="ga-limite" for="limite">Levar o fio por dentro até <span class="ga-b"><input type="number" id="limite" min="1" max="999" step="1" inputmode="numeric"> pontos</span></label>
+      <div class="mg-avisos" id="alertas"></div>
+      <div class="ga-rec" id="rec"></div>
+    </section>
+
+    <details class="mg-sanfona mg-letrinha">
+      <summary>Sobre esta utilidade</summary>
+      <div class="mg-sanfona-corpo mg-letra-miuda">
+        <p>A página abre com uma bolinha de exemplo. A receita que você abrir e os seus gatinhos ficam só neste navegador, e nada é enviado para servidores.</p>
+        <p>A inclinação da trama muda onde cada ponto aparece no 3D e no mapa. A contagem e as cores continuam as mesmas.</p>
+        <p>Bibliotecas embutidas: three.js r128 (MIT) e jsPDF (MIT). Fontes do PDF: Nunito e Fredoka (SIL Open Font License).</p>
+      </div>
+    </details>
+  </main>
+</div>
+
+<!-- ===================== AVISOS E CONFIRMAÇÕES (no lugar de alert/confirm) ===================== -->
+<dialog id="caixa" class="mg-dialogo" aria-labelledby="caixa-titulo" aria-describedby="caixa-texto">
+  <form method="dialog">
+    <div class="mg-dialogo-topo" aria-hidden="true"></div>
+    <div class="mg-dialogo-corpo">
+      <h2 id="caixa-titulo"></h2>
+      <p id="caixa-texto"></p>
+      <label class="mg-campo" id="caixa-rotulo" hidden><span id="caixa-pergunta"></span><input type="text" id="caixa-campo" maxlength="60"></label>
+    </div>
+    <div class="mg-dialogo-acoes">
+      <button class="mg-botao-sec" value="nao" id="caixa-nao">Cancelar</button>
+      <button class="mg-botao" value="sim" id="caixa-sim">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/exemplo.js"></script>
+<script src="js/receita.js"></script>
+<script src="js/forma.js"></script>
+<script src="js/gato3d.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
