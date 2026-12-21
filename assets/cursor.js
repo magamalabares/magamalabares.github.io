@@ -104,7 +104,7 @@
         <label class="mg-check mg-so-mouse"><input type="checkbox" name="mg-brilhinhos"${brilhinhos ? " checked" : ""}><span>brilhos ao mover o cursor</span></label>
         <p class="mg-dica mg-so-mouse">cursores: <a href="https://toumeya.itch.io/" target="_blank" rel="noopener">Karenza Sparks</a></p>${ASSETS ? `
         <fieldset class="mg-config-dados"><legend>dados das ferramentas</legend>
-          <p class="mg-dica">O pacote .zip contém as receitas e os modelos dos editores de crochê. Os dados ficam salvos somente neste navegador.</p>
+          <p class="mg-dica">O pacote .zip contém as receitas e os modelos dos editores de crochê e os escudos prontos. Os dados ficam salvos somente neste navegador.</p>
           <button class="mg-botao-sec mg-mini-botao" type="button">importar pacote .zip</button>
           <input type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
           <div class="mg-config-recado" role="status"></div>

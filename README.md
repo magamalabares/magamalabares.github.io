@@ -18,6 +18,7 @@ O site é um catálogo de sementes: cada ferramenta é uma variedade numerada, c
 | 4 | gerador de suportes | Gera base, haste e garra, ou um suporte de 3 pinos para bichos de quatro patas | 3MF, STL | [abrir](palanques/) |
 | 5 | gerador de rostos | Gera olhos, bocas e focinhos para impressão 3D, com um STL por cor | .zip com STL | [abrir](carinhas/) |
 | 6 | gerador de cílios | Gera cílios com furo para a haste do olho de segurança, em 6 modelos | .zip com STL | [abrir](cilios/) |
+| 11 | gerador de escudos | Gera um escudo em relevo a partir de um SVG, com as pausas de troca de filamento marcadas, para a A1 mini com bico de 0,4 mm | 3MF, STL | [abrir](escudos/) |
 | | **Vendas** | | | |
 | 1 | calculadora de taxas de venda | Calcula o valor recebido na Shopee (CPF) e na Nuvemshop, com as regras de nov/2026 | cálculo | [abrir](vendas/) |
 | 2 | estimador de embalagem | Estima o peso e as medidas do pacote a partir do produto | cálculo | [abrir](vendas/embalagem.html) |
@@ -107,6 +108,17 @@ painel/
   js/inicio.js          ← abrir e cortar a imagem, os 3 passos, as versões para escolher e as opções
   testes/               ← testes no Node, sem instalar nada: node painel/testes/testar.js
                           (com a pasta painel-privado/, fora do repositório, abre também as imagens de teste no Chrome ou Edge)
+escudos/
+  index.html, escudos.css   ← página e estilos próprios
+  js/geometria.js       ← regiões de cor do SVG, alturas no grid de camadas, pausas, mesa da A1 mini, malha, 3MF e STL, sem DOM
+  js/perfis.js          ← perfis da A1 mini (bico de 0,4 mm, PLA Basic) do Bambu Studio, com a herança resolvida;
+                          gerado por ferramentas/gerar-perfis.js, que lê os presets do Bambu Studio instalado
+  js/prontos.js         ← confere e guarda os escudos prontos que vêm do pacote de dados
+  js/exemplo.js         ← escudo de exemplo, aberto quando a página carrega
+  js/app.js             ← SVG, cores, opções, prévia, mesa, trocas de filamento e downloads
+  js/vendor/            ← Clipper, earcut, fflate e path-data-polyfill como <script> comum
+  testes/               ← testes no Node, sem instalar nada: node escudos/testes/testar.js
+                          (com a pasta escudos-privado/, fora do repositório, confere também os escudos prontos de lá)
 corpinhos/
   index.html, corpinhos.css ← página e estilos próprios (usa o three.js de gatinhos/)
   js/motor.js           ← carreira escrita → conta conferida, conserto sugerido e a posição de cada ponto, sem DOM
@@ -123,7 +135,15 @@ Os PDFs de `olhinhos/` saem iguais aos de referência gerados pelos scripts Pyth
 
 ### Pacote de dados
 
-Em **configurações**, **importar pacote .zip** guarda de uma vez, no navegador, os dados de `gatinhos/`, `cachorro/` e `corpinhos/`. Funciona em qualquer página, menos nas de `vendas/`. Os nomes das pastas não importam: cada `.json` (ou `*-dados.js`) é reconhecido pelo formato e conferido pela própria ferramenta, e o resto do .zip é ignorado. Em `corpinhos/`, a receita original do pacote substitui a que estava no navegador, e uma versão com o mesmo `id` e outro conteúdo entra como cópia. O pacote fica fora do repositório.
+Em **configurações**, **importar pacote .zip** guarda de uma vez, no navegador, os dados de `gatinhos/`, `cachorro/`, `corpinhos/` e `escudos/`. Funciona em qualquer página, menos nas de `vendas/`. Os nomes das pastas não importam: cada `.json` (ou `*-dados.js`) é reconhecido pelo formato e conferido pela própria ferramenta, e o resto do .zip é ignorado. Em `corpinhos/`, a receita original do pacote substitui a que estava no navegador, e uma versão com o mesmo `id` e outro conteúdo entra como cópia. Em `escudos/`, um escudo pronto com o mesmo `id` substitui o que estava no navegador. O pacote fica fora do repositório.
+
+### Escudos prontos
+
+Desenhos e medidas já testados aparecem em **escudos prontos**. No computador, a página lê `escudos-privado/escudos-dados.js` (pasta fora do repositório); no site, eles entram pelo pacote de dados. O arquivo é JSON, e pode vir depois de `window.MG_ESCUDOS_DADOS =`: `{"formato": "escudos-prontos-1", "escudos": [...]}`. Cada escudo é `{id, nome, versoes, estrelas, tamanhos}`: `versoes` liga um nome a um SVG (por exemplo, um desenho mais simples para os tamanhos pequenos); `estrelas` é opcional, `{n, tamanho, minimo, vao, altura}`, com tamanho, vão e altura em % da largura; cada tamanho é `{largura, base, relevo, versao, camada, simplificar, borda, estrelas}`, em mm, com `estrelas` ligado ou desligado.
+
+### 3MF da A1 mini
+
+O 3MF do gerador de escudos leva o perfil inteiro da A1 mini com bico de 0,4 mm (impressora, processo da altura de camada escolhida e Bambu PLA Basic), com paredes Arachne, e as pausas em `Metadata/custom_gcode_per_layer.xml`, com o comando de pausa da A1 mini (`M400 U1`). Depois de atualizar o Bambu Studio: `node escudos/ferramentas/gerar-perfis.js`.
 
 ### Arquivo de dados do cachorro
 

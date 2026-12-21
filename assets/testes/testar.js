@@ -9,7 +9,7 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 } });
 globalThis.window = globalThis;
 for (const f of ["gatinhos/js/exemplo.js", "gatinhos/js/receita.js", "cachorro/js/trama.js", "cachorro/js/bicho.js", "cachorro/js/exemplo.js",
-  "corpinhos/js/motor.js", "corpinhos/js/exemplo.js", "corpinhos/js/arquivos.js", "assets/pacote.js"]) vm.runInThisContext(fs.readFileSync(path.join(RAIZ, f), "utf8"), f);
+  "corpinhos/js/motor.js", "corpinhos/js/exemplo.js", "corpinhos/js/arquivos.js", "escudos/js/exemplo.js", "escudos/js/prontos.js", "assets/pacote.js"]) vm.runInThisContext(fs.readFileSync(path.join(RAIZ, f), "utf8"), f);
 
 const ler = k => JSON.parse(guarda.get(k) || "null"), copia = x => JSON.parse(JSON.stringify(x));
 function zipar(arquivos, { senha = 0 } = {}) {
@@ -29,21 +29,29 @@ const abrir = arquivos => MgPacote.abrir(zipar(arquivos), "");
 
 const bicho = bolinhaExemplo(), corpo = Arquivos.confereReceita(EXEMPLO);
 const versao = { id: "v1", receita: corpo.id, nome: "Minha", rec: corpo };
+const escudo = (nome, largura) => ({ formato: "escudos-prontos-1", escudos: [{ id: "exemplo", nome, versoes: { unica: ESCUDOS_EXEMPLO }, tamanhos: [{ largura, base: 1.6, relevo: 0.4, versao: "unica" }] }] });
 const tudo = {
   "LEIA.txt": "oi", "a/fotos/x.json": "[1,2]", "a/estragado.json": "{", "a/receita.json": JSON.stringify(GATINHOS_EXEMPLO.receita),
   "a/modelos.json": "\uFEFF" + JSON.stringify({ formato: "gatinhos-modelos/1", modelos: GATINHOS_EXEMPLO.modelos }),
   "b/c/bicho-dados.js": "/* nota */\nwindow.SININT_BICHO=" + JSON.stringify(bicho) + ";",
   "d/receitas.json": JSON.stringify({ formato: "corpinhos-receitas-1", receitas: [EXEMPLO] }),
-  "d/versoes.json": JSON.stringify({ formato: "corpinhos-versoes-1", versoes: [versao] })
+  "d/versoes.json": JSON.stringify({ formato: "corpinhos-versoes-1", versoes: [versao] }),
+  "e/escudos-dados.js": "window.MG_ESCUDOS_DADOS = " + JSON.stringify(escudo("Exemplo", 25)) + ";"
 };
 const testes = {
   "cada arquivo vai para o lugar da sua página": async () => {
     const { entrou, avisos } = await abrir(tudo);
-    assert.deepEqual(entrou.map(u => u.pasta), ["gatinhos", "cachorro", "corpinhos"]); assert.deepEqual(avisos, []);
+    assert.deepEqual(entrou.map(u => u.pasta), ["gatinhos", "cachorro", "corpinhos", "escudos"]); assert.deepEqual(avisos, []);
+    assert.equal(ler("mg-escudos-prontos").escudos[0].tamanhos[0].largura, 25);
     assert.deepEqual(ler("mg-gatinhos-receita").receita, copia(GATINHOS_EXEMPLO.receita));
     assert.equal(ler("mg-gatinhos-receita").modelos.length, GATINHOS_EXEMPLO.modelos.length);
     assert.deepEqual(ler("mg-cachorro-dados"), copia(bicho));   // sem IndexedDB no Node, vai para o localStorage
     assert.equal(ler("mg-corpinhos-receitas").length, 1); assert.equal(ler("mg-corpinhos-versoes").length, 1);
+  },
+  "escudo pronto com o mesmo id é trocado, e os outros continuam": async () => {
+    guarda.set("mg-escudos-prontos", JSON.stringify({ formato: "escudos-prontos-1", escudos: [{ ...escudo("Outro", 10).escudos[0], id: "outro" }, escudo("Velho", 10).escudos[0]] }));
+    await abrir({ "x.json": JSON.stringify(escudo("Novo", 30)) });
+    const E = ler("mg-escudos-prontos").escudos; assert.deepEqual(E.map(e => e.nome), ["Outro", "Novo"]); assert.equal(E[1].tamanhos[0].largura, 30);
   },
   "abrir o mesmo pacote de novo não muda nada": async () => {
     await abrir(tudo); const antes = [...guarda]; await abrir(tudo); assert.deepEqual([...guarda], antes);
@@ -66,7 +74,7 @@ const testes = {
   "dado estragado vira aviso, não apaga o que já estava e não atrapalha os outros": async () => {
     await abrir(tudo); const antes = guarda.get("mg-cachorro-dados"), ruim = copia(bicho); ruim.pontos[0] = [];
     const { entrou, avisos } = await abrir({ ...tudo, "b/c/bicho-dados.js": "window.SININT_BICHO=" + JSON.stringify(ruim) });
-    assert.deepEqual(entrou.map(u => u.pasta), ["gatinhos", "corpinhos"]); assert.equal(avisos.length, 1); assert.equal(guarda.get("mg-cachorro-dados"), antes);
+    assert.deepEqual(entrou.map(u => u.pasta), ["gatinhos", "corpinhos", "escudos"]); assert.equal(avisos.length, 1); assert.equal(guarda.get("mg-cachorro-dados"), antes);
   },
   "os gatinhos salvos não são tocados": async () => {
     guarda.set("mg-gatinhos-meus", "[1]"); await abrir(tudo); assert.equal(guarda.get("mg-gatinhos-meus"), "[1]");

@@ -39,7 +39,7 @@
 
   /* ---------- o que é cada arquivo ---------- */
   async function separar(zip) {
-    const s = { gatinhos: [], modelos: [], cachorro: [], receitas: [], versoes: [] };
+    const s = { gatinhos: [], modelos: [], cachorro: [], receitas: [], versoes: [], escudos: [] };
     for (const a of await indice(zip)) {
       const nome = a.nome.split("/").pop();
       if (nome.startsWith(".") || !/(\.json|-dados\.js)$/i.test(nome) || a.tamanho > MAIOR) continue;
@@ -50,6 +50,7 @@
       else if (j.formato === "gatinhos-modelos/1" && Array.isArray(j.modelos)) s.modelos.push(...j.modelos);
       else if (j.formato === 1 && j.pontos && j.pecas) s.cachorro.push(j);
       else if (/^corpinhos-(receitas|versoes)-1$/.test(j.formato)) (j.formato.includes("receitas") ? s.receitas : s.versoes).push(t.replace(/^\uFEFF/, ""));
+      else if (j.formato === "escudos-prontos-1" && Array.isArray(j.escudos)) s.escudos.push(j);
     }
     return s;
   }
@@ -111,10 +112,19 @@
     return partes.join(" e ");
   }
 
+  /* Um escudo com o mesmo id é trocado pelo do pacote; os outros continuam. */
+  function escudos(s) {
+    const P = G.EscudosProntos, chega = s.escudos.flatMap(P.conferir), porId = new Map(P.ler().map(e => [e.id, e]));
+    chega.forEach(e => porId.set(e.id, e));
+    P.guardar({ formato: "escudos-prontos-1", escudos: [...porId.values()] });
+    return `${conta(chega.length, "escudo pronto", "escudos prontos")} (${chega.map(e => `“${e.nome}”`).join(", ")})`;
+  }
+
   const UTILIDADES = [
     { pasta: "gatinhos", nome: "editor de cores: gato", tem: s => s.gatinhos.length || s.modelos.length, guardar: gatinhos, usa: [["GatinhosReceita", "gatinhos/js/receita.js"]] },
     { pasta: "cachorro", nome: "editor de cores: cachorro", tem: s => s.cachorro.length, guardar: cachorro, usa: [["Trama", "cachorro/js/trama.js"], ["Bicho", "cachorro/js/bicho.js"]] },
-    { pasta: "corpinhos", nome: "editor de corpo de amigurumi", tem: s => s.receitas.length || s.versoes.length, guardar: corpinhos, usa: [["Motor", "corpinhos/js/motor.js"], ["Arquivos", "corpinhos/js/arquivos.js"]] }
+    { pasta: "corpinhos", nome: "editor de corpo de amigurumi", tem: s => s.receitas.length || s.versoes.length, guardar: corpinhos, usa: [["Motor", "corpinhos/js/motor.js"], ["Arquivos", "corpinhos/js/arquivos.js"]] },
+    { pasta: "escudos", nome: "gerador de escudos", tem: s => s.escudos.length, guardar: escudos, usa: [["EscudosProntos", "escudos/js/prontos.js"]] }
   ];
   const script = url => new Promise((ok, nao) => {
     const e = document.createElement("script"); e.src = url; e.onload = ok; e.onerror = () => nao(Error("a página não foi carregada por completo. Recarregar e tentar novamente.")); document.head.append(e);

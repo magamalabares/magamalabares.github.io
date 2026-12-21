@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nº 11 · gerador de escudos · magamalabares</title>
+<meta name="description" content="Escudo em relevo a partir de um SVG, em 3MF para a Bambu Lab A1 mini, com as pausas de troca de filamento marcadas.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpattern id='x' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Crect width='16' height='16' fill='%23fff8ec'/%3E%3Crect width='8' height='16' fill='%23419e2f' fill-opacity='.4'/%3E%3Crect width='16' height='8' fill='%23419e2f' fill-opacity='.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23x)' stroke='%23176a4e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='24.5' fill='%23fff8ec'/%3E%3Cpath d='M18 44V25M18 31a7 7 0 0 1 14 0V44M32 31a7 7 0 0 1 14 0V44' fill='none' stroke='%23c4161c' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Patrick+Hand&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/magamalabares.css">
+<script src="../assets/cursor.js"></script>
+<link rel="stylesheet" href="escudos.css">
+</head>
+<body>
+<a class="mg-pular" href="#conteudo">ir para o conteúdo</a>
+<div class="mg-pagina">
+  <header class="mg-topo">
+    <a class="mg-marca" href="../">magamalabares</a>
+    <a class="mg-voltar" href="../">todas as ferramentas</a>
+  </header>
+
+  <main class="mg-rotulo" id="conteudo" tabindex="-1">
+    <div class="mg-cabeca">
+      <p class="mg-numero">variedade nº 11</p>
+      <h1>gerador de escudos</h1>
+      <p class="mg-sub">escudo em relevo a partir de um SVG, em 3MF para a A1 mini, com as pausas de troca de filamento marcadas</p>
+    </div>
+
+    <div class="es-grade">
+      <!-- ===================== PRÉVIA ===================== -->
+      <section class="es-vitrine" aria-label="prévia">
+        <div class="es-avisos" id="avisos" aria-live="polite"></div>
+        <figure class="es-fig">
+          <canvas id="cvUm" width="720" height="560" role="img" aria-label="um escudo visto de cima"></canvas>
+          <figcaption id="legUm"></figcaption>
+        </figure>
+        <figure class="es-fig">
+          <canvas id="cvMesa" width="720" height="720" role="img" aria-label="mesa da A1 mini com os escudos"></canvas>
+          <figcaption id="legMesa"></figcaption>
+        </figure>
+        <div class="es-trocas">
+          <p class="mg-mini-titulo">trocas de filamento</p>
+          <table class="es-tabela" id="trocas"></table>
+          <p class="es-linha" id="trocasNota"></p>
+        </div>
+      </section>
+
+      <!-- ===================== FICHA ===================== -->
+      <form class="es-ficha" id="ficha" autocomplete="off" novalidate>
+        <fieldset id="campoProntos" hidden><legend>escudos prontos</legend>
+          <div id="prontos" class="es-prontos"></div>
+          <p class="es-linha"><button type="button" class="es-link" id="removerProntos">remover escudos prontos deste navegador</button></p>
+        </fieldset>
+
+        <fieldset><legend>desenho</legend>
+          <label class="es-solta" id="solta">
+            <input type="file" id="arquivo" accept=".svg,image/svg+xml">
+            <b>abrir SVG</b><span>ou arrastar o arquivo para cá</span>
+          </label>
+          <p class="es-linha" id="arquivoInfo"></p>
+          <div class="es-cores" id="cores"></div>
+        </fieldset>
+
+        <fieldset><legend>tamanho</legend>
+          <div class="es-chips" id="tamanhos" role="group" aria-label="tamanhos sugeridos">
+            <button type="button" class="es-chip" data-t="mini">8 mm</button>
+            <button type="button" class="es-chip" data-t="peq">15 mm</button>
+            <button type="button" class="es-chip" data-t="med">25 mm</button>
+            <button type="button" class="es-chip" data-t="gra">40 mm</button>
+          </div>
+          <div class="es-campos">
+            <div class="es-campo"><label for="largura">largura do escudo</label><div class="unit"><input id="largura" type="number" inputmode="decimal" min="4" max="168" step="0.5" value="25"><span>mm</span></div></div>
+            <div class="es-campo"><label for="base">espessura da base</label><div class="unit"><input id="base" type="number" inputmode="decimal" min="0.2" max="5" step="0.2" value="1.6"><span>mm</span></div></div>
+            <div class="es-campo"><label for="relevo">altura de cada relevo</label><div class="unit"><input id="relevo" type="number" inputmode="decimal" min="0.1" max="2" step="0.2" value="0.4"><span>mm</span></div></div>
+          </div>
+        </fieldset>
+
+        <fieldset><legend>impressão na A1 mini</legend>
+          <p class="es-sub">altura de camada <small>bico de 0,4 mm</small></p>
+          <div class="mg-segmento es-camadas" id="camadas" role="radiogroup" aria-label="altura de camada"></div>
+          <p class="es-linha" id="perfilInfo"></p>
+          <label class="mg-check"><input type="checkbox" id="simplificar" checked><span>remover detalhes mais finos que o bico</span></label>
+          <div class="es-campos">
+            <div class="es-campo"><label for="borda">borda da base em volta do relevo</label><div class="unit"><input id="borda" type="number" inputmode="decimal" min="0" max="3" step="0.1" value="0.3"><span>mm</span></div></div>
+            <div class="es-campo"><label for="copias">quantidade de escudos</label><div class="unit"><input id="copias" type="number" inputmode="numeric" min="1" max="400" step="1" value="4"><span>un.</span></div></div>
+            <div class="es-campo"><label for="vao">espaço entre os escudos</label><div class="unit"><input id="vao" type="number" inputmode="decimal" min="1" max="30" step="0.5" value="4"><span>mm</span></div></div>
+          </div>
+        </fieldset>
+
+        <fieldset><legend>estrelas</legend>
+          <label class="mg-check"><input type="checkbox" id="estrelas"><span>gerar estrelas acima do escudo, em um arquivo separado</span></label>
+          <div class="es-campos" id="estrelasOp" hidden>
+            <div class="es-campo"><label for="estN">quantidade</label><div class="unit"><input id="estN" type="number" inputmode="numeric" min="1" max="5" step="1" value="2"><span>un.</span></div></div>
+            <div class="es-campo"><label for="estTam">tamanho</label><div class="unit"><input id="estTam" type="number" inputmode="decimal" min="3" max="50" step="0.5" value="11"><span>% da largura</span></div></div>
+            <div class="es-campo"><label for="estMin">tamanho mínimo</label><div class="unit"><input id="estMin" type="number" inputmode="decimal" min="0" max="20" step="0.1" value="2.5"><span>mm</span></div></div>
+            <div class="es-campo"><label for="estVao">da primeira à última</label><div class="unit"><input id="estVao" type="number" inputmode="decimal" min="0" max="150" step="0.5" value="48.6"><span>% da largura</span></div></div>
+            <div class="es-campo"><label for="estAlt">altura acima do escudo</label><div class="unit"><input id="estAlt" type="number" inputmode="decimal" min="0" max="60" step="0.5" value="6.1"><span>% da largura</span></div></div>
+          </div>
+        </fieldset>
+
+        <div class="es-downloads">
+          <button class="mg-botao es-baixar" id="baixar3mf" type="submit" disabled>baixar .3mf com as pausas</button>
+          <p class="es-status" id="status" aria-live="polite"></p>
+          <div class="es-partes">
+            <button class="mg-botao-sec mg-mini-botao" type="button" id="baixarStl" disabled>escudo em .stl</button>
+            <button class="mg-botao-sec mg-mini-botao" type="button" id="estrelas3mf" disabled>estrelas em .3mf</button>
+            <button class="mg-botao-sec mg-mini-botao" type="button" id="estrelasStl" disabled>estrelas em .stl</button>
+          </div>
+        </div>
+
+        <aside class="mg-nota"><b>o .3mf</b><span>Abre no Bambu Studio como projeto da A1 mini com bico de 0,4 mm, com a altura de camada, o PLA Basic na cor da base e as pausas já marcadas. Os escudos são cópias de uma peça só e dividem as mesmas pausas.</span></aside>
+
+        <details class="mg-sanfona">
+          <summary>impressão na A1 mini</summary>
+          <div class="mg-sanfona-corpo es-guia">
+            <ol class="mg-texto-curto">
+              <li>No Bambu Studio, abrir o .3mf em <b>arquivo › abrir projeto</b> e carregar as configurações do projeto.</li>
+              <li>Fatiar e conferir as pausas na barra de camadas, nas alturas da tabela.</li>
+              <li>Começar com o filamento da base.</li>
+              <li>Em cada pausa, na tela da impressora: descarregar o filamento, carregar o próximo, esperar a cor sair limpa, tirar o fio que sobrou no bico e retomar.</li>
+            </ol>
+            <ul class="mg-texto-curto">
+              <li>chapa texturizada, limpa; tirar as peças com a chapa fria</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="mg-sanfona mg-letrinha">
+          <summary>informações técnicas</summary>
+          <div class="mg-sanfona-corpo mg-letra-miuda">
+            <p>A primeira cor do SVG é a base, que forma o fundo inteiro do escudo; cada relevo fica por cima e precisa de uma pausa. As alturas seguem o grid de camadas do perfil escolhido, com bico de 0,4 mm e primeira camada de 0,2 mm, e cada pausa entra antes da primeira camada da cor nova, com o comando de pausa da A1 mini (M400 U1).</p>
+            <p>O perfil do projeto é o do Bambu Studio <span id="versaoBS"></span> para a A1 mini, com uma mudança: paredes Arachne, que acompanham os traços estreitos do desenho. As cópias ficam perto do ponto preferido da mesa da A1 mini e fora do canto de trás à direita, onde ela confere o entupimento do bico.</p>
+            <p>O SVG precisa ter formas preenchidas. Textos, imagens e contornos sem preenchimento ficam de fora.</p>
+            <p>Tudo é gerado no navegador e nada é enviado para servidores. Bibliotecas embutidas: Clipper (Boost), earcut (ISC), fflate (MIT) e path-data-polyfill (MIT).</p>
+          </div>
+        </details>
+      </form>
+    </div>
+  </main>
+</div>
+
+<script src="js/vendor/clipper.js"></script>
+<script src="js/vendor/earcut.js"></script>
+<script src="js/vendor/fflate.js"></script>
+<script src="js/vendor/path-data-polyfill.js"></script>
+<script src="js/perfis.js"></script>
+<script src="js/geometria.js"></script>
+<script src="js/prontos.js"></script>
+<script src="js/exemplo.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
