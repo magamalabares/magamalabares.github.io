@@ -9,7 +9,7 @@ Repositório pessoal de utilitários: calculadoras, scripts e pequenas ferrament
 | 1 | Quanto eu ganho vendendo? Shopee (CPF) e Nuvemshop, regras de nov/2026 | [abrir](vendas/) |
 | 2 | Qual embalagem eu cadastro? Peso e medidas do pacote a partir do produto | [abrir](vendas/embalagem.html) |
 | 3 | Folha de olhinhos para amigurumi (Sinint): PDF A4, PNG a 600 DPI ou JPEG 21×30 cm com olhos em degradê nos tamanhos exatos, em versão normal, pastel ou metade e metade | [abrir](olhinhos/) |
-| 4 | Gerador de palanques (Sinint): palanque, haste em T e garra-pinça com a mola ajustada no navegador, num .zip pronto para o Bambu Studio (A1 mini) | [abrir](palanques/) |
+| 4 | Gerador de palanques (Sinint): palanque, haste em T e garra-pinça com a mola ajustada no navegador, ou um suporte de 3 pinos para bichos de quatro patas, num .zip pronto para o Bambu Studio (A1 mini) | [abrir](palanques/) |
 | 5 | Gerador de carinhas (Sinint): olhos, bocas e focinhos de amigurumi para imprimir em 3D e colar, em vários tamanhos na mesma mesa, num .zip com um STL por cor ou só os olhos, a boca, a língua ou os brilhos em .stl | [abrir](carinhas/) |
 | 6 | Gerador de cílios (Sinint): cílios 2D com furo para a haste do olho de segurança, em 6 modelos e qualquer diâmetro de olho, num .zip com os pares arrumados na mesa | [abrir](cilios/) |
 | 7 | Gatinhos com manchas (Sinint): pinte as manchas do gatinho de crochê num mapa de pontos ou no 3D e veja onde trocar de cor | [abrir](gatinhos/) |
@@ -24,6 +24,8 @@ index.html              ← canteiro com todas as utilidades
 assets/
   magamalabares.css     ← cores, fontes, componentes e imagens do cursor
   cursor.js             ← cursor de morango, brilhinhos e a caixa Configurações
+  pacote.js             ← abre o pacote .zip de Configurações e guarda cada dado na sua utilidade
+  testes/               ← testes do pacote no Node, sem instalar nada: node assets/testes/testar.js
   banner-dia.svg
 modelo/index.html       ← copie para plantar uma utilidade nova
 vendas/
@@ -106,6 +108,10 @@ corpinhos/
 
 Os PDFs do Nº 3 saem iguais aos de referência gerados pelos scripts Python (mesmo texto e posições, olhos iguais pixel a pixel nas prévias); a diferença é só o logo e o selo, que agora são os da marca nova. Os detalhes do original continuam: os personagens com quantidade dobrada ficam no fim da seção, e o espaçamento de 0,8 pt do nome vale também para os rótulos 12MM/10MM e para a régua.
 
+### Pacote de dados
+
+Em **Configurações**, **Abrir pacote .zip** guarda de uma vez, no navegador, os dados do Nº 7, do Nº 8 e do Nº 10. Funciona em qualquer página, menos nas de `vendas/`. Os nomes das pastas não importam: cada `.json` (ou `*-dados.js`) é reconhecido pelo formato e conferido pela própria utilidade, e o resto do .zip é ignorado. No Nº 10, a receita original do pacote substitui a que estava no navegador, e uma versão com o mesmo `id` e outro conteúdo entra como cópia. O pacote fica fora do repositório.
+
 ### Arquivo de dados do Nº 8
 
 O Nº 8 não traz nenhum bicho de receita: ele abre um arquivo de dados. No computador, procura `cachorro-privado/cachorro-dados.js` (pasta fora do repositório); no site, o arquivo entra por **Abrir dados** ou arrastando, e fica guardado no navegador (IndexedDB) até **Esquecer dados**. Sem arquivo, abre a bolinha de `cachorro/js/exemplo.js`, que segue este formato.
@@ -130,7 +136,7 @@ O arquivo é JSON, e pode vir depois de `window.SININT_BICHO =`. Ele é lido, nu
 
 ### Arquivos do Nº 10
 
-O Nº 10 traz só o corpinho de exemplo. As receitas entram por **Abrir receita** ou arrastando, e ficam guardadas no navegador (localStorage) até **Esquecer receitas**. São dois arquivos JSON, que podem vir juntos ou separados: `{"formato": "corpinhos-receitas-1", "receitas": [...]}` e `{"formato": "corpinhos-versoes-1", "versoes": [...]}`. O segundo é o mesmo que **Exportar versões** escreve. Nada do que já está guardado é trocado sem perguntar.
+O Nº 10 traz só o corpinho de exemplo. As receitas entram por **Abrir receita** ou arrastando, e ficam guardadas no navegador (localStorage) até **Esquecer receitas**. São dois arquivos JSON, que podem vir juntos ou separados: `{"formato": "corpinhos-receitas-1", "receitas": [...]}` e `{"formato": "corpinhos-versoes-1", "versoes": [...]}`. O segundo é o mesmo que **Exportar versões** escreve. Por esse botão, nada do que já está guardado é trocado sem perguntar.
 
 Cada versão é `{id, receita, nome, descricao, rec}`: `receita` é o `id` da receita original e `rec` é a receita inteira, já mudada. Cada receita tem:
 

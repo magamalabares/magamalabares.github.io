@@ -404,8 +404,10 @@ html[data-cursor="pequeno"] {
 }
 
 /* Sem mouse não há cursor para escolher */
-.mg-config-botao { display: none; flex: 0 0 auto; }
-@media (any-pointer: fine) { .mg-config-botao { display: inline-block; } }
+.mg-config-botao { flex: 0 0 auto; }
+@media not all and (any-pointer: fine) { .mg-so-mouse { display: none !important; } }
+.mg-config-dados { align-items: flex-start; margin-top: 8px; }
+.mg-config-recado { display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere; }
 .mg-cursores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .mg-cursores label { position: relative; display: flex; cursor: var(--mg-cursor-mao); }
 .mg-cursores input { position: absolute; opacity: 0; inset: 0; margin: 0; }
