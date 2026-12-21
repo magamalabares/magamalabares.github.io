@@ -19,11 +19,20 @@ js/app.js               o gerador (three.js, opentype, fflate e manifold embutid
 js/garra/pinca.js       garra-pinça, haste em T e furo em T + ajuste automático da mola
 js/garra/fea-core.js    simulador da mola (elementos finitos 2D, sem dependências de tela)
 js/garra/fea-worker.js  roda o simulador em segundo plano
+js/suporte.js           suporte 3 pinos: base redonda, pinos das patas e pino do corpo
 js/vendor/malha.js      Delaunator + Constrainautor (malha triangular), num arquivo só
 testes/                 testes no Node (a página não usa)
 ```
 
 `js/app.js` é o gerador antigo (arquivo único) formatado. As únicas mudanças nele chamam `globalThis.SinintPinca` (busque por esse nome): furo do palanque, torrinha das bases finas, haste deitada e em pé, garra, afastamento da haste (`stMax`), prévia, download e textos do LEIA-ME. As marcadas com `SinintVista` (busque por esse nome) mostram cada peça sozinha na prévia (Montado, Palanque, Garra, Haste) e baixam o .stl de uma peça só.
+
+As marcadas com `SinintSuporte` ligam o suporte 3 pinos.
+
+## Suporte 3 pinos
+
+É um modelo que traz a própria base e os próprios pinos, para bichos de quatro patas. Os dois pinos menores (Ø 4 mm) vão nas patas e o maior (Ø 5 mm) no corpo. Tudo sai de duas distâncias, de centro a centro: entre as patas, e do centro do bicho à linha das patas. A base é centrada no menor círculo que passa pelos três furos, com 14,4 mm de sobra em volta, até 17,6 cm (a mesa da A1 mini). As medidas de partida são as do suporte do cachorro: 60 e 80 mm, pinos de 3 e 6 cm, base de 12 cm.
+
+Os pinos têm um lado chato, que fica na mesa na impressão e só deixa o pino entrar no furo de um jeito. O selo não passa por cima dos furos, porque o chão deles (0,8 mm) é mais fino que a gravação.
 
 ## Como a garra funciona
 
@@ -76,6 +85,7 @@ npm install
 node validar-fea.mjs        # simulador do navegador × referência em Python (k ≤ 5%, tensão ≤ 8%)
 node testar-pinca.mjs 12 19 # ajuste para pescoço 12 mm, haste a 19 mm do centro
 node testar-hastes.mjs      # haste em T cabe no furo do palanque
+node testar-suporte.mjs     # suporte 3 pinos × peças originais, e outras medidas
 ```
 
 Resultado em 06/12/2026: rigidez +1,6 a +2,3% e tensão −3 a −7% em relação ao Python (por isso o `FATOR_TENSAO` de 1,07).

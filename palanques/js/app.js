@@ -1,5 +1,5 @@
 // Gerador de palanques Sinint — app (três.js, opentype, fflate e manifold embutidos).
-// Remendos da garra-pinça marcados com "SinintPinca". Veja README.md.
+// Remendos da garra-pinça marcados com "SinintPinca" e do suporte 3 pinos com "SinintSuporte". Veja README.md.
 (() => {
   var Tv = Object.create;
   var Do = Object.defineProperty;
@@ -28434,6 +28434,9 @@ void main() {
     }, {
       id: "perafina",
       nome: "Pera (fina)"
+    }, {
+      id: "suporte", // SinintSuporte: traz a própria base e os próprios pinos
+      nome: "Suporte 3 pinos"
     }],
     Of = Object.entries(Rn).map(([n, e]) => ({
       id: n,
@@ -28460,7 +28463,7 @@ void main() {
     };
 
   function pp(n, e) {
-    globalThis.SinintPinca && globalThis.SinintPinca.init(n);
+    globalThis.SinintPinca && globalThis.SinintPinca.init(n), globalThis.SinintSuporte.init(n);
     let {
       CrossSection: t,
       Manifold: r,
@@ -28737,13 +28740,13 @@ void main() {
       return x
     }
 
-    function Ne(y, x, D, N, X) {
+    function Ne(y, x, D, N, X, area = null) { // area: onde o selo do suporte 3 pinos pode ficar
       if (y === "nenhum") return {
         cs: null,
         tipo: "sem selo"
       };
       let I = jt[D].R,
-        re = Q(x, D).offset(-Ww(I), "Round", 2, 32),
+        re = (area || Q(x, D)).offset(-Ww(I), "Round", 2, 32),
         ae = le => le.subtract(re).area() < .01 && _(le) < 3;
       N = (N || "").trim().toUpperCase(), X = (X || "").trim();
       let W = [];
@@ -29024,7 +29027,13 @@ void main() {
       return globalThis.SinintPinca.garra(y, x, D, jt[y].rod)
     }
 
+    let seloDe = M => Ne(M.selo.modo, M.modelo, M.tam, M.selo.nome, M.selo.ano, M.segura === "suporte" ? globalThis.SinintSuporte.areaSelo(M.sup) : null);
+
     function Ze(y, x = !0) {
+      if (y.segura === "suporte") {
+        let S = globalThis.SinintSuporte, m = S.base(y.sup), selo = x ? seloDe(y) : { cs: null, tipo: "sem selo", aviso: "" };
+        return { m: x ? ve(m, selo.cs) : m, info: { top: S.TOPO, zt: S.TOPO + S.COLAR }, selo }
+      }
       let D = jt[y.tam],
         N = y.segura === "garra" ? 0 : 3,
         X = Tt(y.modelo, y.tam, N),
@@ -29075,7 +29084,7 @@ void main() {
         tipo: "sem selo",
         aviso: ""
       };
-      return x && (ae = Ne(y.selo.modo, y.modelo, y.tam, y.selo.nome, y.selo.ano), I = ve(I, ae.cs)), {
+      return x && (ae = seloDe(y), I = ve(I, ae.cs)), {
         m: I,
         info: re,
         selo: ae
@@ -29084,7 +29093,7 @@ void main() {
     return {
       montar: Ze,
       base: ct,
-      selo: Ne,
+      selo: seloDe,
       contorno: Q,
       haste: ge,
       hasteEmPe: Se,
@@ -29188,7 +29197,9 @@ void main() {
           };
         for (let Oe of document.querySelectorAll("input[name=segura]")) Oe.disabled = !ve[Oe.value];
         ve[f("segura")] || h("segura", M.garra ? "garra" : "pes");
-        let ge = f("segura");
+        let ge = seg(), sup = ge === "suporte"; // SinintSuporte: o tamanho da boneca e o jeito de prender não valem
+        for (let Oe of document.querySelectorAll("input[name=tam]")) Oe.disabled = sup;
+        e("segura").hidden = sup, e("seguraTampa").hidden = sup, e("opSuporte").hidden = !sup, e("pecasSuporte").hidden = !sup, e("seguraTitulo").textContent = sup ? "Medidas do suporte" : "Como a boneca fica presa";
         e("opGarra").hidden = ge !== "garra", e("opCentral").hidden = ge !== "central", e("opPes").hidden = ge !== "pes", e("pecasGarra").hidden = ge !== "garra", e("nomeAno").hidden = f("selo") !== "peca", e("avisoTema").hidden = !(dp(f("modelo")) && ["8", "10"].includes(f("tam"))), typeof marcarVistas == "function" && marcarVistas()
       },
       p = function() {
@@ -29203,8 +29214,10 @@ void main() {
         } catch {}
       },
       z = function() {
-        let M = f("tam"),
-          ve = f("segura");
+        let ve = seg(),
+          M = ve === "suporte" ? "suporte" : f("tam"),
+          sup = { vao: s(e("supVao")), dist: s(e("supDist")), pata: s(e("supPata")) * 10, corpo: s(e("supCorpo")) * 10 };
+        ve === "suporte" && (jt.suporte = { R: globalThis.SinintSuporte.erro(sup) ? 60 : globalThis.SinintSuporte.lugares(sup.vao, sup.dist).R });
         if (e("link").checked) {
           let ge = s(e("garraH"));
           isFinite(ge) && (e("hasteH").value = Math.round((ge + .3) * 10) / 10)
@@ -29213,6 +29226,8 @@ void main() {
           tam: M,
           modelo: f("modelo"),
           segura: ve,
+          sup,
+          pPin: ve === "suporte" && e("pPin").checked,
           tampa: e("tampa").checked,
           garraH: s(e("garraH")) * 10,
           hasteH: s(e("hasteH")) * 10,
@@ -29234,6 +29249,7 @@ void main() {
       S = function(M) {
         let ve = jt[M.tam],
           ge = Oe => Number.isFinite(Oe);
+        if (M.segura === "suporte") return globalThis.SinintSuporte.erro(M.sup) || (M.pPal || M.pPin ? "" : "Marque pelo menos uma pe\xE7a.");
         if (M.segura === "garra") {
           let Oe = 224 - (ve.rod === 5 ? 14 : 12);
           if (!ge(M.garraH) || M.garraH < 30 || M.garraH > 212) return "A garra vai de 3 a 21,2 cm.";
@@ -29298,7 +29314,7 @@ void main() {
       },
       be = function(M, ve) {
         let ge = e("arameLista");
-        if (ge.innerHTML = "", e("arame").hidden = M.segura === "garra", M.segura === "garra") return;
+        if (ge.innerHTML = "", e("arame").hidden = M.segura === "garra" || M.segura === "suporte") return;
         let Oe = Se => {
           let yt = document.createElement("li");
           yt.textContent = Se, ge.append(yt)
@@ -29312,7 +29328,7 @@ void main() {
           let M = z();
           p();
           let ve = S(M);
-          if (r(ve), e("baixar").disabled = !!ve, ["baixarStl", "baixarGar", "baixarHas"].forEach(k => e(k).disabled = !!ve), ve) return;
+          if (r(ve), e("baixar").disabled = !!ve, ["baixarStl", "baixarGar", "baixarHas", "baixarPin"].forEach(k => e(k).disabled = !!ve), ve) return;
           let ge = we.montar(M, !1),
             Oe = jt[M.tam],
             Se = [],
@@ -29335,11 +29351,11 @@ void main() {
                 T.target.set(0, 0, pd[2] / 2), w.position.set(dd * .6, -dd * .7, pd[2] / 2 + dd * .38), w.far = dd * 8, w.updateProjectionMatrix()
               }
             }
-            ue(M, we.selo(M.selo.modo, M.modelo, M.tam, M.selo.nome, M.selo.ano)), be(M, ge.info);
+            ue(M, we.selo(M)), be(M, ge.info);
             let mm = v => String(Math.round(v * 10) / 10).replace(".", ",");
             e("dims").innerHTML = "";
             let N = document.createElement("div"), X = document.createElement("b");
-            N.append({ palanque: "Palanque", garra: "Garra", haste: "Haste" }[pv] + ": "), X.textContent = pd.map(mm).join(" × ") + " mm", N.append(X), e("dims").append(N);
+            N.append({ palanque: "Palanque", garra: "Garra", haste: "Haste", pinos: "Pinos" }[pv] + ": "), X.textContent = pd.map(mm).join(" × ") + " mm", N.append(X), e("dims").append(N);
             return
           }
           Se.push([ie(ge.m), B.ruby]);
@@ -29348,18 +29364,21 @@ void main() {
             let N = we.garra(M.tam, M.pescD, ge.info.off);
             N = N.translate([0, 0, ge.info.top + M.garraH - N.boundingBox().max[2] / 2]), globalThis.SinintPinca.mostrar();
             Se.push([ie(N), B.ruby]), yt = ge.info.top + M.hasteH
+          } else if (M.segura === "suporte") {
+            for (let N of globalThis.SinintSuporte.pinosEmPe(M.sup)) Se.push([ie(N), B.ruby]), N.delete?.();
+            yt = ge.info.top + Math.max(M.sup.pata, M.sup.corpo)
           } else ge.info.pts.forEach(([x, D], N) => {
             let X = ge.info.alts[N] + ge.info.top - ge.info.zt,
               I = new ja(ge.info.fioD / 2, ge.info.fioD / 2, X, 16);
             I.rotateX(Math.PI / 2), I.translate(x, D, ge.info.zt + X / 2), Se.push([I, B.aco])
           }), yt = ge.info.top + Math.max(...ge.info.alts);
           $(Se), Q(Oe.R, yt), ge.m.delete?.();
-          let Ze = we.selo(M.selo.modo, M.modelo, M.tam, M.selo.nome, M.selo.ano);
+          let Ze = we.selo(M);
           ue(M, Ze), be(M, ge.info);
           let y = [
             ["Palanque", `\xD8 ${i(Oe.R*2)} cm \xB7 ${String(ge.info.top).replace(".",",")} mm`]
           ];
-          M.segura === "garra" ? y.push(["Haste inteira", `${i(ge.info.L)} cm \xB7 em T`]) : y.push(["Arame", M.segura === "central" ? `${ge.info.cortes[0]} mm` : `${ge.info.cortes.join(" e ")} mm`]), e("dims").innerHTML = "";
+          M.segura === "suporte" ? y.push(["Pinos", `${i(M.sup.pata)} cm nas patas \xB7 ${i(M.sup.corpo)} cm no corpo`]) : M.segura === "garra" ? y.push(["Haste inteira", `${i(ge.info.L)} cm \xB7 em T`]) : y.push(["Arame", M.segura === "central" ? `${ge.info.cortes[0]} mm` : `${ge.info.cortes.join(" e ")} mm`]), e("dims").innerHTML = "";
           for (let [x, D] of y) {
             let N = document.createElement("div");
             N.append(x + ": ");
@@ -29390,13 +29409,14 @@ void main() {
     e("tamanhos").innerHTML = a.map(M => `<label><input type="radio" name="tam" value="${M}">${M} cm<small>\xD8 ${String(jt[M].R*2/10).replace(".",",")} cm</small></label>`).join(""), e("modelos").innerHTML = zf.map(M => `<label><input type="radio" name="modelo" value="${M.id}">${M.nome}</label>`).join(""), e("tematicos").innerHTML = Of.map(M => `<label><input type="radio" name="modelo" value="${M.id}">${M.nome}</label>`).join("");
     let l = [...zf, ...Of],
       f = M => document.querySelector(`input[name=${M}]:checked`)?.value,
+      seg = () => f("modelo") === "suporte" ? "suporte" : f("segura"), // SinintSuporte
       h = (M, ve) => {
         let ge = document.querySelector(`input[name=${M}][value="${ve}"]`);
         ge && !ge.disabled && (ge.checked = !0)
       },
       b = "sinint-gerador-v2",
-      P = ["garraH", "hasteH", "pesc", "central", "vao", "pesE", "pesD", "nome", "ano", "pHas"],
-      g = ["link", "linkPes", "pPal", "pGar", "tampa"],
+      P = ["garraH", "hasteH", "pesc", "central", "vao", "pesE", "pesD", "nome", "ano", "pHas", "supVao", "supDist", "supPata", "supCorpo"],
+      g = ["link", "linkPes", "pPal", "pGar", "pPin", "tampa"],
       E = null;
     try {
       E = JSON.parse(localStorage.getItem(b) || "null")
@@ -29439,12 +29459,13 @@ void main() {
       J = new Ur;
     H && H.add(J);
     var vistaSel = "tudo"; // SinintVista
-    function vistaPrevia(seg) { return seg !== "garra" && (vistaSel === "garra" || vistaSel === "haste") ? "tudo" : vistaSel }
-    function pecaSo(q, M, ge) { return q === "palanque" ? ge.m : q === "garra" ? we.garra(M.tam, M.pescD, ge.info.off) : we.haste(M.tam, ge.info.L) }
+    function temVista(sg, v) { return ["tudo", "palanque", ...(sg === "garra" ? ["garra", "haste"] : sg === "suporte" ? ["pinos"] : [])].includes(v) }
+    function vistaPrevia(sg) { return temVista(sg, vistaSel) ? vistaSel : "tudo" }
+    function pecaSo(q, M, ge) { return q === "pinos" ? globalThis.SinintSuporte.pinos(M.sup) : q === "palanque" ? ge.m : q === "garra" ? we.garra(M.tam, M.pescD, ge.info.off) : we.haste(M.tam, ge.info.L) }
     function marcarVistas() {
-      let seg = f("segura"), v = vistaPrevia(seg);
-      for (let x of document.querySelectorAll("input[name=vista]")) x.closest("label").hidden = seg !== "garra" && (x.value === "garra" || x.value === "haste"), x.checked = x.value === v;
-      e("stlGarra").hidden = seg !== "garra"
+      let sg = seg(), v = vistaPrevia(sg);
+      for (let x of document.querySelectorAll("input[name=vista]")) x.closest("label").hidden = !temVista(sg, x.value), x.checked = x.value === v;
+      e("stlGarra").hidden = sg !== "garra", e("baixarPin").hidden = sg !== "suporte"
     }
     for (let x of document.querySelectorAll("input[name=vista]")) x.addEventListener("change", () => { vistaSel = x.value, fe = "", marcarVistas(), ze() });
     let j = "sinint-gerador-cor";
@@ -29471,7 +29492,7 @@ void main() {
         }), Ie.setup(), we = pp(Ie, {
           fredoka: ff.parse(o.buffer.slice(0)),
           nunito: ff.parse(c.buffer.slice(0))
-        }), R ? e("load").hidden = !0 : e("load").textContent = "Este aparelho n\xE3o mostra a pr\xE9via 3D, mas o gerador funciona: ajuste a ficha e baixe o .zip.", e("baixar").disabled = !1, ["baixarStl", "baixarGar", "baixarHas"].forEach(k => e(k).disabled = !1), ze()
+        }), R ? e("load").hidden = !0 : e("load").textContent = "Este aparelho n\xE3o mostra a pr\xE9via 3D, mas o gerador funciona: ajuste a ficha e baixe o .zip.", e("baixar").disabled = !1, ["baixarStl", "baixarGar", "baixarHas", "baixarPin"].forEach(k => e(k).disabled = !1), ze()
       } catch (M) {
         console.error(M), e("load").textContent = "N\xE3o consegui carregar o gerador. Recarregue a p\xE1gina."
       }
@@ -29481,13 +29502,14 @@ void main() {
     e("ficha").addEventListener("input", ze), e("ficha").addEventListener("change", M => {
       M.target.name === "tam" && (u(f("tam")), fe = ""), ze()
     });
+    let mmv = v => String(Math.round(v * 10) / 10).replace(".", ",");
     let We = M => M.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
       at = () => {
         let M = "abcdefghjkmnpqrstuvwxyz23456789",
           ve = new Uint8Array(5);
         return crypto.getRandomValues(ve), [...ve].map(ge => M[ge % M.length]).join("")
       },
-      ct = M => "sinint-" + [M.selo.modo === "peca" && M.selo.nome ? We(M.selo.nome) : "", We(M.tam) + "cm", M.modelo.replace(/^t_/, ""), M.segura === "garra" ? "garra" : M.segura === "central" ? "pino-central" : "pinos-pes"].filter(Boolean).join("-"),
+      ct = M => "sinint-" + [M.selo.modo === "peca" && M.selo.nome ? We(M.selo.nome) : "", ...(M.segura === "suporte" ? ["suporte-3-pinos"] : [We(M.tam) + "cm", M.modelo.replace(/^t_/, "")]), M.segura === "suporte" ? "" : M.segura === "garra" ? "garra" : M.segura === "central" ? "pino-central" : "pinos-pes"].filter(Boolean).join("-"),
       Tt = M => wf({
         "[Content_Types].xml": Di(gp),
         _rels: {
@@ -29537,10 +29559,11 @@ void main() {
           y = at(),
           x = {},
           D = {},
+          X0 = Oe.R * 2, // a base do suporte 3 pinos pode encher a mesa: aí vai no centro
           N = [];
         ve.pPal && (N.push({
           name: "palanque-" + y,
-          manifold: bo(Se.m.rotate([0, 0, 180]), 5, 5)
+          manifold: X0 > 170 ? vp(Se.m) : bo(Se.m.rotate([0, 0, ve.segura === "suporte" ? 0 : 180]), 5, 5)
         }), D[`palanque-${y}.stl`] = qs(Se.m));
         let X = Oe.R * 2;
         if (ve.pGar) {
@@ -29549,6 +29572,10 @@ void main() {
             name: "garra",
             manifold: bo(W, X + 15, 8)
           }), D["garra.stl"] = qs(W)
+        }
+        if (ve.pPin) { // SinintSuporte: ao lado da base quando cabe, senão num .3mf próprio
+          let W = globalThis.SinintSuporte.pinos(ve.sup), le = W.boundingBox(), ne = le.max[0] - le.min[0], Te = le.max[1] - le.min[1];
+          D["pinos.stl"] = qs(W), !ve.pPal || X + 15 + ne <= 175 ? N.push({ name: "pinos", manifold: ve.pPal ? bo(W, X + 10, Math.max(5, 5 + (X - Te) / 2)) : vp(W) }) : x[Ze + "-pinos.3mf"] = [Tt([{ name: "pinos", manifold: vp(W) }]), { level: 0 }]
         }
         let I = !1;
         if (ve.nHas) {
@@ -29572,8 +29599,8 @@ void main() {
         N.length && (x[Ze + ".3mf"] = [Tt(N), {
           level: 0
         }]);
-        let re = ["Sinint Amigurumis \u2014 palanque gerado", `Boneca de ${ve.tam} cm \xB7 ${yt.nome} \xB7 \xD8 ${i(X)} cm`, `Selo: ${Se.selo.tipo}${ve.selo.modo==="peca"?" ("+ve.selo.nome.toUpperCase()+" "+ve.selo.ano+")":""}`];
-        re.push(`C\xF3digo deste palanque: ${y}`), ve.segura === "garra" ? re.push(`Garra a ${i(ve.garraH)} cm do topo \xB7 pesco\xE7o \xD8 ${ve.pescD} mm \xB7 haste ${i(ve.hasteH)} cm acima do topo (haste inteira ${i(Se.info.L)} cm, em T)`, I ? "A haste \xE9 longa: cada uma vem num .3mf pr\xF3prio, j\xE1 na diagonal da mesa." : "") : re.push(`Arame galvanizado liso n\xBA 18 BWG (${String(Se.info.fioD).replace(".",",")} mm). Cortes: ${Se.info.cortes.map(W=>W+" mm").join(" e ")}. Furo de ${String(Math.round(Se.info.prof*10)/10).replace(".",",")} mm de fundo. Cole com cola instant\xE2nea; lixe a ponta, sem deixar afiada.`), ve.segura === "garra" && re.push(...globalThis.SinintPinca.textoLeiaMe()), ve.tampa && re.push(ve.segura === "garra" ? "O furo da haste sai tampado (0,24 mm) para o ironing n\xE3o manchar: abra com estilete." : "Os furos dos pinos saem tampados (0,24 mm): fure com o arame aquecido ou uma agulha."), re.push("", 'Abra o .3mf no Bambu Studio e escolha "Carregar apenas geometria".', "Palanque: 0,12 mm, 2 paredes, giroide 15%, topo Linha monot\xF4nica, 15 a 20 camadas de topo, linha do topo 0,35, p\xE9 de elefante 0,", "  uma parede na 1\xAA camada, pontes espessas ligado, costura Atr\xE1s.", "  Ironing: Retil\xEDneo, 50 mm/s, fluxo 18%, espa\xE7amento 0,15, recuo 0,21; ventilador do ironing 0.", "Haste e garra: 100% (padr\xE3o normal), sem brim, sem ironing; corte as orelhas da haste depois.", "GTMax3D PLA Speed+: bico 205 \xB0C, mesa 60 \xB0C, filamento seco.", ""), Oe.rod === 5 && ve.segura === "garra" && re.push("Aten\xE7\xE3o: a haste em T maior (25 e 30 cm) ainda n\xE3o foi testada. Vale imprimir s\xF3 a garra e um peda\xE7o de haste antes.", ""), x["LEIA-ME.txt"] = Di(re.filter(W => W !== null).join(`\r
+        let re = ["Sinint Amigurumis \u2014 palanque gerado", ve.segura === "suporte" ? `${yt.nome} \xB7 base de \xD8 ${i(X)} cm` : `Boneca de ${ve.tam} cm \xB7 ${yt.nome} \xB7 \xD8 ${i(X)} cm`, `Selo: ${Se.selo.tipo}${ve.selo.modo==="peca"?" ("+ve.selo.nome.toUpperCase()+" "+ve.selo.ano+")":""}`];
+        re.push(`C\xF3digo deste palanque: ${y}`), ve.segura === "suporte" ? re.push(`Patas a ${mmv(ve.sup.vao)} mm uma da outra \xB7 corpo a ${mmv(ve.sup.dist)} mm das patas (de centro a centro)`, `Pinos das patas: \xD8 4 mm, ${i(ve.sup.pata)} cm acima da base \xB7 pino do corpo: \xD8 5 mm, ${i(ve.sup.corpo)} cm acima da base`, "O lado chato de cada pino combina com o lado chato do furo.") : ve.segura === "garra" ? re.push(`Garra a ${i(ve.garraH)} cm do topo \xB7 pesco\xE7o \xD8 ${ve.pescD} mm \xB7 haste ${i(ve.hasteH)} cm acima do topo (haste inteira ${i(Se.info.L)} cm, em T)`, I ? "A haste \xE9 longa: cada uma vem num .3mf pr\xF3prio, j\xE1 na diagonal da mesa." : "") : re.push(`Arame galvanizado liso n\xBA 18 BWG (${String(Se.info.fioD).replace(".",",")} mm). Cortes: ${Se.info.cortes.map(W=>W+" mm").join(" e ")}. Furo de ${String(Math.round(Se.info.prof*10)/10).replace(".",",")} mm de fundo. Cole com cola instant\xE2nea; lixe a ponta, sem deixar afiada.`), ve.segura === "garra" && re.push(...globalThis.SinintPinca.textoLeiaMe()), ve.tampa && ve.segura !== "suporte" && re.push(ve.segura === "garra" ? "O furo da haste sai tampado (0,24 mm) para o ironing n\xE3o manchar: abra com estilete." : "Os furos dos pinos saem tampados (0,24 mm): fure com o arame aquecido ou uma agulha."), re.push("", 'Abra o .3mf no Bambu Studio e escolha "Carregar apenas geometria".', "Palanque: 0,12 mm, 2 paredes, giroide 15%, topo Linha monot\xF4nica, 15 a 20 camadas de topo, linha do topo 0,35, p\xE9 de elefante 0,", "  uma parede na 1\xAA camada, pontes espessas ligado, costura Atr\xE1s.", "  Ironing: Retil\xEDneo, 50 mm/s, fluxo 18%, espa\xE7amento 0,15, recuo 0,21; ventilador do ironing 0.", ve.segura === "suporte" ? "Pinos: deitados, 100% (padr\xE3o normal), sem brim, sem ironing; corte as orelhas redondas depois." : "Haste e garra: 100% (padr\xE3o normal), sem brim, sem ironing; corte as orelhas da haste depois.", "GTMax3D PLA Speed+: bico 205 \xB0C, mesa 60 \xB0C, filamento seco.", ""), Oe.rod === 5 && ve.segura === "garra" && re.push("Aten\xE7\xE3o: a haste em T maior (25 e 30 cm) ainda n\xE3o foi testada. Vale imprimir s\xF3 a garra e um peda\xE7o de haste antes.", ""), x["LEIA-ME.txt"] = Di(re.filter(W => W !== null).join(`\r
 `)), x["stl-separados"] = Object.fromEntries(Object.entries(D).map(([W, le]) => [W, [le, {
           level: 6
         }]])), r("Compactando\u2026"), await new Promise(W => setTimeout(W, 20));
@@ -29586,14 +29613,14 @@ void main() {
       } finally {
         e("baixar").disabled = !!S(z())
       }
-    }), [["baixarStl", "palanque"], ["baixarGar", "garra"], ["baixarHas", "haste"]].forEach(([id, q]) => e(id).addEventListener("click", async () => { // SinintVista: um .stl por peça
+    }), [["baixarStl", "palanque"], ["baixarGar", "garra"], ["baixarHas", "haste"], ["baixarPin", "pinos"]].forEach(([id, q]) => e(id).addEventListener("click", async () => { // SinintVista: um .stl por peça
       let M = z(),
         ve = S(M);
       if (ve) {
         r(ve);
         return
       }
-      if (q !== "palanque" && M.segura !== "garra") return;
+      if (!temVista(M.segura, q)) return;
       e(id).disabled = !0, r("Montando a peça…"), await new Promise(ge => setTimeout(ge, 40));
       try {
         let ge = await (async () => { let s = we.montar(M, !0); if (globalThis.SinintPinca?.pendente) { r("Calculando a mola da garra…"); await globalThis.SinintPinca.pronto(); s = we.montar(M, !0) } return s })(),

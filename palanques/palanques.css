@@ -105,6 +105,7 @@
 .pl-stls, .pl-stls-garra { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; }
 .pl-stls { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 .pl-stls:has(> .pl-stls-garra[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.pl-stls:has(> #baixarPin:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pl-stls-garra { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pl-stls button { width: 100%; }
 .pl-downloads .pl-sub { margin: 8px 0 0; }
