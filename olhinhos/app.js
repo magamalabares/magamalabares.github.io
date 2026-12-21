@@ -297,26 +297,29 @@
   const versaoDe = s => s.versao || (state.settings.pastel ? "pastel" : "normal");
   function renderSelected() {
     const box = $("#selecionados"); box.textContent = "";
+    const mudou = () => { save(); renderSelected(); schedulePreview(); };
+    const linhas = [];
     state.sel.forEach(s => {
       const ch = byId(s.id); if (!ch || oculto(ch)) return;
       const v = versaoDe(s), visto = montar(ch, s);
-      const versao = el("select", { class: "chip-versao", title: "versão dos olhos", "aria-label": "versão dos olhos de " + ch.name },
-        ...VERSOES.map(([valor, texto]) => el("option", { value: valor, text: texto })));
-      versao.value = v;
-      versao.addEventListener("change", () => { s.versao = versao.value; save(); renderSelected(); schedulePreview(); });
-      const dir = el("select", { class: "chip-versao", title: "direção do olhar", "aria-label": "direção do olhar de " + ch.name },
-        el("option", { value: "", text: ch.olhar ? "olhar original" : "sem direção" }),
-        ...Object.entries(CASAIS).map(([k, t]) => el("option", { value: k, text: t })),
-        ...Object.entries(DIRECOES).map(([k, d]) => el("option", { value: k, text: d.curto })), el("option", { value: "leque", text: "sortido (6 direções)" }));
-      dir.value = s.dir || "";
-      dir.addEventListener("change", () => { if (dir.value) s.dir = dir.value; else delete s.dir; save(); renderSelected(); schedulePreview(); });
-      box.append(el("span", { class: "chip", style: `background:${bandCss(v === "pastel" ? O.faixaPastel(visto.band) : visto.band)}` }, visto.name,
-        ch.olhar ? el("button", { type: "button", class: "chip-cor", title: "escolher a cor", "aria-label": "escolher a cor de " + ch.name, onclick: () => abrirCores(s) },
-          ...[...new Set(coresDe(s))].map(c => el("i", { style: `background:${corCss(pintar(ch, c))}` })), "cor") : null, versao, dir,
-        el("button", { type: "button", title: "quantidade de olhos: normal (1×) ou dobro (2×)", text: s.qty === 2 ? "2×" : "1×", onclick: () => { s.qty = s.qty === 2 ? 1 : 2; save(); renderSelected(); schedulePreview(); } }),
-        el("button", { type: "button", "aria-label": "duplicar " + visto.name, title: "duplicar, para usar outra cor ou direção", text: "+1", onclick: () => { state.sel.splice(state.sel.indexOf(s) + 1, 0, { ...s }); save(); renderSelected(); schedulePreview(); } }),
-        el("button", { type: "button", "aria-label": "remover " + visto.name, text: "✕", onclick: () => { state.sel = state.sel.filter(x => x !== s); save(); renderList(); renderSelected(); schedulePreview(); } })));
+      const lista = (classe, rotulo, opcoes, valor, mudar) => {
+        const x = el("select", { class: "sel-campo " + classe, title: rotulo, "aria-label": rotulo + " de " + visto.name }, ...opcoes.map(([k, t]) => el("option", { value: k, text: t })));
+        x.value = valor; x.addEventListener("change", () => { mudar(x.value); mudou(); }); return x;
+      };
+      linhas.push(el("div", { class: "sel-linha" },
+        el("span", { class: "sel-nome", title: visto.name },
+          el("i", { class: "sel-faixa", "aria-hidden": "true", style: `background:${bandCss(v === "pastel" ? O.faixaPastel(visto.band) : visto.band)}` }), el("span", { text: visto.name })),
+        ch.olhar ? el("button", { type: "button", class: "sel-cor", title: "escolher a cor", "aria-label": "escolher a cor de " + ch.name, onclick: () => abrirCores(s) },
+          ...[...new Set(coresDe(s))].map(c => el("i", { style: `background:${corCss(pintar(ch, c))}` })), "cor") : el("span", { class: "sel-sem-cor", "aria-hidden": "true", text: "—" }),
+        lista("sel-versao", "versão dos olhos", VERSOES, v, x => { s.versao = x; }),
+        lista("sel-dir", "direção do olhar", [["", ch.olhar ? "original" : "sem direção"], ...Object.entries(CASAIS), ...Object.entries(DIRECOES).map(([k, d]) => [k, d.curto]), ["leque", "sortido (6 direções)"]],
+          s.dir || "", x => { if (x) s.dir = x; else delete s.dir; }),
+        el("button", { type: "button", class: "sel-mini sel-qtd", title: "quantidade: 12 ou 24 olhos por tamanho", "aria-label": "quantidade de " + visto.name + ": " + (s.qty === 2 ? "24" : "12") + " olhos por tamanho", text: s.qty === 2 ? "24" : "12", onclick: () => { s.qty = s.qty === 2 ? 1 : 2; mudou(); } }),
+        el("button", { type: "button", class: "sel-mini sel-dup", "aria-label": "duplicar " + visto.name, title: "duplicar, para usar outra cor ou direção", text: "+1", onclick: () => { state.sel.splice(state.sel.indexOf(s) + 1, 0, { ...s }); mudou(); } }),
+        el("button", { type: "button", class: "sel-mini sel-rm", "aria-label": "remover " + visto.name, title: "remover da folha", text: "✕", onclick: () => { state.sel = state.sel.filter(x => x !== s); save(); renderList(); renderSelected(); schedulePreview(); } })));
     });
+    if (linhas.length) box.append(el("div", { class: "sel-cab", "aria-hidden": "true" },
+      ...["cor", "versão", "olhar", "olhos"].map(t => el("span", { text: t }))), ...linhas);
     renderCasal();
     const vazio = !selectedChars().length; $("#motivo").hidden = !vazio;
     ["#btn-pdf", "#btn-png", "#btn-lab"].forEach(id => { $(id).disabled = vazio; });
@@ -506,7 +509,7 @@
     const daLib = !!editing && editing.startsWith("lib:");
     draft = ch ? clone({ ...ch, _id: undefined, _v: undefined, _metades: undefined, _editado: undefined, proc: undefined }) : defaultDraft();
     // na biblioteca o tema fica fixo (é ele que diz em que aba o personagem mora)
-    $("#ed-tema").disabled = daLib; $("#temas").hidden = daLib;
+    $("#ed-tema").disabled = daLib;
     $("#ed-restaurar").hidden = !(daLib && state.editados[editing]);
     draft.fx = draft.fx || {}; draft.camadas = Array.isArray(draft.camadas) ? draft.camadas : [];
     // cores "ligadas": seguem o degradê até a pessoa mudar manualmente
@@ -522,9 +525,14 @@
     document.querySelectorAll('input[name="ed-tom"]').forEach(r => r.checked = Number(r.value) === ((draft.tom ?? 1) < 1 ? .5 : 1));
     $("#ed-espelhar").checked = draft.espelhar !== false;
     $("#ed-erro").textContent = "";
-    buildAll(); updateEditorPreview();
+    buildAll(); updateEditorPreview(); abrirAba($("#aba-cores")); $(".ed-corpo").scrollTop = 0;
     if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
     $("#ed-nome").focus();
+  }
+  // abas do editor: cores, efeitos e desenhos, olho de boneca
+  const abasEd = () => [...document.querySelectorAll(".ed-abas [role=tab]")];
+  function abrirAba(aba) {
+    abasEd().forEach(b => { const on = b === aba; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; $("#" + b.getAttribute("aria-controls")).hidden = !on; });
   }
   // cores prontas no editor: trocam o degradê, a faixa e, se houver, a pupila e o brilho interno
   function buildProntas() {
@@ -625,7 +633,7 @@
   }
   function buildOlhar() {
     const box = $("#ed-olhar-corpo"), on = !!draft.olhar; box.textContent = "";
-    $("#ed-olhar").checked = on; box.hidden = !on; dlg.classList.toggle("com-olhar", on); marcarOlhar = () => { };
+    $("#ed-olhar").checked = on; box.hidden = !on; dlg.classList.toggle("com-olhar", on); $("#aba-olhar").classList.toggle("ligada", on); marcarOlhar = () => { };
     if (!on) return;
     const o = draft.olhar = O.lerOlhar(draft.olhar);
     const bola = el("i", { "aria-hidden": "true" });
@@ -798,14 +806,10 @@
     save(); renderList(); renderSelected(); schedulePreview();
     return !!ch;
   }
-  // sugestões de tema em pílulas (no lugar do <datalist>, que não aceita estilo)
+  // sugestões de tema: os temas que já existem
   function fillThemes() {
-    const box = $("#temas"); box.textContent = "";
-    const atual = $("#ed-tema").value.trim();
-    [...new Set(allChars().map(c => c.theme).filter(Boolean))].forEach(t => box.append(el("button", {
-      type: "button", class: "ol-tema-sug" + (t === atual ? " ativo" : ""), text: t, "aria-pressed": String(t === atual),
-      onclick: () => { $("#ed-tema").value = t; fillThemes(); }
-    })));
+    const dl = $("#temas-lista"); dl.textContent = "";
+    [...new Set(allChars().map(c => c.theme).filter(Boolean))].forEach(t => dl.append(el("option", { value: t })));
   }
 
   // ---------- exportar / importar ----------
@@ -845,6 +849,10 @@
   function bind() {
     $("#busca").addEventListener("input", renderList);
     $("#btn-novo").addEventListener("click", () => openEditor(null));
+    abasEd().forEach((a, i, todas) => {
+      a.addEventListener("click", () => abrirAba(a));
+      a.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = todas[(i + d + todas.length) % todas.length]; abrirAba(n); n.focus(); });
+    });
     $("#btn-limpar").addEventListener("click", () => { state.sel = []; save(); renderList(); renderSelected(); schedulePreview(); });
     $("#btn-pdf").addEventListener("click", makePDF);
     $("#btn-png").addEventListener("click", () => makeImagens("png"));
@@ -874,7 +882,6 @@
     $("#ed-salvar").addEventListener("click", saveEditor);
     $("#ed-restaurar").addEventListener("click", async () => { if (editing && await restaurar(editing)) dlg.close(); });
     $("#ed-nome").addEventListener("input", updateEditorPreview);
-    $("#ed-tema").addEventListener("input", fillThemes);
     $("#ed-add").addEventListener("click", () => {
       const i = draft.colors.length - 1; draft.colors.splice(i, 0, draft.colors[i]); draft.stops.splice(i, 0, Math.max(0, draft.stops[i] - 5));
       syncLinked(true); buildStops(""); updateEditorPreview();

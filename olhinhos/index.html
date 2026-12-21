@@ -75,7 +75,7 @@
           </div>
         </fieldset>
 
-        <label class="mg-check"><input type="checkbox" id="pastel-todos"><span>usar a versão pastel em todos os personagens <small>(a versão também pode ser definida em cada personagem da folha)</small></span></label>
+        <label class="mg-check"><input type="checkbox" id="pastel-todos"><span>versão pastel em todos os personagens</span></label>
 
         <details class="mg-sanfona mg-letrinha">
           <summary>mais opções</summary>
@@ -156,75 +156,86 @@
       <div class="ed-campos">
         <div class="mg-par">
           <label class="mg-campo">nome<input type="text" id="ed-nome" required maxlength="24" placeholder="Ex.: ANYA" autocomplete="off"></label>
-          <label class="mg-campo">tema<input type="text" id="ed-tema" maxlength="40" placeholder="Ex.: Spy x Family" autocomplete="off"></label>
+          <label class="mg-campo">tema<input type="text" id="ed-tema" maxlength="40" placeholder="Ex.: Spy x Family" autocomplete="off" list="temas-lista"></label>
+          <datalist id="temas-lista"></datalist>
         </div>
-        <div class="ol-temas" id="temas" aria-label="temas já usados"></div>
-
-        <fieldset class="bloco">
-          <legend>olhar <small>(olho de boneca)</small></legend>
-          <label class="mg-check"><input type="checkbox" id="ed-olhar"><span>fundo claro e direção do olhar <small>(o degradê e os desenhos passam a formar a íris)</small></span></label>
-          <div id="ed-olhar-corpo" hidden></div>
-        </fieldset>
-
-        <fieldset class="bloco" id="ed-degrade">
-          <legend id="ed-degrade-titulo">degradê <small>(do topo para a base da íris)</small></legend>
-          <p class="ol-rotulo">cores prontas</p>
-          <div class="cores-prontas" id="ed-prontas"></div>
-          <div class="barra" id="ed-barra"></div>
-          <div id="ed-cores"></div>
-          <div class="linha-acoes">
-            <button class="mg-botao-sec mg-mini-botao" type="button" id="ed-add">adicionar cor</button>
-            <button class="mg-botao-sec mg-mini-botao" type="button" id="ed-distribuir">distribuir as cores igualmente</button>
+        <div class="ed-qtd">
+          <span id="ed-qtd-rotulo">quantidade na folha</span>
+          <div class="mg-segmento" role="radiogroup" aria-labelledby="ed-qtd-rotulo">
+            <label><input type="radio" name="ed-qty" value="1" checked><span>12 por tamanho</span></label>
+            <label><input type="radio" name="ed-qty" value="2"><span>24 por tamanho</span></label>
           </div>
-          <label class="mg-check ol-sub"><input type="checkbox" id="ed-faixa-topo"><span>faixa sólida no topo <small>(repete a primeira cor nas duas primeiras posições)</small></span></label>
-          <label class="param" id="ed-faixa-topo-alt" hidden>altura da faixa (%)<input type="range" min="0.5" max="15" step="0.5" id="ed-faixa-topo-v"></label>
-        </fieldset>
+        </div>
 
-        <fieldset class="bloco">
-          <legend>diferença entre os olhos</legend>
-          <label class="mg-check"><input type="checkbox" id="ed-diferentes"><span>usar olhos diferentes <small>(o olho direito recebe degradê e desenhos próprios)</small></span></label>
-          <div id="ed-direito" hidden>
-            <p class="ol-rotulo">degradê do olho direito</p>
-            <div class="barra" id="ed-barra2"></div>
-            <div id="ed-cores2"></div>
-            <div class="linha-acoes"><button class="mg-botao-sec mg-mini-botao" type="button" id="ed-add2">adicionar cor</button></div>
-          </div>
-          <label class="mg-check"><input type="checkbox" id="ed-espelhar" checked><span>espelhar os desenhos no olho direito</span></label>
-        </fieldset>
+        <div class="mg-abas ed-abas" role="tablist" aria-label="partes do personagem">
+          <button type="button" role="tab" id="aba-cores" aria-controls="painel-cores" aria-selected="true">cores</button>
+          <button type="button" role="tab" id="aba-desenhos" aria-controls="painel-desenhos" aria-selected="false" tabindex="-1">efeitos e desenhos</button>
+          <button type="button" role="tab" id="aba-olhar" aria-controls="painel-olhar" aria-selected="false" tabindex="-1">olho de boneca</button>
+        </div>
 
-        <fieldset class="bloco">
-          <legend>faixa do nome</legend>
-          <div class="linha"><input type="color" id="ed-faixa-cor" aria-label="cor da faixa"><button class="mg-botao-sec mg-mini-botao" type="button" id="ed-faixa-auto">usar a cor central do degradê</button></div>
-        </fieldset>
+        <div class="ed-painel" id="painel-cores" role="tabpanel" aria-labelledby="aba-cores">
+          <fieldset class="bloco" id="ed-degrade">
+            <legend id="ed-degrade-titulo">degradê <small>(do topo para a base da íris)</small></legend>
+            <p class="ol-rotulo">cores prontas</p>
+            <div class="cores-prontas" id="ed-prontas"></div>
+            <div class="barra" id="ed-barra"></div>
+            <div id="ed-cores"></div>
+            <div class="linha-acoes">
+              <button class="mg-botao-sec mg-mini-botao" type="button" id="ed-add">adicionar cor</button>
+              <button class="mg-botao-sec mg-mini-botao" type="button" id="ed-distribuir">distribuir as cores igualmente</button>
+            </div>
+            <label class="mg-check ol-sub"><input type="checkbox" id="ed-faixa-topo"><span>faixa sólida no topo <small>(repete a primeira cor nas duas primeiras posições)</small></span></label>
+            <label class="param" id="ed-faixa-topo-alt" hidden>altura da faixa (%)<input type="range" min="0.5" max="15" step="0.5" id="ed-faixa-topo-v"></label>
+          </fieldset>
 
-        <fieldset class="bloco" id="ed-efeitos">
-          <legend>efeitos</legend>
-        </fieldset>
+          <fieldset class="bloco">
+            <legend>diferença entre os olhos</legend>
+            <label class="mg-check"><input type="checkbox" id="ed-diferentes"><span>usar olhos diferentes <small>(o olho direito recebe degradê e desenhos próprios)</small></span></label>
+            <div id="ed-direito" hidden>
+              <p class="ol-rotulo">degradê do olho direito</p>
+              <div class="barra" id="ed-barra2"></div>
+              <div id="ed-cores2"></div>
+              <div class="linha-acoes"><button class="mg-botao-sec mg-mini-botao" type="button" id="ed-add2">adicionar cor</button></div>
+            </div>
+            <label class="mg-check"><input type="checkbox" id="ed-espelhar" checked><span>espelhar os desenhos no olho direito</span></label>
+          </fieldset>
 
-        <fieldset class="bloco" id="ed-motivos">
-          <legend>desenhos</legend>
-          <div id="ed-camadas"></div>
-          <p class="ol-rotulo">adicionar desenho <small>(selecionar uma prévia)</small></p>
-          <div class="ol-galeria" id="ed-galeria" role="group" aria-label="adicionar desenho"></div>
-          <p class="ol-rotulo">intensidade geral dos desenhos</p>
-          <div class="mg-segmento">
-            <label><input type="radio" name="ed-tom" value="1" checked><span>100%</span></label>
-            <label><input type="radio" name="ed-tom" value="0.5"><span>50%</span></label>
-          </div>
-          <label class="mg-check"><input type="checkbox" id="ed-estrias"><span>estrias da íris</span></label>
-          <div class="params" id="ed-estrias-params" hidden>
-            <label class="param">cor<input type="color" id="ed-estrias-cor"></label>
-            <label class="param">intensidade<input type="range" min="0" max="0.5" step="0.01" id="ed-estrias-pico"></label>
-          </div>
-        </fieldset>
+          <fieldset class="bloco">
+            <legend>faixa do nome</legend>
+            <div class="linha"><input type="color" id="ed-faixa-cor" aria-label="cor da faixa"><button class="mg-botao-sec mg-mini-botao" type="button" id="ed-faixa-auto">usar a cor central do degradê</button></div>
+          </fieldset>
+        </div>
 
-        <fieldset class="bloco">
-          <legend>quantidade na folha</legend>
-          <div class="mg-segmento">
-            <label><input type="radio" name="ed-qty" value="1" checked><span>normal: 12 olhos por tamanho</span></label>
-            <label><input type="radio" name="ed-qty" value="2"><span>dobro: 24 olhos por tamanho</span></label>
-          </div>
-        </fieldset>
+        <div class="ed-painel" id="painel-desenhos" role="tabpanel" aria-labelledby="aba-desenhos" hidden>
+          <fieldset class="bloco" id="ed-efeitos">
+            <legend>efeitos</legend>
+          </fieldset>
+
+          <fieldset class="bloco" id="ed-motivos">
+            <legend>desenhos</legend>
+            <div id="ed-camadas"></div>
+            <p class="ol-rotulo">adicionar desenho <small>(selecionar uma prévia)</small></p>
+            <div class="ol-galeria" id="ed-galeria" role="group" aria-label="adicionar desenho"></div>
+            <p class="ol-rotulo">intensidade geral dos desenhos</p>
+            <div class="mg-segmento">
+              <label><input type="radio" name="ed-tom" value="1" checked><span>100%</span></label>
+              <label><input type="radio" name="ed-tom" value="0.5"><span>50%</span></label>
+            </div>
+            <label class="mg-check"><input type="checkbox" id="ed-estrias"><span>estrias da íris</span></label>
+            <div class="params" id="ed-estrias-params" hidden>
+              <label class="param">cor<input type="color" id="ed-estrias-cor"></label>
+              <label class="param">intensidade<input type="range" min="0" max="0.5" step="0.01" id="ed-estrias-pico"></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="ed-painel" id="painel-olhar" role="tabpanel" aria-labelledby="aba-olhar" hidden>
+          <fieldset class="bloco">
+            <legend>olho de boneca</legend>
+            <label class="mg-check"><input type="checkbox" id="ed-olhar"><span>usar olho de boneca <small>(fundo claro e direção do olhar; o degradê e os desenhos passam a formar a íris)</small></span></label>
+            <div id="ed-olhar-corpo" hidden></div>
+          </fieldset>
+        </div>
       </div>
     </div>
     <p class="erro" id="ed-erro" role="alert"></p>
