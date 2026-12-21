@@ -149,11 +149,24 @@
   }
 
   // ---------- lista de personagens ----------
-  const miniCache = new Map();
+  // os olhinhos da lista só são desenhados quando a linha aparece na tela; depois ficam guardados
+  const miniCache = new Map(), MINI = 52;
+  const pintarMini = box => {
+    const { ch } = box._mini, key = ch._id + "_" + (ch._v || 0);
+    if (!miniCache.has(key)) miniCache.set(key, [0, 1].map(s => O.renderEye(ch, s, MINI)));
+    box.querySelectorAll("canvas").forEach((cv, s) => cv.getContext("2d").drawImage(miniCache.get(key)[s], 0, 0));
+    box._mini = null;
+  };
+  let miniVisor = null;
   function miniEyes(ch) {
-    const box = el("span", { class: "mini", "aria-hidden": "true" }), key = ch._id + "_" + (ch._v || 0);
-    if (!miniCache.has(key)) miniCache.set(key, [0, 1].map(s => O.renderEye(ch, s, 52).toDataURL()));
-    miniCache.get(key).forEach(src => box.append(el("img", { src, alt: "", width: "26", height: "26" })));
+    const box = el("span", { class: "mini", "aria-hidden": "true" }, el("canvas", { width: MINI, height: MINI }), el("canvas", { width: MINI, height: MINI }));
+    box._mini = { ch };
+    if (miniCache.has(ch._id + "_" + (ch._v || 0)) || !("IntersectionObserver" in window)) { pintarMini(box); return box; }
+    miniVisor = miniVisor || new IntersectionObserver(vistos => vistos.forEach(v => {
+      if (!v.isIntersecting) return;
+      miniVisor.unobserve(v.target); if (v.target._mini) pintarMini(v.target);
+    }), { root: $("#lista"), rootMargin: "300px 0px" });
+    miniVisor.observe(box);
     return box;
   }
   // grupos recolhíveis: todos começam abertos; os que a pessoa fecha ficam lembrados no navegador
