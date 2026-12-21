@@ -14,6 +14,7 @@ Repositório pessoal de utilitários: calculadoras, scripts e pequenas ferrament
 | 6 | Gerador de cílios (Sinint): cílios 2D com furo para a haste do olho de segurança, em 6 modelos e qualquer diâmetro de olho, num .zip com os pares arrumados na mesa | [abrir](cilios/) |
 | 7 | Gatinhos com manchas (Sinint): pinte as manchas do gatinho de crochê num mapa de pontos ou no 3D e veja onde trocar de cor | [abrir](gatinhos/) |
 | 8 | Cachorro ponto por ponto (Sinint): pinte o cachorro de crochê ponto por ponto, no 3D ou no mapa de cada peça, e receba a receita de cada peça com as trocas de cor | [abrir](cachorro/) |
+| 9 | Painel de tapeçaria: transforme uma foto, um desenho, um pixel art, um gráfico pronto ou a foto de uma peça em gráfico de crochê, no tamanho da peça e do seu ponto, para pintar, ajustar e baixar | [abrir](painel/) |
 
 ## Estrutura
 
@@ -81,6 +82,16 @@ cachorro/
   js/exemplo.js         ← bolinha de exemplo, no formato do arquivo de dados
   js/editor.js          ← modelos, fios, pintar no 3D e no mapa, peça por peça, abrir e esquecer dados
   testes/               ← testes no Node, sem instalar nada: node cachorro/testes/testar.js
+painel/
+  index.html, painel.css    ← Nº 9 · página e estilos próprios
+  js/imagem.js          ← cores (OKLab), girar, espelhar, homografia, endireitar e a florzinha de exemplo
+  js/grade.js           ← acha os pontos: grade de linhas, textura do crochê (FFT), blocos de pixel art e a peça no fundo liso
+  js/leitura.js         ← presets e leitura: gráfico pronto, pixel art, peça e desenho (k-means, contorno, olhos e detalhes),
+                          tamanho final e as versões Simples, Médio e Detalhado
+  js/editor.js          ← gráfico: pintar, cores, desfazer, zoom, tamanho, PNG com legenda e projeto em JSON
+  js/inicio.js          ← abrir e cortar a imagem, os 3 passos, as versões para escolher e as opções
+  testes/               ← testes no Node, sem instalar nada: node painel/testes/testar.js
+                          (com a pasta painel-privado/, fora do repositório, abre também as imagens de teste no Chrome ou Edge)
 ```
 
 Os PDFs do Nº 3 saem iguais aos de referência gerados pelos scripts Python (mesmo texto e posições, olhos iguais pixel a pixel nas prévias); a diferença é só o logo e o selo, que agora são os da marca nova. Os detalhes do original continuam: os personagens com quantidade dobrada ficam no fim da seção, e o espaçamento de 0,8 pt do nome vale também para os rótulos 12MM/10MM e para a régua.
