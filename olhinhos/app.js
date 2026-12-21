@@ -32,18 +32,72 @@
   // ---------- estado ----------
   const STORE = "sinint_olhinhos_v1";
   const VERSOES = [["normal", "normal"], ["pastel", "pastel"], ["metade", "metade normal, metade pastel"]];
+  // direções do olhar no chip. "esquerda" e "direita" são as de quem olha a folha.
+  const DIRECOES = {
+    frente: { nome: "para a frente", curto: "• frente", x: 0, y: 0 }, esq: { nome: "para a esquerda", curto: "← esquerda", x: -.85, y: 0 }, dir: { nome: "para a direita", curto: "→ direita", x: .85, y: 0 },
+    cima: { nome: "para cima", curto: "↑ cima", x: 0, y: .8 }, baixo: { nome: "para baixo", curto: "↓ baixo", x: 0, y: -.8 },
+    "cima-esq": { nome: "para cima e esquerda", curto: "↖ cima", x: -.62, y: .62 }, "cima-dir": { nome: "para cima e direita", curto: "↗ cima", x: .62, y: .62 },
+    "baixo-esq": { nome: "para baixo e esquerda", curto: "↙ baixo", x: -.62, y: -.62 }, "baixo-dir": { nome: "para baixo e direita", curto: "↘ baixo", x: .62, y: -.62 },
+    nariz: { nome: "para o nariz", curto: "→← nariz", x: .8, y: 0, modo: "espelho" }, fora: { nome: "para fora", curto: "←→ fora", x: -.8, y: 0, modo: "espelho" },
+  };
+  const LEQUE = ["esq", "dir", "cima", "baixo", "nariz", "frente"];
+  // casal: o boneco da esquerda olha para a direita e o da direita, para a esquerda.
+  // settings.casal.alto: quem é mais alto ("igual", "e" = o da esquerda, "d" = o da direita); dif: diferença de 0 a 1.
+  // O mais alto olha para baixo e o mais baixo olha para cima, com o mesmo ângulo.
+  const CASAIS = { casal: "casal (→ e ←)", "casal-e": "casal: só o da esquerda →", "casal-d": "casal: só o da direita ←" };
+  function ladoCasal(ch, lado) {
+    const { alto, dif } = state.settings.casal, y = alto === "igual" ? 0 : (alto === lado ? -1 : 1) * Math.round(dif * 65) / 100;
+    const vira = c => c._metades ? { ...c, _metades: c._metades.map(vira) } : { ...c, olhar: { ...O.lerOlhar(c.olhar), x: lado === "e" ? .75 : -.75, y, modo: "juntos" }, _v: (c._v || 0) + "@c" + lado + y };
+    return vira(ch);
+  }
+  // ---------- cores prontas ----------
+  // sel[].cor: cor escolhida; sel[].cor2: cor do boneco da direita no casal (sem cor2 = igual à do outro; "orig" = a do modelo)
+  const CORES = window.SININT_CORES || [], corPronta = id => CORES.find(c => c.nome === id);
+  const corOk = id => id === "orig" || !!corPronta(id);
+  function pintar(ch, id) {
+    const c = corPronta(id); if (!c || !ch.olhar) return ch;
+    const { colors2, stops2, ...r } = ch, fx = clone(ch.fx || {}), ult = c.colors[c.colors.length - 1];
+    if (fx.cres) fx.cres.color = ult; if (fx.top) fx.top.color = c.colors[0]; if (fx.rim) fx.rim.color = c.colors[0];
+    if (Array.isArray(fx.glow)) fx.glow.forEach(g => g.color = c.luz);
+    return { ...r, fx, colors: c.colors, stops: c.stops, band: c.band, olhar: { ...ch.olhar, corPupila: c.pupila },
+      camadas: (ch.camadas || []).map(l => l.t === "brilho" ? { ...l, cor: c.luz } : l), _v: (ch._v || 0) + "#" + id };
+  }
+  // cores de um item da folha: [boneco da esquerda, boneco da direita]
+  const coresDe = s => { const a = s.cor || "orig"; return [a, s.dir === "casal" ? s.cor2 || a : a]; };
+  // personagem pronto para a folha: cor, direção, nome e faixa
+  function montar(ch, s) {
+    const [c1, c2] = ch.olhar ? coresDe(s) : ["orig", "orig"], A = pintar(ch, c1), B = pintar(ch, c2), pronto = virar(A, s.dir, B);
+    if (c1 === "orig" && c2 === "orig") return pronto;
+    const nome = c => c === "orig" ? ch.cor || "ORIGINAL" : c;
+    return { ...pronto, name: (ch.modelo || ch.name) + " · " + nome(c1) + (c2 !== c1 ? " + " + nome(c2) : ""), band: c2 !== c1 ? A.band.split("|")[0] + "|" + B.band.split("|")[0] : A.band };
+  }
+  const rotuloCasal = lado => (lado === "e" ? "olha à direita" : "olha à esquerda") + (state.settings.casal.alto === "igual" ? "" : state.settings.casal.alto === lado ? " · mais alto" : " · mais baixo");
+  const dirOk = d => d === "leque" || d in CASAIS || Object.prototype.hasOwnProperty.call(DIRECOES, d);
+  // personagem olhando para um lado; quem não tem "olhar" ganha o fundo branco padrão
+  function virar(ch, d, outro = ch) {
+    if (!d) return ch;
+    if (d === "leque") return { ...ch, _leque: LEQUE.map(k => virar(ch, k)) };
+    if (d === "casal") {   // 3 pares para cada boneco
+      const [e, r] = ch._metades || [ch, outro], A = ladoCasal(e, "e"), B = ladoCasal(r, "d");
+      return { ...ch, _casal: [rotuloCasal("e"), rotuloCasal("d")], _leque: [A, A, A, B, B, B] };
+    }
+    if (d in CASAIS) return { ...ladoCasal(ch, d.slice(-1)), _casal: [rotuloCasal(d.slice(-1))] };
+    if (ch._metades) return { ...ch, _metades: ch._metades.map(m => virar(m, d)) };
+    const { x, y, modo = "juntos" } = DIRECOES[d];
+    return { ...ch, olhar: { ...O.lerOlhar(ch.olhar), x, y, modo }, _v: (ch._v || 0) + "@" + d };
+  }
   const LIB = (window.SININT_LIB || []).map(c => ({ ...c, _id: "lib:" + c.theme + "|" + c.name, _v: 0 }));
   // linha dividida: liga as duas metades aos personagens da biblioteca
   LIB.forEach(c => { if (Array.isArray(c.split)) c._metades = c.split.map(id => LIB.find(x => x._id === "lib:" + id)).filter(Boolean); if (c._metades && c._metades.length !== 2) delete c._metades; });
   const bandCss = b => b.includes("|") ? `linear-gradient(90deg, ${b.split("|")[0]} 44%, ${b.split("|")[1]} 56%)` : b;
   // editados: personagens da biblioteca alterados pela própria pessoa ({ id: dados }); "restaurar padrão" apaga a entrada
   // settings.pastel: versão pastel para todos; sel[].versao: escolha feita no chip ("normal" | "pastel" | "metade"), vale mais que a global
-  let state = { custom: [], sel: [], editados: {}, settings: { title: "", sizes: [12, 10], byTheme: true, alphabetical: true, ocultos: [], pastel: false } };
+  let state = { custom: [], sel: [], editados: {}, settings: { title: "", sizes: [12, 10], byTheme: true, alphabetical: true, ocultos: [], pastel: false, casal: { alto: "igual", dif: .5 } } };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved && typeof saved === "object") {
       if (Array.isArray(saved.custom)) state.custom = saved.custom.filter(validChar);
-      if (Array.isArray(saved.sel)) state.sel = saved.sel.filter(s => s && typeof s.id === "string").map(s => VERSOES.some(([v]) => v === s.versao) ? s : { id: s.id, qty: s.qty });
+      if (Array.isArray(saved.sel)) state.sel = saved.sel.filter(s => s && typeof s.id === "string").map(s => ({ id: s.id, qty: s.qty, ...(VERSOES.some(([v]) => v === s.versao) ? { versao: s.versao } : {}), ...(dirOk(s.dir) ? { dir: s.dir } : {}), ...(corOk(s.cor) ? { cor: s.cor } : {}), ...(corOk(s.cor2) ? { cor2: s.cor2 } : {}) }));
       if (saved.settings) state.settings = { ...state.settings, ...saved.settings };
       if (saved.editados && typeof saved.editados === "object")
         Object.entries(saved.editados).forEach(([id, c]) => { if (validChar(c) && LIB.some(x => x._id === id)) state.editados[id] = c; });
@@ -51,6 +105,10 @@
   } catch (e) { /* sem armazenamento: segue sem lembrar */ }
   if (!Array.isArray(state.settings.ocultos)) state.settings.ocultos = [];
   state.settings.pastel = state.settings.pastel === true;
+  {
+    const c = state.settings.casal || {};
+    state.settings.casal = { alto: ["e", "d"].includes(c.alto) ? c.alto : "igual", dif: Number.isFinite(c.dif) ? Math.max(.1, Math.min(1, c.dif)) : .5 };
+  }
   // versão original de cada personagem da biblioteca, para restaurar
   const ORIGINAL = new Map(LIB.map(c => [c._id, c]));
   let versao = 0;   // muda a chave do cache das miniaturas a cada edição/restauração
@@ -241,23 +299,80 @@
     const box = $("#selecionados"); box.textContent = "";
     state.sel.forEach(s => {
       const ch = byId(s.id); if (!ch || oculto(ch)) return;
-      const v = versaoDe(s);
+      const v = versaoDe(s), visto = montar(ch, s);
       const versao = el("select", { class: "chip-versao", title: "versão dos olhos", "aria-label": "versão dos olhos de " + ch.name },
         ...VERSOES.map(([valor, texto]) => el("option", { value: valor, text: texto })));
       versao.value = v;
       versao.addEventListener("change", () => { s.versao = versao.value; save(); renderSelected(); schedulePreview(); });
-      box.append(el("span", { class: "chip", style: `background:${bandCss(v === "pastel" ? O.faixaPastel(ch.band) : ch.band)}` }, ch.name, versao,
+      const dir = el("select", { class: "chip-versao", title: "direção do olhar", "aria-label": "direção do olhar de " + ch.name },
+        el("option", { value: "", text: ch.olhar ? "olhar original" : "sem direção" }),
+        ...Object.entries(CASAIS).map(([k, t]) => el("option", { value: k, text: t })),
+        ...Object.entries(DIRECOES).map(([k, d]) => el("option", { value: k, text: d.curto })), el("option", { value: "leque", text: "sortido (6 direções)" }));
+      dir.value = s.dir || "";
+      dir.addEventListener("change", () => { if (dir.value) s.dir = dir.value; else delete s.dir; save(); renderSelected(); schedulePreview(); });
+      box.append(el("span", { class: "chip", style: `background:${bandCss(v === "pastel" ? O.faixaPastel(visto.band) : visto.band)}` }, visto.name,
+        ch.olhar ? el("button", { type: "button", class: "chip-cor", title: "escolher a cor", "aria-label": "escolher a cor de " + ch.name, onclick: () => abrirCores(s) },
+          ...[...new Set(coresDe(s))].map(c => el("i", { style: `background:${corCss(pintar(ch, c))}` })), "cor") : null, versao, dir,
         el("button", { type: "button", title: "quantidade de olhos: normal (1×) ou dobro (2×)", text: s.qty === 2 ? "2×" : "1×", onclick: () => { s.qty = s.qty === 2 ? 1 : 2; save(); renderSelected(); schedulePreview(); } }),
-        el("button", { type: "button", "aria-label": "remover " + ch.name, text: "✕", onclick: () => toggle(s.id) })));
+        el("button", { type: "button", "aria-label": "duplicar " + visto.name, title: "duplicar, para usar outra cor ou direção", text: "+1", onclick: () => { state.sel.splice(state.sel.indexOf(s) + 1, 0, { ...s }); save(); renderSelected(); schedulePreview(); } }),
+        el("button", { type: "button", "aria-label": "remover " + visto.name, text: "✕", onclick: () => { state.sel = state.sel.filter(x => x !== s); save(); renderList(); renderSelected(); schedulePreview(); } })));
     });
+    renderCasal();
     const vazio = !selectedChars().length; $("#motivo").hidden = !vazio;
     ["#btn-pdf", "#btn-png", "#btn-lab"].forEach(id => { $(id).disabled = vazio; });
+  }
+
+  // ---------- janela de cores ----------
+  const corCss = c => `linear-gradient(180deg, ${c.colors.map((x, i) => `${O.viv(x)} ${c.stops[i]}%`).join(", ")})`;
+  function abrirCores(s) {
+    const d = $("#cores"), ch = byId(s.id); if (!ch) return;
+    // uma prévia do próprio modelo em cada cor
+    const amostras = ["orig", ...CORES.map(c => c.nome)].map(id => [id, O.renderEye({ ...pintar(ch, id) }, 0, 104).toDataURL()]);
+    const mudou = () => { save(); renderSelected(); schedulePreview(); desenhar(); };
+    const grade = (rotulo, atual, escolher) => el("div", { role: "group", "aria-label": rotulo }, el("p", { class: "ol-rotulo", text: rotulo }),
+      el("div", { class: "cores-grade" }, ...amostras.map(([id, src]) => el("button", { type: "button", class: "cor-op" + (id === atual ? " ativo" : ""), "aria-pressed": String(id === atual), onclick: () => { escolher(id); mudou(); } },
+        el("img", { src, alt: "", width: "52", height: "52" }), el("span", { text: id === "orig" ? "original" : id.toLowerCase() })))));
+    function desenhar() {
+      const corpo = $("#cores-corpo"), rolagem = corpo.scrollTop, casal = s.dir === "casal", [c1, c2] = coresDe(s), duas = casal && s.cor2 != null;
+      $("#cores-titulo").textContent = "cor · " + (ch.modelo || ch.name); corpo.textContent = "";
+      const par = el("div", { class: "cores-par", "aria-hidden": "true" });
+      (casal ? [["e", c1], ["d", c2]] : [[null, c1]]).forEach(([l, c]) => { const x = l ? ladoCasal(pintar(ch, c), l) : virar(pintar(ch, c), s.dir === "leque" ? "" : s.dir); par.append(el("span", {}, O.renderEye(x, 0, 112), O.renderEye(x, 1, 112))); });
+      const cb = el("input", { type: "checkbox", id: "cores-duas" }); cb.checked = duas;
+      cb.addEventListener("change", () => { if (cb.checked) { s.dir = "casal"; s.cor2 = c1; } else delete s.cor2; mudou(); });
+      corpo.append(par, el("label", { class: "mg-check" }, cb, el("span", { text: "casal com cores diferentes " }, el("small", { text: "(metade da linha para cada um)" }))));
+      if (duas) corpo.append(el("button", { type: "button", class: "mg-botao-sec mg-mini-botao", text: "trocar os lados", onclick: () => { s.cor = c2; s.cor2 = c1; mudou(); } }),
+        grade("boneco da esquerda", c1, id => { s.cor = id; }), grade("boneco da direita", c2, id => { s.cor2 = id; }));
+      else corpo.append(grade("cor", c1, id => { s.cor = id; }));
+      corpo.scrollTop = rolagem;
+    }
+    $("#cores-todas").onclick = () => {   // uma linha para cada cor pronta, no lugar deste item
+      const { cor, cor2, ...r } = s; state.sel.splice(state.sel.indexOf(s), 1, ...CORES.map(c => ({ ...r, cor: c.nome })));
+      d.close(); save(); renderSelected(); schedulePreview();
+    };
+    desenhar(); d.showModal();
+  }
+
+  // ---------- casal: quem é mais alto ----------
+  // só aparece quando algum personagem da folha está em "Casal"
+  function renderCasal() {
+    const c = state.settings.casal, ativos = state.sel.filter(s => s.dir in CASAIS && byId(s.id) && !oculto(byId(s.id)));
+    $("#casal").hidden = !ativos.length; if (!ativos.length) return;
+    document.querySelectorAll('input[name="casal-alto"]').forEach(r => r.checked = r.value === c.alto);
+    $("#casal-dif-campo").hidden = c.alto === "igual"; $("#casal-dif").value = String(c.dif);
+    // prévia: os dois bonecos frente a frente, com a diferença de altura
+    const acha = (l, m) => { const s = ativos.find(s => s.dir === "casal") || ativos.find(s => s.dir === "casal-" + l) || ativos[0]; return pintar(byId(s.id), coresDe(s)[m]); };
+    [["e", 0], ["d", 1]].forEach(([l, m]) => {
+      let ch = acha(l, m); if (ch._metades) ch = ch._metades[m];
+      const box = $("#casal-" + l); box.textContent = "";
+      [0, 1].forEach(s => box.append(O.renderEye(ladoCasal(ch, l), s, 96)));
+      box.style.transform = `translateY(${c.alto === "igual" ? 0 : (c.alto === l ? -1 : 1) * c.dif * 20}px)`;
+    });
   }
 
   // ---------- prévia da folha ----------
   let pages = [], pageIdx = 0, prevTimer = 0;
   const opts = () => ({ ...state.settings });
-  const selectedChars = () => state.sel.map(s => { const ch = byId(s.id); return ch && !oculto(ch) ? { ...ch, qty: s.qty, versao: versaoDe(s) } : null; }).filter(Boolean);
+  const selectedChars = () => state.sel.map(s => { const ch = byId(s.id); return ch && !oculto(ch) ? { ...montar(ch, s), qty: s.qty, versao: versaoDe(s) } : null; }).filter(Boolean);
   function schedulePreview() { cancelAnimationFrame(prevTimer); prevTimer = requestAnimationFrame(renderPreview); }
   function renderPreview() {
     const chars = selectedChars(), cv = $("#previa");
@@ -411,7 +526,16 @@
     if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
     $("#ed-nome").focus();
   }
-  function buildAll() { buildStops(""); buildStops("2"); buildFaixaTopo(); buildDiferentes(); buildEffects(); buildCamadas(); buildEstrias(); galeriaChave = ""; buildGaleria(); }
+  // cores prontas no editor: trocam o degradê, a faixa e, se houver, a pupila e o brilho interno
+  function buildProntas() {
+    const box = $("#ed-prontas"); box.textContent = "";
+    CORES.forEach(c => box.append(el("button", { type: "button", class: "cor-pronta", title: c.nome.toLowerCase(), "aria-label": "usar a cor " + c.nome.toLowerCase(), style: `background:${corCss(c)}`, onclick: () => {
+      draft.colors = c.colors.slice(); draft.stops = c.stops.slice(); draft.band = c.band; link.band = false; $("#ed-faixa-cor").value = c.band.toLowerCase();
+      if (draft.olhar) { draft.olhar.corPupila = c.pupila; draft.camadas.forEach(l => { if (l.t === "brilho") l.cor = c.luz; }); }
+      syncLinked(true); buildStops(""); buildFaixaTopo(); buildOlhar(); buildCamadas(); updateEditorPreview();
+    } })));
+  }
+  function buildAll() { buildProntas(); buildOlhar(); buildStops(""); buildStops("2"); buildFaixaTopo(); buildDiferentes(); buildEffects(); buildCamadas(); buildEstrias(); galeriaChave = ""; buildGaleria(); }
   function syncLinked(rebuild) {
     const last = draft.colors.length - 1, mid = Math.floor(draft.colors.length / 2);
     if (link.top && draft.fx.top) draft.fx.top.color = draft.colors[0];
@@ -492,6 +616,46 @@
       fs.append(wrap);
     });
   }
+  // ---------- olhar: fundo claro, direção e pálpebra ----------
+  const SETAS = [["cima-esq", "↖"], ["cima", "↑"], ["cima-dir", "↗"], ["esq", "←"], ["frente", "•"], ["dir", "→"], ["baixo-esq", "↙"], ["baixo", "↓"], ["baixo-dir", "↘"]];
+  let marcarOlhar = () => { };
+  function mirar(x, y) {
+    const d = Math.max(1, Math.hypot(x, y)), a = v => Math.round(v / d * 100) / 100;
+    draft.olhar.x = a(x); draft.olhar.y = a(y); marcarOlhar(); updateEditorPreview();
+  }
+  function buildOlhar() {
+    const box = $("#ed-olhar-corpo"), on = !!draft.olhar; box.textContent = "";
+    $("#ed-olhar").checked = on; box.hidden = !on; dlg.classList.toggle("com-olhar", on); marcarOlhar = () => { };
+    if (!on) return;
+    const o = draft.olhar = O.lerOlhar(draft.olhar);
+    const bola = el("i", { "aria-hidden": "true" });
+    const pad = el("div", { class: "olhar-pad", tabindex: "0", role: "group", "aria-label": "direção do olhar: arrastar ou usar as setas do teclado" }, bola);
+    const doPonteiro = e => { const b = pad.getBoundingClientRect(); mirar((e.clientX - b.left - b.width / 2) / (b.width * .36), -(e.clientY - b.top - b.height / 2) / (b.height * .36)); };
+    pad.addEventListener("pointerdown", e => { pad.setPointerCapture(e.pointerId); doPonteiro(e); });
+    pad.addEventListener("pointermove", e => { if (pad.hasPointerCapture(e.pointerId)) doPonteiro(e); });
+    pad.addEventListener("keydown", e => { const p = { ArrowLeft: [-.1, 0], ArrowRight: [.1, 0], ArrowUp: [0, .1], ArrowDown: [0, -.1] }[e.key]; if (p) { e.preventDefault(); mirar(o.x + p[0], o.y + p[1]); } });
+    const setas = el("div", { class: "olhar-setas" }, ...SETAS.map(([k, t]) => el("button", { type: "button", class: "mini-acao", text: t, title: DIRECOES[k].nome, "aria-label": "olhar " + DIRECOES[k].nome, onclick: () => mirar(DIRECOES[k].x, DIRECOES[k].y) })));
+    marcarOlhar = () => { bola.style.left = 50 + o.x * 36 + "%"; bola.style.top = 50 - o.y * 36 + "%"; };
+    marcarOlhar();
+    const escolha = (rotulo, k, itens) => {
+      const s = el("select", { class: "mg-select ol-lado" }, ...itens.map(([v, t]) => el("option", { value: v, text: t }))); s.value = o[k];
+      s.addEventListener("change", () => { o[k] = s.value; updateEditorPreview(); }); return el("label", { class: "param" }, rotulo, s);
+    };
+    const cor = (rotulo, ler, gravar) => { const c = el("input", { type: "color", value: ler().toLowerCase() }); c.addEventListener("input", () => { gravar(c.value.toUpperCase()); updateEditorPreview(); }); return el("label", { class: "param" }, rotulo, c); };
+    const corDe = (rotulo, k) => cor(rotulo, () => o[k], v => o[k] = v);
+    const s = (rotulo, k, mn, mx, st) => slider(rotulo, o[k], mn, mx, st, v => o[k] = v);
+    const grupo = (titulo, ...itens) => [el("p", { class: "ol-rotulo", text: titulo }), el("div", { class: "params" }, ...itens)];
+    box.append(
+      el("p", { class: "ol-dica", text: "arrastar o círculo, usar as setas ou arrastar direto nos olhos da prévia" }),
+      el("div", { class: "olhar-mira" }, pad, setas),
+      escolha("os dois olhos", "modo", [["juntos", "para o mesmo lado"], ["espelho", "espelhados (→ nariz, ← para fora)"]]),
+      ...grupo("íris e pupila", s("tamanho da íris", "tam", .4, .92, .01), s("largura (menos = mais oval)", "oval", .7, 1, .01), s("tamanho da pupila (0 = sem pupila)", "pupila", 0, .85, .01), corDe("cor da pupila", "corPupila"), s("contorno da íris", "contorno", 0, 1, .02)),
+      ...grupo("brilho", escolha("formato", "brilho", [["redondo", "redondo"], ["ponto", "ponto"], ["estrela", "estrela"], ["coracao", "coração"], ["flor", "flor"], ["nenhum", "sem brilho"]]),
+        escolha("posição", "posBrilho", [["esq", "em cima, à esquerda"], ["dir", "em cima, à direita"], ["baixo", "embaixo"]]), s("tamanho do brilho", "tamBrilho", .4, 1.8, .02), corDe("cor do brilho", "corBrilho")),
+      ...grupo("fundo do olho", cor("em cima", () => o.fundo[0], v => o.fundo[0] = v), cor("embaixo", () => o.fundo[1], v => o.fundo[1] = v)),
+      ...grupo("pálpebra e cílio", s("pálpebra (0 = aberta)", "palpebra", 0, .6, .01), corDe("cor da pálpebra", "corPalpebra"), s("inclinação (− canto de fora erguido, + caído)", "incl", -1, 1, .02), s("cílio", "cilio", 0, 1, .02), corDe("cor do cílio", "corCilio")));
+  }
+
   // ---------- motifs (camadas) ----------
   // prévia de um motif isolado: o degradê do personagem + só aquela camada
   function previaMotif(L, px) {
@@ -664,6 +828,7 @@
             band: /^#[0-9a-f]{6}$/i.test(c.band) ? c.band : c.colors[Math.floor(c.colors.length / 2)], qty: c.qty === 2 ? 2 : 1, fx: typeof c.fx === "object" && c.fx ? c.fx : {} };
           if (Array.isArray(c.camadas) && c.camadas.length) clean.camadas = c.camadas;
           if (c.colors2) { clean.colors2 = c.colors2; clean.stops2 = c.stops2; }
+          if (c.olhar && typeof c.olhar === "object") clean.olhar = O.lerOlhar(c.olhar);
           if (c.tom === .5) clean.tom = .5;
           if (c.espelhar === false) clean.espelhar = false;
           state.custom.push({ ...clean, _id: "meu:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), _v: 0 }); n++;
@@ -686,6 +851,8 @@
     $("#btn-lab").addEventListener("click", () => makeImagens("lab"));
     $("#pastel-todos").checked = state.settings.pastel;
     $("#pastel-todos").addEventListener("change", e => { state.settings.pastel = e.target.checked; save(); renderSelected(); schedulePreview(); });
+    document.querySelectorAll('input[name="casal-alto"]').forEach(r => r.addEventListener("change", () => { state.settings.casal.alto = r.value; save(); renderCasal(); schedulePreview(); }));
+    $("#casal-dif").addEventListener("input", e => { state.settings.casal.dif = parseFloat(e.target.value); save(); renderCasal(); schedulePreview(); });
     $("#prev").addEventListener("click", () => { pageIdx--; renderPreview(); });
     $("#next").addEventListener("click", () => { pageIdx++; renderPreview(); });
     $("#titulo").value = state.settings.title;
@@ -710,9 +877,19 @@
     $("#ed-tema").addEventListener("input", fillThemes);
     $("#ed-add").addEventListener("click", () => {
       const i = draft.colors.length - 1; draft.colors.splice(i, 0, draft.colors[i]); draft.stops.splice(i, 0, Math.max(0, draft.stops[i] - 5));
-      syncLinked(true); buildStops(); updateEditorPreview();
+      syncLinked(true); buildStops(""); updateEditorPreview();
     });
-    $("#ed-distribuir").addEventListener("click", () => { const n = draft.colors.length; draft.stops = draft.colors.map((_, i) => Math.round(i / (n - 1) * 1000) / 10); buildStops(); updateEditorPreview(); });
+    $("#ed-distribuir").addEventListener("click", () => { const n = draft.colors.length; draft.stops = draft.colors.map((_, i) => Math.round(i / (n - 1) * 1000) / 10); buildStops(""); updateEditorPreview(); });
+    $("#ed-olhar").addEventListener("change", e => { if (e.target.checked) draft.olhar = O.lerOlhar(null); else delete draft.olhar; buildOlhar(); updateEditorPreview(); });
+    // arrastar direto nos olhos da prévia
+    [["#ed-o0", 0], ["#ed-o1", 1], ["#ed-p0", 0], ["#ed-p1", 1]].forEach(([id, lado]) => {
+      const cv = $(id), ir = e => {
+        const b = cv.getBoundingClientRect(), x = (e.clientX - b.left - b.width / 2) / (b.width * .32), y = -(e.clientY - b.top - b.height / 2) / (b.height * .32);
+        mirar(lado && draft.olhar.modo === "espelho" ? -x : x, y);
+      };
+      cv.addEventListener("pointerdown", e => { if (draft && draft.olhar) { cv.setPointerCapture(e.pointerId); ir(e); } });
+      cv.addEventListener("pointermove", e => { if (draft && draft.olhar && cv.hasPointerCapture(e.pointerId)) ir(e); });
+    });
     $("#ed-faixa-cor").addEventListener("input", e => { draft.band = e.target.value.toUpperCase(); link.band = false; updateEditorPreview(); });
     $("#ed-add2").addEventListener("click", () => { const i = draft.colors2.length - 1; draft.colors2.splice(i, 0, draft.colors2[i]); draft.stops2.splice(i, 0, Math.max(0, draft.stops2[i] - 5)); buildStops("2"); updateEditorPreview(); });
     $("#ed-faixa-topo").addEventListener("change", e => setFaixaTopo(e.target.checked));

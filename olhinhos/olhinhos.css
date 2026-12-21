@@ -27,7 +27,7 @@
 .tema-cab:focus-visible { outline: 2px solid var(--mg-destaque); outline-offset: -2px; }
 .tema-cab h3 { flex: 1; min-width: 0; margin: 0; font-family: var(--mg-fonte-mono); font-weight: 500; font-size: 13px; color: var(--mg-verde); }
 .tema-cab .conta { color: var(--mg-suave); white-space: nowrap; }
-.tema-cab .nsel { margin-left: 8px; padding: 1px 8px; border-radius: 99px; background: var(--mg-verde); color: var(--mg-campo); letter-spacing: .06em; text-transform: none; }
+.tema-cab .nsel { margin-left: 8px; white-space: nowrap; padding: 1px 8px; border-radius: 99px; background: var(--mg-verde); color: var(--mg-campo); letter-spacing: .06em; text-transform: none; }
 .tema-cab .todos { flex: 0 0 auto; background: none; border: 0; color: var(--mg-destaque); cursor: var(--mg-cursor-mao); padding: 2px 4px; font: 600 13px var(--mg-fonte-texto); }
 .tema-cab .todos:hover { text-decoration: underline; }
 .tema-corpo { padding: 0 0 8px; }
@@ -230,3 +230,38 @@
   .item .acao { padding: 4px 3px; }
   .item .editado { font-size: 0; width: 8px; height: 8px; padding: 0; display: inline-block; background: var(--mg-destaque); vertical-align: 3px; }
 }
+
+/* olhar: direção, íris, fundo e pálpebra */
+.olhar-mira { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 8px 0 12px; }
+.olhar-pad { position: relative; width: 132px; height: 132px; flex: 0 0 auto; border: 2px solid var(--mg-borda); border-radius: 50%; background: var(--mg-superficie); touch-action: none; cursor: var(--mg-cursor-mao); }
+.olhar-pad i { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: var(--mg-destaque); pointer-events: none; }
+.olhar-pad:focus-visible { outline: 2px solid var(--mg-destaque); outline-offset: 2px; }
+.olhar-setas { display: grid; grid-template-columns: repeat(3, 40px); gap: 4px; }
+.olhar-setas .mini-acao { width: 40px; height: 40px; font-size: 17px; }
+#ed-olhar-corpo .params { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 14px; }
+.com-olhar .par-grande canvas { touch-action: none; cursor: var(--mg-cursor-mao); }
+.chip { flex-wrap: wrap; }
+.casal { margin: 12px 0; }
+.casal-previa { display: flex; justify-content: center; gap: 36px; padding: 26px 0; }
+.casal-previa span { display: flex; gap: 4px; }
+.casal-previa canvas { width: 48px; height: 48px; }
+#casal-dif-campo { margin-top: 10px; }
+#casal-dif-campo[hidden] { display: none; }
+
+/* cores prontas */
+.chip button.chip-cor { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 4px; }
+.chip-cor i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; }
+.chip-cor i + i { margin-left: -8px; }
+.editor.cores { width: min(640px, calc(100vw - 24px)); }
+.cores-corpo { overflow-y: auto; max-height: 62vh; padding: 16px 20px; display: grid; gap: 12px; justify-items: start; }
+.cores-corpo > [role=group] { width: 100%; }
+.cores-par { display: flex; justify-content: center; gap: 32px; width: 100%; }
+.cores-par span { display: flex; gap: 4px; }
+.cores-par canvas { width: 56px; height: 56px; }
+.cores-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.cor-op { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 8px 4px; border: 2px solid transparent; border-radius: 8px; background: none; color: var(--mg-texto); font: 700 12px/1.2 var(--mg-fonte-texto); cursor: var(--mg-cursor-mao); }
+.cor-op:hover { border-color: var(--mg-borda); }
+.cor-op.ativo { border-color: var(--mg-destaque); color: var(--mg-destaque); }
+.cor-op:focus-visible, .cor-pronta:focus-visible { outline: 2px solid var(--mg-destaque); outline-offset: 2px; }
+.cores-prontas { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.cor-pronta { width: 34px; height: 34px; padding: 0; border: 2px solid var(--mg-borda); border-radius: 50%; cursor: var(--mg-cursor-mao); }

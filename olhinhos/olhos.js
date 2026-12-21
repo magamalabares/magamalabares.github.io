@@ -144,6 +144,7 @@
   function renderEye(ch, side, px = EYE_PX, opts = {}) {
     // linha dividida: cada metade é um personagem; numa prévia isolada, o lado 0 mostra um e o lado 1 o outro
     if (ch._metades) return renderEye(ch._metades[side ? 1 : 0], side, px, opts);
+    if (ch.olhar) return renderOlhar(ch, side, px, opts);
     const cv = makeCanvas(px), r = px / 2, fx = ch.fx || {};
     const ctx = cv.getContext("2d", opts.background ? { alpha: false, willReadFrequently: true } : { willReadFrequently: true });
     // T: transformação final de cada cor; V: viv() e depois T
@@ -237,7 +238,7 @@
     if (ch.camadas && ch.camadas.length) aplicarCamadas(cv, ch, side, !!opts.pastel);
     return cv;
   }
-  const sideMatters = ch => !!(ch._metades || (ch.camadas && ch.camadas.length) || ch.colors2 || (ch.fx && (ch.fx.mist || ch.fx.gwen)));
+  const sideMatters = ch => !!(ch._metades || ch.olhar || (ch.camadas && ch.camadas.length) || ch.colors2 || (ch.fx && (ch.fx.mist || ch.fx.gwen)));
 
   /* =====================================================================
    * MOTIVOS — porte de magic_eyes.py (classe Eye) e ds_eyes.py
@@ -485,6 +486,98 @@
     E.fim();
   }
 
+  /* =====================================================================
+   * OLHAR — olho de boneca com fundo claro e direção
+   * ch.olhar embrulha o olho normal: o degradê, os efeitos e os motifs do personagem viram a ÍRIS,
+   * que é encaixada num fundo claro e empurrada para onde ele olha.
+   *   x, y: direção (−1 a 1; x para a direita da folha, y para CIMA)
+   *   modo: "juntos" = os dois para o mesmo lado; "espelho" = o direito ao contrário (x > 0 → nariz, x < 0 → fora)
+   *   tam: íris em relação ao olho | pupila: em relação à íris (0 = sem) | contorno: anel escuro da íris
+   *   fundo: [cor de cima, cor de baixo] do branco do olho
+   *   oval: largura da íris em relação à altura (1 = redonda)
+   *   brilho: "redondo" (com um pontinho do outro lado) | "ponto" (um só) | "estrela" | "coracao" | "flor" | "nenhum"; posBrilho: "esq" | "dir" | "baixo"
+   *   palpebra: quanto cobre (0 a 0,6); incl: + canto de fora caído (meigo), − canto de fora erguido (atrevido)
+   *   cilio: espessura do traço de cima
+   * O brilho é reflexo da luz: fica do mesmo lado nos dois olhos, mesmo no modo espelhado.
+   * ===================================================================== */
+  const OLHAR_PADRAO = { x: .7, y: 0, modo: "juntos", tam: .7, oval: 1, pupila: .5, corPupila: "#14100F", contorno: .4, fundo: ["#FFFFFF", "#FFFFFF"],
+    brilho: "redondo", posBrilho: "esq", tamBrilho: 1, corBrilho: "#FFFFFF", palpebra: 0, corPalpebra: "#F3C6B4", incl: 0, cilio: 0, corCilio: "#1A1312" };
+  const OLHAR_LIMITES = { x: [-1, 1], y: [-1, 1], tam: [.4, .92], oval: [.7, 1], pupila: [0, .85], contorno: [0, 1], tamBrilho: [.4, 1.8], palpebra: [0, .6], incl: [-1, 1], cilio: [0, 1] };
+  const OLHAR_OPCOES = { modo: ["juntos", "espelho"], brilho: ["redondo", "ponto", "estrela", "coracao", "flor", "nenhum"], posBrilho: ["esq", "dir", "baixo"] };
+  // completa o que faltar e descarta valores inválidos (arquivos importados, dados antigos)
+  function lerOlhar(o) {
+    const s = { ...OLHAR_PADRAO, fundo: OLHAR_PADRAO.fundo.slice() }, hex = c => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
+    if (!o || typeof o !== "object") return s;
+    for (const [k, [a, b]] of Object.entries(OLHAR_LIMITES)) if (Number.isFinite(o[k])) s[k] = Math.max(a, Math.min(b, o[k]));
+    for (const [k, v] of Object.entries(OLHAR_OPCOES)) if (v.includes(o[k])) s[k] = o[k];
+    ["corPupila", "corBrilho", "corPalpebra", "corCilio"].forEach(k => { if (hex(o[k])) s[k] = o[k]; });
+    if (Array.isArray(o.fundo) && o.fundo.length === 2 && o.fundo.every(hex)) s.fundo = o.fundo.slice();
+    return s;
+  }
+  function renderOlhar(ch, side, px, opts) {
+    const o = lerOlhar(ch.olhar), r = px / 2, cv = makeCanvas(px), T = opts.pastel ? (c => pastel(c)) : (c => c);
+    const ctx = cv.getContext("2d", opts.background ? { alpha: false, willReadFrequently: true } : { willReadFrequently: true });
+    if (opts.background) { ctx.fillStyle = opts.background; ctx.fillRect(0, 0, px, px); }
+    ctx.save(); ctx.beginPath(); ctx.arc(r, r, r, 0, Math.PI * 2); ctx.clip();
+    // branco do olho; sem viv(), para o branco sair branco de verdade
+    let g = ctx.createLinearGradient(0, 0, 0, px); g.addColorStop(0, o.fundo[0] === "#FFFFFF" ? "#FFFFFF" : T(o.fundo[0])); g.addColorStop(1, o.fundo[1] === "#FFFFFF" ? "#FFFFFF" : T(o.fundo[1]));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, px, px);
+    // direção: vetor com comprimento até 1
+    let gx = o.modo === "espelho" && side === 1 ? -o.x : o.x, gy = -o.y, d = Math.hypot(gx, gy);
+    if (d > 1) { gx /= d; gy /= d; d = 1; }
+    // no fim do curso, a íris passa um pouco da borda (28% do raio dela), como num olho de verdade
+    const Ri = o.tam * r, curso = r - Ri + Ri * .28, cx = r + gx * curso, cy = r + gy * curso, ang = Math.atan2(gy, gx);
+    const { olhar, ...base } = ch;
+    const iris = renderEye(base, side, Math.max(16, Math.ceil(2 * Ri)), { pastel: opts.pastel });
+    ctx.save(); ctx.translate(cx, cy);
+    ctx.rotate(ang); ctx.scale(1 - .12 * d, 1); ctx.rotate(-ang); ctx.scale(o.oval, 1);   // achata de leve na direção do olhar (o olho é uma bola)
+    ctx.imageSmoothingQuality = "high"; ctx.drawImage(iris, -Ri, -Ri, 2 * Ri, 2 * Ri);
+    if (o.contorno > 0) {
+      const dir = side === 1 && Array.isArray(ch.colors2) ? ch.colors2 : ch.colors, [h, l, s] = hslDe(T(viv(dir[0]))), esc = deHsl(h, l * .45, s);
+      g = ctx.createRadialGradient(0, 0, 0, 0, 0, Ri); g.addColorStop(.72, rgba(esc, 0)); g.addColorStop(.9, rgba(esc, o.contorno * .55)); g.addColorStop(1, rgba(esc, o.contorno));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, Ri, 0, Math.PI * 2); ctx.fill();
+    }
+    if (o.pupila > 0) {
+      const Rp = o.pupila * Ri, ox = gx * Ri * .06, oy = gy * Ri * .06, cor = T(o.corPupila);
+      g = ctx.createRadialGradient(ox, oy, 0, ox, oy, Rp); g.addColorStop(0, cor); g.addColorStop(.93, cor); g.addColorStop(1, rgba(cor, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox, oy, Rp, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    // borda cinza suave: dá volume e mostra onde cortar no papel branco
+    g = ctx.createRadialGradient(r, r, 0, r, r, r); g.addColorStop(.86, rgba("#6E6478", 0)); g.addColorStop(.96, rgba("#6E6478", .14)); g.addColorStop(1, rgba("#6E6478", .5));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, px, px);
+    // pálpebra e cílio: y da linha no canto de fora e no de dentro (o de fora é à esquerda no olho esquerdo)
+    const fora = side === 0 ? 0 : px, dentro = px - fora, yM = px * o.palpebra, yF = yM + o.incl * .3 * r, yD = yM - o.incl * .3 * r;
+    const curva = (dy0, dy1) => { ctx.moveTo(fora, yF + dy0); ctx.quadraticCurveTo(r, (yF + yD) / 2 - .22 * r + (dy0 + dy1) / 2, dentro, yD + dy1); };
+    const tampa = dy => { ctx.beginPath(); curva(dy, dy); ctx.lineTo(dentro, -px); ctx.lineTo(fora, -px); ctx.closePath(); ctx.fill(); };
+    // meia-lua no topo, para quando não há pálpebra
+    const arcoTopo = (e, dx) => { ctx.beginPath(); ctx.arc(r, r, r * 1.02, 0, Math.PI * 2); ctx.arc(r + dx, r + e, r, 0, Math.PI * 2, true); ctx.fill("evenodd"); };
+    const paraDentro = side === 0 ? 1 : -1, th = o.cilio * .26 * r;
+    ctx.fillStyle = rgba("#3A2A48", .035);   // sombra que a pálpebra faz no olho
+    for (let i = 1; i <= 6; i++) o.palpebra > 0 ? tampa(th * .7 + i * .035 * r) : arcoTopo(th + i * .035 * r, 0);
+    // brilho, já no lugar da íris e sem encostar na borda nem sumir debaixo da pálpebra
+    if (o.brilho !== "nenhum") {
+      const R = .27 * Ri * o.tamBrilho, [lx, ly] = { esq: [-.36, -.36], dir: [.36, -.36], baixo: [.32, .38] }[o.posBrilho];
+      const por = (x, y, R) => { let dx = x - r, dy = y - r; const m = r * .88 - R, k = Math.hypot(dx, dy); if (k > m) { dx *= m / k; dy *= m / k; } return [r + dx, r + dy]; };
+      let [bx, by] = por(cx + lx * Ri, cy + ly * Ri, R);
+      if (o.palpebra > 0) by = Math.max(by, yM - .1 * r + th * .8 + R * 1.05);
+      ctx.fillStyle = o.corBrilho;
+      if (o.brilho === "estrela") poli(ctx, starPts(bx, by, R * 1.25, 5, .5));
+      else if (o.brilho === "coracao") poli(ctx, heartPts(bx, by - .1 * R, R * 1.15));
+      else if (o.brilho === "flor") { ctx.beginPath(); for (let i = 0; i < 5; i++) { const a = (i * 72 - 90) * Math.PI / 180, X = bx + .56 * R * Math.cos(a), Y = by + .56 * R * Math.sin(a); ctx.moveTo(X + .5 * R, Y); ctx.arc(X, Y, .5 * R, 0, Math.PI * 2); } ctx.moveTo(bx + .4 * R, by); ctx.arc(bx, by, .4 * R, 0, Math.PI * 2); ctx.fill(); }
+      else elipse(ctx, bx - R * 1.08, by - R * .92, bx + R * 1.08, by + R * .92);
+      if (o.brilho !== "ponto") { const r2 = R * .36, [qx, qy] = por(cx - lx * .95 * Ri, cy - ly * 1.05 * Ri, r2); elipse(ctx, qx - r2, qy - r2, qx + r2, qy + r2); }
+    }
+    if (o.palpebra > 0) {
+      const c = T(o.corPalpebra), [h, l, s] = hslDe(c);
+      g = ctx.createLinearGradient(0, 0, 0, Math.max(1, yM)); g.addColorStop(0, c); g.addColorStop(1, deHsl(h, l * .9, s));
+      ctx.fillStyle = g; tampa(0);
+      if (th > 0) { ctx.fillStyle = T(o.corCilio); ctx.beginPath(); curva(0, 0); ctx.lineTo(dentro, yD + th * .45); ctx.quadraticCurveTo(r, (yF + yD) / 2 - .22 * r + th * 1.1, fora, yF + th * 1.3); ctx.closePath(); ctx.fill(); }
+    } else if (th > 0) { ctx.fillStyle = T(o.corCilio); arcoTopo(th, paraDentro * th * .7); }
+    ctx.restore();
+    return cv;
+  }
+
   // ---------- arco no topo (OKLCH), de make_themes.py ----------
   function desenharArco(ctx, n, arc, T = c => c) {
     const r = n / 2, R2 = 1.75 * r, off = arc.off ?? .3, soft = arc.soft ?? .35;
@@ -606,15 +699,24 @@
         const abre = Math.max(0, (s + 2 - 14) / 2);
         // linha dividida: os 3 primeiros pares são de um personagem e os 3 últimos do outro
         CENTERS.forEach(([a, b], i) => {
-          const c = ch._metades ? ch._metades[i < 3 ? 0 : 1] : ch;
+          const c = ch._leque ? ch._leque[i] : ch._metades ? ch._metades[i < 3 ? 0 : 1] : ch;   // _leque: uma direção de olhar em cada par
           const p = versao === "pastel" || (versao === "metade" && i >= 3);
           P.eye(eyeImg(c, 0, p), a - abre, cy, s); P.eye(eyeImg(c, 1, p), b + abre, cy, s);
         });
         // "metade e metade": etiqueta discreta acima do 4º par da primeira linha
-        if (versao === "metade" && k === 0) {
+        if (ch._casal && ch._casal[1] == null && k === 0) {   // casal com dois personagens: a linha inteira é de um boneco só
+          const t = ch._casal[0], xm = (CENTERS[0][0] + CENTERS[0][1]) / 2;
+          P.text(t, xm - P.textWidth(t, "Quicksand", 6) / 2, yy - 0.9, { font: "Quicksand", size: 6, color: corFaixa(hc, (xm - x0) / (x1 - x0)) });
+        }
+        if (versao === "metade" && k === 0 && !(ch._casal && ch._casal[1] != null)) {
           const xm = (CENTERS[3][0] + CENTERS[3][1]) / 2, t = "pastel";
           P.text(t, xm - P.textWidth(t, "Quicksand", 6) / 2, yy - 0.9, { font: "Quicksand", size: 6, color: corFaixa(hc, (xm - x0) / (x1 - x0)) });
         }
+        // casal: etiqueta acima do 1º par (olha à direita) e do 4º (olha à esquerda)
+        if (ch._casal && ch._casal[1] != null && k === 0) [[0, ch._casal[0]], [3, ch._casal[1] + (versao === "metade" ? " · pastel" : "")]].filter(([, t]) => t).forEach(([i, t]) => {
+          const xm = (CENTERS[i][0] + CENTERS[i][1]) / 2;
+          P.text(t, xm - P.textWidth(t, "Quicksand", 6) / 2, yy - 0.9, { font: "Quicksand", size: 6, color: corFaixa(hc, (xm - x0) / (x1 - x0)) });
+        });
         yy += s + (k < rows.length - 1 ? 3.5 : 5);
       });
     });
@@ -948,5 +1050,5 @@
     return kanjiPronto;
   }
 
-  window.Olhos = { renderEye, paginate, buildPDF, buildImagens, drawPreview, loadImage, logoCanvas, seloCanvas, carregarKanji, bandStops, FORMAS, viv, pastel, faixaPastel, sortKey, blockHeight, W, H, DPI, EYE_PX, SPARK, GALAXY_DOTS };
+  window.Olhos = { renderEye, lerOlhar, paginate, buildPDF, buildImagens, drawPreview, loadImage, logoCanvas, seloCanvas, carregarKanji, bandStops, FORMAS, viv, pastel, faixaPastel, sortKey, blockHeight, W, H, DPI, EYE_PX, SPARK, GALAXY_DOTS };
 })();

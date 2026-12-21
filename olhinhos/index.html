@@ -53,6 +53,17 @@
 
         <div id="selecionados" class="selecionados" aria-live="polite"></div>
 
+        <fieldset class="bloco casal" id="casal" hidden>
+          <legend>casal: boneco mais alto</legend>
+          <div class="casal-previa" aria-hidden="true"><span id="casal-e"></span><span id="casal-d"></span></div>
+          <div class="mg-segmento">
+            <label><input type="radio" name="casal-alto" value="e"><span>esquerda</span></label>
+            <label><input type="radio" name="casal-alto" value="igual"><span>mesma altura</span></label>
+            <label><input type="radio" name="casal-alto" value="d"><span>direita</span></label>
+          </div>
+          <label class="param" id="casal-dif-campo">diferença de altura<input type="range" min="0.1" max="1" step="0.05" id="casal-dif"></label>
+        </fieldset>
+
         <fieldset class="tamanhos">
           <legend>diâmetro dos olhos</legend>
           <div class="ol-pilulas">
@@ -149,8 +160,16 @@
         </div>
         <div class="ol-temas" id="temas" aria-label="temas já usados"></div>
 
+        <fieldset class="bloco">
+          <legend>olhar <small>(olho de boneca)</small></legend>
+          <label class="mg-check"><input type="checkbox" id="ed-olhar"><span>fundo claro e direção do olhar <small>(o degradê e os desenhos passam a formar a íris)</small></span></label>
+          <div id="ed-olhar-corpo" hidden></div>
+        </fieldset>
+
         <fieldset class="bloco" id="ed-degrade">
           <legend id="ed-degrade-titulo">degradê <small>(do topo para a base da íris)</small></legend>
+          <p class="ol-rotulo">cores prontas</p>
+          <div class="cores-prontas" id="ed-prontas"></div>
           <div class="barra" id="ed-barra"></div>
           <div id="ed-cores"></div>
           <div class="linha-acoes">
@@ -214,6 +233,15 @@
       <button class="mg-botao-sec" value="cancel" type="submit" formnovalidate>cancelar</button>
       <button class="mg-botao" id="ed-salvar" type="button">salvar personagem</button>
     </div>
+  </form>
+</dialog>
+
+<!-- ===================== CORES PRONTAS ===================== -->
+<dialog id="cores" class="editor cores" aria-labelledby="cores-titulo">
+  <form method="dialog">
+    <div class="ed-cab"><h2 id="cores-titulo">cor</h2><button class="mg-x" type="submit" aria-label="fechar">✕</button></div>
+    <div class="cores-corpo" id="cores-corpo"></div>
+    <div class="ed-rodape"><button class="mg-botao-sec" type="button" id="cores-todas">adicionar todas as cores à folha</button><button class="mg-botao" type="submit">concluir</button></div>
   </form>
 </dialog>
 
