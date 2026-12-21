@@ -19,6 +19,7 @@ O site é um catálogo de sementes: cada ferramenta é uma variedade numerada, c
 | 5 | gerador de rostos | Gera olhos, bocas e focinhos para impressão 3D, com um STL por cor | .zip com STL | [abrir](carinhas/) |
 | 6 | gerador de cílios | Gera cílios com furo para a haste do olho de segurança, em 6 modelos | .zip com STL | [abrir](cilios/) |
 | 11 | gerador de escudos | Gera um escudo em relevo a partir de um SVG, com as pausas de troca de filamento marcadas, para a A1 mini com bico de 0,4 mm | 3MF, STL | [abrir](escudos/) |
+| 12 | gerador de óculos | Gera óculos planos em 4 modelos (redonda, gatinho, retangular e panto), com hastes encaixadas ou para colar | .zip com 3MF e STL | [abrir](oculos/) |
 | | **Vendas** | | | |
 | 1 | calculadora de taxas de venda | Calcula o valor recebido na Shopee (CPF) e na Nuvemshop, com as regras de nov/2026 | cálculo | [abrir](vendas/) |
 | 2 | estimador de embalagem | Estima o peso e as medidas do pacote a partir do produto | cálculo | [abrir](vendas/embalagem.html) |
@@ -75,6 +76,13 @@ cilios/
   js/vendor/            ← manifold-3d 3.5.5 como <script> comum, com o mesmo wasm de palanques/
   ferramentas/cilios_ref.py ← referência da geometria em Python (shapely)
   testes/               ← testes no Node, sem instalar nada: node cilios/testes/testar.js
+oculos/
+  index.html, oculos.css    ← página e estilos próprios
+  js/geometria.js       ← os 4 modelos (contornos do projeto em CAD aprovado), armação plana com ponte em arco,
+                          ponteira com furo, haste com espiga, mesa 180 × 180, STL, 3MF e .zip
+  js/app.js             ← olho, distância, modelo, medidas, hastes, prévia de frente, haste, mesa e download
+  js/vendor/            ← manifold-3d 3.5.5 como <script> comum, com o mesmo wasm de palanques/
+  testes/               ← testes no Node, sem instalar nada: node oculos/testes/testar.js
 gatinhos/
   index.html, gatinhos.css  ← página e estilos próprios
   js/exemplo.js         ← esfera de exemplo, no mesmo formato JSON das receitas que a página abre
@@ -207,7 +215,7 @@ As páginas em `vendas/` têm uma cópia do CSS e do `cursor.js` embutida para f
 ## Ferramenta nova
 
 1. Copiar `modelo/` para uma pasta com nome curto em minúsculas.
-2. Usar o próximo número de variedade livre (nº 11, nº 12…), no título da aba e em `.mg-numero`. Título com o nome da ferramenta; subtítulo de uma linha com o que ela faz e o que entrega.
+2. Usar o próximo número de variedade livre (nº 13, nº 14…), no título da aba e em `.mg-numero`. Título com o nome da ferramenta; subtítulo de uma linha com o que ela faz e o que entrega.
 3. Limites em um bloco curto; regras, fontes e textos longos dentro de `details.mg-sanfona.mg-letrinha`.
 4. Se a ferramenta produz uma receita, gerar o PDF com `assets/pdf-sinint.js` e incluir o caso em `assets/testes/pdf.js`.
 5. Adicionar a linha na tabela acima e um pacote (`.mg-semente`) no grupo correspondente do `index.html`, com o desenho da planta em `assets/sementes/`: SVG de 200 × 214, sem fundo nem terra (a terra vem do CSS), com a base da planta em y ≈ 200.
