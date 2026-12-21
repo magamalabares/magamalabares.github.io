@@ -32,14 +32,14 @@
   // Forças contadas com o contato real (a parede da fenda gira e encosta primeiro na frente).
   // A garra de 4 pontinhos aprovada dá ~1,8 N nessa conta; "firme" e "bem firme" são as garras
   // coração de 4,8 e 5,8 mm mandadas para teste em 06/12/2026.
-  const FIRMEZAS = { normal: { nome: 'Normal', F: 1.8 }, firme: { nome: 'Firme', F: 2.3 }, bemfirme: { nome: 'Bem firme', F: 2.8 } };
+  const FIRMEZAS = { normal: { nome: 'normal', F: 1.8 }, firme: { nome: 'firme', F: 2.3 }, bemfirme: { nome: 'muito firme', F: 2.8 } };
   const F_ALVO = FIRMEZAS.firme.F;
   const SIGMA_LIM_PADRAO = 25.5;  // MPa, parada na haste: a das garras coração aprovadas em 06/12/2026 (firme e bem firme)
   const FATOR_TENSAO = 1.07;    // o simulador do navegador dá 3–7% menos tensão de pico que o Python de referência
   const FAIXA_MIN = 1.0, FAIXA_MAX = 3.0;
   const ESTILOS = {
-    coracao: { nome: 'Coração', janela: 'coracao', cabeca: 'redonda', pontas: 'bolinha', faixa0: 1.2 },
-    lisa: { nome: 'Lisa (janela redonda)', janela: 'circulo', cabeca: 'lisa', pontas: 'simples', faixa0: 1.3 },
+    coracao: { nome: 'coração', janela: 'coracao', cabeca: 'redonda', pontas: 'bolinha', faixa0: 1.2 },
+    lisa: { nome: 'lisa (janela redonda)', janela: 'circulo', cabeca: 'lisa', pontas: 'simples', faixa0: 1.3 },
   };
 
   const escala = rod => (rod === 5 ? 1.25 : 1);
@@ -216,7 +216,7 @@
       return final({ ...p, aperto }, escolha, esp, aperto, Falvo, avisos);
     }
     if (melhor) {
-      avisos.push('Pescoço grosso para este palanque: a garra fica mais forçada que o ideal. Vale um palanque maior ou um teste antes.');
+      avisos.push('O pescoço é grosso para esta base, e a garra fica sob tensão acima da recomendada. Usar uma base maior ou imprimir um teste.');
       const aperto = iMin;
       const esp = Math.min(ESP_MAX, Math.max(ESP_MIN, Math.ceil(((3 * Falvo) / (melhor.a.k3 * aperto)) / CAMADA) * CAMADA));
       return final({ ...melhor.p, aperto }, melhor.a, esp, aperto, Falvo, avisos);
@@ -227,7 +227,7 @@
   async function final(p, a, esp, aperto, Falvo, avisos) {
     const comMapa = await avaliar(p, a.faixa, true);
     const k = (comMapa.k3 * esp) / 3, F = k * aperto, sigma = comMapa.sk * aperto;
-    if (F < 0.85 * Falvo) avisos.push('Mesmo com a chapa mais grossa a garra fica um pouco mais macia que a aprovada.');
+    if (F < 0.85 * Falvo) avisos.push('Mesmo com a chapa mais grossa, a garra fica menos firme que o modelo testado.');
     const conicidade = comMapa.c1 * F * 3 / esp; // mm por mm, de cada lado
     return {
       off: p.off, faixa: a.faixa, esp, aperto, k, F, sigma, conicidade,
@@ -300,9 +300,9 @@
   // Todos afinam para cima (imprimem sem suporte) e deixam o furo em T inteiro dentro do pé.
   // Medidas da haste de 4 mm; na de 5 mm tudo escala 1,25×.
   const PES = {
-    discreto: { nome: 'Discreto', parede: 1.6, chanfro: 0.4, saia: 1.8 },              // cantos redondos, saia côncava
-    elegante: { nome: 'Elegante', parede: 1.6, chanfro: 0.4, saia: 2.0, fSaia: 0.6 },  // cantos vivos, saia em parábola
-    trompete: { nome: 'Trompete', dTopo: 12, dBase: 20, borda: 0.8, fSaia: 0.7 },       // redondo, abre em curva côncava
+    discreto: { nome: 'discreto', parede: 1.6, chanfro: 0.4, saia: 1.8 },              // cantos redondos, saia côncava
+    elegante: { nome: 'curvo', parede: 1.6, chanfro: 0.4, saia: 2.0, fSaia: 0.6 },  // cantos vivos, saia em parábola
+    trompete: { nome: 'trompete', dTopo: 12, dBase: 20, borda: 0.8, fSaia: 0.7 },       // redondo, abre em curva côncava
   };
   const PASSO_PE = 0.12; // altura de cada fatia das curvas (a camada da impressão)
   // pilha de fatias: recuo(z) diz quanto o contorno entra (negativo) ou sai (positivo) em relação ao corpo
@@ -428,7 +428,7 @@
     textoLeiaMe() {
       const r = api.resumo();
       const v = x => String(Math.round(x * 100) / 100).replace('.', ',');
-      const out = [`Garra-pinça ${r ? r.estilo + ', ' + r.firmeza.toLowerCase() : ''}: a haste entra pelo lado de baixo da garra (a face que ficou na mesa, com o chanfro maior). Regula na mão e fica firme em qualquer altura.`];
+      const out = [`Garra ${r ? r.estilo + ', ' + r.firmeza.toLowerCase() : ''}: a haste entra pelo lado de baixo da garra (a face que ficou na mesa, com o chanfro maior). A altura é ajustada manualmente.`];
       if (r && !r.provisorio && r.k) out.push(`Mola calculada: chapa ${v(r.esp)} mm, aperto ${v(r.aperto)} mm na nervura, força ~${v(r.F)} N de cada lado (${v(r.Fmin)} a ${v(r.Fmax)} com o erro da impressora), tensão ~${Math.round(r.sigma)} MPa.`);
       if (r && r.avisos) r.avisos.forEach(a => out.push(a));
       return out;
@@ -442,9 +442,9 @@
       if (!r) return;
       const v = x => String(Math.round(x * 10) / 10).replace('.', ',');
       if (r.provisorio || !r.k) {
-        info.textContent = 'Calculando a mola desta garra… (alguns segundos)';
+        info.textContent = 'calculando a mola da garra…';
       } else if (r.erro) {
-        info.textContent = 'Não consegui calcular a mola: usei as medidas da garra da Jennie. ' + r.erro;
+        info.textContent = 'Não foi possível calcular a mola. Foram usadas as medidas padrão da garra. ' + r.erro;
       } else {
         info.innerHTML = '';
         const linhas = [

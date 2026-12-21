@@ -57,3 +57,8 @@
 .ca-t { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; font-weight: 700; }
 .ca-t i { flex: none; width: 15px; height: 15px; border-radius: 50%; box-shadow: 0 0 0 1px #a58b6c; }
 @media (max-width: 520px) { .ca-receita td { padding: 8px 8px; } .ca-receita td:first-child { width: 40px; } .ca-receita td:last-child { width: 46px; } }
+.ca-res-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.ca-passos { display: flex; flex-wrap: wrap; gap: 6px; }
+.ca-dica { flex-basis: 100%; margin: 0; }
+.ca-receita .ca-par th { padding: 10px 12px 6px; border-top: 2px solid var(--mg-borda); text-align: left; font-weight: 800; }
+.ca-receita .ca-par:first-child th { border-top: 0; }

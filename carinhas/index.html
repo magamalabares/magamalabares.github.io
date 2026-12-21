@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nº 5 · Gerador de carinhas · magamalabares</title>
-<meta name="description" content="Gere olhos, bocas e focinhos de amigurumi (Sinint amigurumis) para imprimir em 3D e baixe um .zip com um STL por cor.">
+<title>nº 5 · gerador de rostos · magamalabares</title>
+<meta name="description" content="Geração de olhos, bocas e focinhos de amigurumi para impressão 3D, em .zip com um STL por cor.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpattern id='x' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Crect width='16' height='16' fill='%23fff8ec'/%3E%3Crect width='8' height='16' fill='%23419e2f' fill-opacity='.4'/%3E%3Crect width='16' height='8' fill='%23419e2f' fill-opacity='.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23x)' stroke='%23176a4e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='24.5' fill='%23fff8ec'/%3E%3Cpath d='M18 44V25M18 31a7 7 0 0 1 14 0V44M32 31a7 7 0 0 1 14 0V44' fill='none' stroke='%23c4161c' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Patrick+Hand&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -13,42 +13,44 @@
 <link rel="stylesheet" href="carinhas.css">
 </head>
 <body>
+<a class="mg-pular" href="#conteudo">ir para o conteúdo</a>
 <div class="mg-pagina">
   <header class="mg-topo">
     <a class="mg-marca" href="../">magamalabares</a>
+    <a class="mg-voltar" href="../">todas as ferramentas</a>
   </header>
 
-  <main class="mg-rotulo">
+  <main class="mg-rotulo" id="conteudo" tabindex="-1">
     <div class="mg-cabeca">
-      <p class="mg-numero">Variedade Nº 5</p>
-      <h1>Gerador de carinhas</h1>
-      <p class="mg-sub">Sinint amigurumis · olhos, bocas e focinhos em STL para a A1 mini</p>
+      <p class="mg-numero">variedade nº 5</p>
+      <h1>gerador de rostos</h1>
+      <p class="mg-sub">olhos, bocas e focinhos para impressão 3D na A1 mini, com um STL por cor</p>
     </div>
 
     <div class="ca-grade">
       <!-- ===================== MESAS ===================== -->
-      <section class="ca-vitrine" aria-label="Prévia das mesas">
+      <section class="ca-vitrine" aria-label="prévia das mesas de impressão">
         <div id="mesas" class="ca-mesas"></div>
-        <p class="mg-vazio" id="semMesa" hidden>Escolha uma carinha e um tamanho para ver a mesa.</p>
+        <p class="mg-vazio" id="semMesa" hidden>selecionar ao menos um rosto e um tamanho para ver a mesa de impressão</p>
       </section>
 
       <!-- ===================== FICHA ===================== -->
       <form class="ca-ficha" id="ficha" autocomplete="off" novalidate>
-        <fieldset><legend>Carinhas <small>(uma ou mais)</small></legend>
+        <fieldset><legend>rostos <small>(um ou mais)</small></legend>
           <div class="ca-carinhas" id="carinhas"></div>
         </fieldset>
 
-        <fieldset><legend>Largura do rosto <small>(de um olho ao outro, por fora)</small></legend>
+        <fieldset><legend>largura do rosto <small>(entre as bordas externas dos olhos)</small></legend>
           <div class="ca-tamanhos" id="tamanhos" aria-live="polite"></div>
           <div class="ca-novo">
-            <div class="unit"><input id="novoTam" type="number" inputmode="decimal" step="0.1" min="10" max="170" value="25" aria-label="Largura do rosto em mm"><span>mm</span></div>
-            <button class="mg-botao-sec mg-mini-botao" id="addTam" type="button">Adicionar tamanho</button>
+            <div class="unit"><input id="novoTam" type="number" inputmode="decimal" step="0.1" min="10" max="170" value="25" aria-label="largura do rosto em mm"><span>mm</span></div>
+            <button class="mg-botao-sec mg-mini-botao" id="addTam" type="button">adicionar tamanho</button>
           </div>
           <p class="ca-linha warn" id="avisoTam" hidden></p>
         </fieldset>
 
-        <fieldset><legend>Altura da camada</legend>
-          <div class="mg-segmento" role="radiogroup" aria-label="Altura da camada">
+        <fieldset><legend>altura da camada</legend>
+          <div class="mg-segmento" role="radiogroup" aria-label="altura da camada">
             <label><input type="radio" name="camada" value="0.2" checked><span>0,2 mm</span></label>
             <label><input type="radio" name="camada" value="0.12"><span>0,12 mm</span></label>
           </div>
@@ -56,53 +58,53 @@
         </fieldset>
 
         <div class="ca-downloads">
-          <button class="mg-botao ca-baixar" id="baixar" type="submit" disabled>Baixar .zip</button>
-          <p class="ca-sub">Ou só uma parte, em .stl</p>
+          <button class="mg-botao ca-baixar" id="baixar" type="submit" disabled>baixar .zip com todas as peças</button>
+          <p class="ca-status" id="status" aria-live="polite">carregando o gerador…</p>
+          <p class="ca-sub">baixar somente uma parte, em .stl</p>
           <div class="ca-partes">
-            <button class="mg-botao-sec mg-mini-botao" type="button" data-parte="olhos" disabled>Olhos</button>
-            <button class="mg-botao-sec mg-mini-botao" type="button" data-parte="boca" disabled>Boca e focinho</button>
-            <button class="mg-botao-sec mg-mini-botao" type="button" data-parte="lingua" disabled>Língua</button>
-            <button class="mg-botao-sec mg-mini-botao" type="button" data-parte="brilhos" disabled>Brilhos</button>
+            <button class="mg-botao-sec mg-mini-botao" type="button" data-parte="olhos" disabled>olhos</button>
+            <button class="mg-botao-sec mg-mini-botao" type="button" data-parte="boca" disabled>boca e focinho</button>
+            <button class="mg-botao-sec mg-mini-botao" type="button" data-parte="lingua" disabled>língua</button>
+            <button class="mg-botao-sec mg-mini-botao" type="button" data-parte="brilhos" disabled>brilhos</button>
           </div>
-          <p class="ca-status" id="status" aria-live="polite">Preparando o gerador…</p>
         </div>
 
-        <aside class="mg-nota"><b>BOM SABER</b><span>O .zip traz um STL por cor e um LEIA-ME com as configurações e o jeito de colar. Imprima cada STL numa mesa, com o filamento da cor do nome. Cada parte baixada em .stl sai no mesmo lugar da mesa completa.</span></aside>
+        <aside class="mg-nota"><b>conteúdo do .zip</b><span>O arquivo contém um STL por cor e um LEIA-ME com as configurações de impressão e as instruções de colagem. Imprimir cada STL em uma mesa separada, com o filamento da cor indicada no nome. As partes baixadas em .stl mantêm a posição da mesa completa.</span></aside>
 
         <details class="mg-sanfona">
-          <summary>Como imprimir e colar</summary>
+          <summary>instruções de impressão e colagem</summary>
           <div class="mg-sanfona-corpo ca-guia">
             <div>
               <p class="mg-mini-titulo">Bambu Studio · A1 mini · PLA</p>
               <ul class="mg-texto-curto">
-                <li>Altura de camada <b id="guiaCamada">0,2 mm</b>, inclusive a primeira</li>
-                <li>Gerador de parede <b>Arachne</b> · loops de parede <b>4</b></li>
-                <li>Preenchimento de lacunas <b>em todo lugar</b> · filtrar pequenas lacunas <b>0</b></li>
-                <li>Camadas de topo <b>4</b> · camadas de base <b>4</b> · padrão do topo <b>linha monotônica</b></li>
-                <li>Ironing só na superfície superior mais alta · <b>20 mm/s</b> · fluxo <b>10 a 15%</b> · espaçamento <b>0,1 mm</b></li>
-                <li>Compensação de pé de elefante <b>0,1 a 0,15 mm</b></li>
-                <li>Furos no meio do traço: suba a taxa de fluxo para <b>1,02 a 1,04</b></li>
-                <li>Sem suporte: as peças já estão deitadas</li>
+                <li>altura de camada <b id="guiaCamada">0,2 mm</b>, inclusive a primeira</li>
+                <li>gerador de parede <b>Arachne</b> · loops de parede <b>4</b></li>
+                <li>preenchimento de lacunas <b>em todo lugar</b> · filtrar pequenas lacunas <b>0</b></li>
+                <li>camadas de topo <b>4</b> · camadas de base <b>4</b> · padrão do topo <b>linha monotônica</b></li>
+                <li>ironing só na superfície superior mais alta · <b>20 mm/s</b> · fluxo <b>10 a 15%</b> · espaçamento <b>0,1 mm</b></li>
+                <li>compensação de pé de elefante <b>0,1 a 0,15 mm</b></li>
+                <li>furos no meio do traço: aumentar a taxa de fluxo para <b>1,02 a 1,04</b></li>
+                <li>sem suporte: as peças já estão deitadas</li>
               </ul>
             </div>
             <div>
-              <p class="mg-mini-titulo">Tirar e colar</p>
+              <p class="mg-mini-titulo">remoção e colagem</p>
               <ul class="mg-texto-curto">
-                <li>Espere esfriar e flexione a chapa</li>
-                <li>Antes de colar, curve a peça em água quente (uns 70 °C) em volta de um copo</li>
-                <li>Língua do coelho: uma gota de cola instantânea no fundo do encaixe</li>
-                <li>Brilhos dos olhos: uma gota de cola instantânea no fundo do vão</li>
-                <li>No amigurumi: camada fina de cola de silicone no verso da peça, presa com alfinetes por 24 horas</li>
+                <li>aguardar o resfriamento e flexionar a chapa</li>
+                <li>antes de colar, curvar a peça em água quente (cerca de 70 °C), em volta de um copo</li>
+                <li>língua do coelho: aplicar uma gota de cola instantânea no fundo do encaixe</li>
+                <li>brilhos dos olhos: aplicar uma gota de cola instantânea no fundo do encaixe</li>
+                <li>no amigurumi: aplicar uma camada fina de cola de silicone no verso da peça e prender com alfinetes por 24 horas</li>
               </ul>
             </div>
           </div>
         </details>
 
         <details class="mg-sanfona mg-letrinha">
-          <summary>Sobre o gerador</summary>
+          <summary>informações técnicas</summary>
           <div class="mg-sanfona-corpo mg-letra-miuda">
-            <p>As carinhas são as 7 aprovadas, com o traço mínimo de 1,2 mm testado em PLA. O tamanho muda a escala inteira; a folga de 0,15 mm dos encaixes (língua do coelho e brilhos dos olhos) fica igual em qualquer tamanho.</p>
-            <p>As peças são montadas no seu navegador; nada é enviado para servidores. Biblioteca embutida: manifold-3d (Apache-2.0).</p>
+            <p>Os 7 rostos têm traço mínimo de 1,2 mm, testado em PLA. O tamanho altera a escala inteira. A folga de 0,15 mm dos encaixes (língua do coelho e brilhos dos olhos) é a mesma em qualquer tamanho.</p>
+            <p>As peças são geradas no navegador e nada é enviado para servidores. Biblioteca embutida: manifold-3d (Apache-2.0).</p>
           </div>
         </details>
       </form>

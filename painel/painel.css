@@ -47,6 +47,7 @@ select.pt-entrada { width: auto; max-width: 100%; }
 .pt-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 18px; }
 .pt-campo { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .pt-campo > b { font-size: 15px; font-weight: 800; }
+.pt-campo > .pt-seg { align-self: flex-start; }
 .pt-conta { display: inline-flex; align-items: center; gap: 4px; }
 .pt-conta .pt-botao { width: 44px; padding: 0; }
 .pt-conta .pt-entrada { width: 4.4em; text-align: center; }

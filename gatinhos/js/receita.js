@@ -11,13 +11,13 @@
 
   // Confere a receita antes de usar. Se algo não fecha, o erro diz a carreira e os números.
   function validar(receita) {
-    if (!receita || typeof receita !== "object" || !/^gatinhos-receita\//.test(receita.formato || "")) falha("Este arquivo não é uma receita de gatinho.");
-    if (receita.formato !== "gatinhos-receita/1") falha(`Esta receita está no formato ${receita.formato}, e aqui só abre o gatinhos-receita/1.`);
+    if (!receita || typeof receita !== "object" || !/^gatinhos-receita\//.test(receita.formato || "")) falha("O arquivo não é uma receita do editor de gato.");
+    if (receita.formato !== "gatinhos-receita/1") falha(`A receita está no formato ${receita.formato}. O formato aceito é gatinhos-receita/1.`);
     if (typeof receita.id !== "string" || !receita.id) falha("A receita está sem o campo id.");
     const cs = receita.corpo && receita.corpo.carreiras;
     if (!Array.isArray(cs) || !cs.length) falha("A receita está sem as carreiras do corpo.");
     cs.forEach((c, k) => {
-      if (!c || c.carreira !== k + 1) falha(`Depois da carreira ${k} devia vir a ${k + 1}, mas a receita traz ${c && c.carreira != null ? "a " + c.carreira : "uma sem número"}.`, k + 1);
+      if (!c || c.carreira !== k + 1) falha(`Depois da carreira ${k} deve vir a ${k + 1}, mas a receita traz ${c && c.carreira != null ? "a " + c.carreira : "uma carreira sem número"}.`, k + 1);
       if (!Array.isArray(c.pontos) || !c.pontos.length || c.pontos.some(p => !Array.isArray(p) || typeof p[0] !== "string" || !p[0] || !Number.isInteger(p[1]) || p[1] < 1))
         falha(`A carreira ${c.carreira} tem um ponto sem nome ou sem quantidade.`, c.carreira);
       if (!k) return;
@@ -27,7 +27,7 @@
     // As três partes do mapa cobrem a receita inteira, e a faixa do corpo é reta.
     const m = receita.mapa || {}, partes = [m.rosto, m.corpo, m.bumbum];
     if (partes.some(p => !Array.isArray(p) || p.length !== 2) || m.rosto[0] !== 1 || m.corpo[0] !== m.rosto[1] + 1 || m.bumbum[0] !== m.corpo[1] + 1 || m.bumbum[1] !== cs.length || partes.some(p => p[0] > p[1]))
-      falha(`As partes do mapa (rosto, corpo e bumbum) não cobrem as ${cs.length} carreiras em ordem.`);
+      falha(`As partes do mapa (rosto, corpo e parte traseira) não cobrem as ${cs.length} carreiras em ordem.`);
     const largura = total(cs[m.corpo[0] - 1]);
     for (let r = m.corpo[0]; r <= m.corpo[1]; r++) if (total(cs[r - 1]) !== largura)
       falha(`No mapa, as carreiras do corpo precisam ter o mesmo total. A carreira ${r} tem ${total(cs[r - 1])} pontos, e a ${m.corpo[0]} tem ${largura}.`, r);
@@ -83,13 +83,13 @@
 
   // Devolve o modelo pronto para usar nesta receita, com o que faltar preenchido. Se não servir, o erro diz por quê.
   function conferirModelo(receita, m) {
-    if (!m || typeof m !== "object" || !m.corpo || !Array.isArray(m.paleta)) falha("Este arquivo não tem um gatinho que dê para abrir.");
-    const nome = typeof m.nome === "string" && m.nome.trim() ? m.nome.trim().slice(0, 60) : "Gatinho sem nome";
+    if (!m || typeof m !== "object" || !m.corpo || !Array.isArray(m.paleta)) falha("O arquivo não contém um modelo válido.");
+    const nome = typeof m.nome === "string" && m.nome.trim() ? m.nome.trim().slice(0, 60) : "modelo sem nome";
     if (m.receita !== receita.id) falha(`“${nome}” é de outra receita (${m.receita || "sem nome"}) e não foi aberto.`);
     const paleta = m.paleta.map(c => ({ letra: c && c.letra, nome: String((c && c.nome) || "").slice(0, 40) || `cor ${c && c.letra}`, cor: String((c && c.cor) || "").toLowerCase() }));
     const letras = paleta.map(c => c.letra);
     if (!paleta.length || new Set(letras).size !== letras.length || paleta.some(c => typeof c.letra !== "string" || c.letra.length !== 1 || !LETRAS.includes(c.letra) || !/^#[0-9a-f]{6}$/.test(c.cor)))
-      falha(`As cores de “${nome}” não estão certas: são de 1 a ${LETRAS.length}, com letras de A a ${LETRAS[LETRAS.length - 1]}.`);
+      falha(`As cores de “${nome}” são inválidas. O modelo aceita de 1 a ${LETRAS.length} cores, com letras de A a ${LETRAS[LETRAS.length - 1]}.`);
     const serve = s => typeof s === "string" && [...s].every(l => letras.includes(l)), corpo = {};
     for (const c of receita.corpo.carreiras) {
       const s = m.corpo[c.carreira], n = total(c);
@@ -110,7 +110,7 @@
   // Um gatinho de uma cor só, para começar do zero.
   function modeloLiso(receita) {
     return conferirModelo(receita, {
-      nome: "Gatinho novo", receita: receita.id, paleta: [{ letra: "A", nome: "branco", cor: "#f6f0e6" }, { letra: "B", nome: "preto", cor: "#3a3230" }],
+      nome: "novo modelo", receita: receita.id, paleta: [{ letra: "A", nome: "branco", cor: "#f6f0e6" }, { letra: "B", nome: "preto", cor: "#3a3230" }],
       corpo: Object.fromEntries(receita.corpo.carreiras.map(c => [c.carreira, "A".repeat(total(c))]))
     });
   }

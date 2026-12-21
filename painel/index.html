@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpattern id='x' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Crect width='16' height='16' fill='%23fff8ec'/%3E%3Crect width='8' height='16' fill='%23419e2f' fill-opacity='.4'/%3E%3Crect width='16' height='8' fill='%23419e2f' fill-opacity='.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23x)' stroke='%23176a4e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='24.5' fill='%23fff8ec'/%3E%3Cpath d='M18 44V25M18 31a7 7 0 0 1 14 0V44M32 31a7 7 0 0 1 14 0V44' fill='none' stroke='%23c4161c' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>Nº 9 · Painel de tapeçaria · magamalabares</title>
-<meta name="description" content="Transforme uma foto, um desenho ou um gráfico pronto em gráfico de tapeçaria em crochê, no tamanho da sua peça e do seu ponto, e pinte, ajuste e baixe.">
+<title>nº 9 · gráfico de tapeçaria · magamalabares</title>
+<meta name="description" content="Conversão de uma foto, um desenho ou um gráfico pronto em gráfico de tapeçaria em crochê, nas medidas da peça e do ponto, em PDF ou PNG.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Patrick+Hand&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/magamalabares.css">
@@ -13,47 +13,52 @@
 <link rel="stylesheet" href="painel.css">
 </head>
 <body>
+<a class="mg-pular" href="#conteudo">ir para o conteúdo</a>
 <div class="mg-pagina">
   <header class="mg-topo">
     <a class="mg-marca" href="../">magamalabares</a>
+    <a class="mg-voltar" href="../">todas as ferramentas</a>
   </header>
 
-  <main class="mg-rotulo">
+  <main class="mg-rotulo" id="conteudo" tabindex="-1">
     <div class="mg-cabeca">
-      <p class="mg-numero">Variedade Nº 9</p>
-      <h1>Painel de tapeçaria</h1>
+      <p class="mg-numero">variedade nº 9</p>
+      <h1>gráfico de tapeçaria</h1>
+      <p class="mg-sub">conversão de uma imagem em gráfico de crochê, nas medidas da peça e do ponto, em PDF ou PNG</p>
     </div>
 
-    <div class="mg-abas" role="tablist" aria-label="Etapas">
-      <button type="button" role="tab" id="abaPrep" aria-controls="prep" aria-selected="true">1. Imagem</button>
-      <button type="button" role="tab" id="abaGraf" aria-controls="graf-sec" aria-selected="false" tabindex="-1">2. Gráfico</button>
+    <div class="mg-abas" role="tablist" aria-label="etapas">
+      <button type="button" role="tab" id="abaPrep" aria-controls="prep" aria-selected="true">imagem</button>
+      <button type="button" role="tab" id="abaGraf" aria-controls="graf-sec" aria-selected="false" tabindex="-1" disabled>gráfico</button>
     </div>
 
-    <!-- ===================== 1. IMAGEM ===================== -->
+    <!-- ===================== IMAGEM ===================== -->
     <section class="pt-aba" id="prep" role="tabpanel" aria-labelledby="abaPrep">
       <div class="pt-passo">
-        <h2><span class="pt-num">1</span>Escolha a imagem</h2>
-        <button class="mg-botao pt-grande" id="escolher" type="button">Escolher foto ou desenho</button>
+        <h2><span class="pt-num">1</span>selecionar a imagem</h2>
+        <button class="mg-botao pt-grande" id="escolher" type="button">selecionar foto, desenho ou gráfico</button>
         <input type="file" id="arquivo" accept="image/*" hidden>
-        <div class="pt-quadro"><canvas id="fonte" width="600" height="600" role="img" aria-label="Imagem escolhida, com quatro bolinhas para cortar"></canvas></div>
-        <p class="pt-dica">Arraste as bolinhas para deixar de fora o que não quer no painel.</p>
+        <div class="pt-quadro"><canvas id="fonte" width="600" height="600" role="img" aria-label="imagem selecionada, com um ponto de corte em cada canto"></canvas></div>
+        <p class="pt-dica">arrastar os pontos vermelhos para cortar a imagem</p>
         <div class="pt-fila">
-          <button class="pt-botao" id="girar" type="button">Girar</button>
-          <button class="pt-botao" id="espelhar" type="button">Espelhar</button>
-          <button class="pt-botao" id="cantosTudo" type="button">Usar a imagem toda</button>
+          <button class="pt-botao" id="girar" type="button">girar</button>
+          <button class="pt-botao" id="espelhar" type="button">espelhar</button>
+          <button class="pt-botao" id="cantosTudo" type="button">usar a imagem inteira</button>
         </div>
+        <p class="pt-dica">para continuar um gráfico salvo em arquivo:</p>
+        <div class="pt-fila"><button class="pt-botao" type="button" data-abrir>abrir projeto</button></div>
       </div>
 
       <div class="pt-passo">
-        <h2><span class="pt-num">2</span>Tamanho da peça pronta</h2>
+        <h2><span class="pt-num">2</span>informar o tamanho da peça</h2>
         <div class="pt-fila">
-          <div class="mg-segmento pt-seg" role="radiogroup" aria-label="Medir a peça pela">
-            <label><input type="radio" name="medida" value="a"><span>Altura</span></label>
-            <label><input type="radio" name="medida" value="l" checked><span>Largura</span></label>
+          <div class="mg-segmento pt-seg" role="radiogroup" aria-label="medida informada">
+            <label><input type="radio" name="medida" value="a"><span>altura</span></label>
+            <label><input type="radio" name="medida" value="l" checked><span>largura</span></label>
           </div>
-          <label class="pt-medida"><input class="pt-entrada" type="number" id="cm" min="5" step="1" value="60" aria-label="Medida da peça em centímetros"> cm</label>
+          <label class="pt-medida"><input class="pt-entrada" type="number" id="cm" min="5" step="1" value="60" aria-label="medida da peça em centímetros"> cm</label>
         </div>
-        <p class="pt-dica">Tamanho de um ponto seu:</p>
+        <p class="pt-dica">tamanho de um ponto de crochê:</p>
         <div class="pt-fila">
           <label class="pt-medida">largura <input class="pt-entrada" type="number" id="pontoL" min="0.2" step="0.1" value="1"> cm</label>
           <label class="pt-medida">altura <input class="pt-entrada" type="number" id="pontoA" min="0.2" step="0.1" value="1"> cm</label>
@@ -61,72 +66,80 @@
       </div>
 
       <div class="pt-passo">
-        <h2><span class="pt-num">3</span>Gerar</h2>
-        <button class="mg-botao pt-grande" id="gerar" type="button">Gerar gráfico</button>
+        <h2><span class="pt-num">3</span>gerar o gráfico</h2>
+        <button class="mg-botao pt-grande" id="gerar" type="button">gerar gráfico</button>
         <p class="pt-estado" id="estado" aria-live="polite"></p>
-        <div id="opcoes" hidden><p class="pt-dica">Toque na que ficou mais bonita:</p><div class="pt-ops" id="ops"></div></div>
+        <div id="opcoes" hidden><p class="pt-dica">selecionar uma das versões:</p><div class="pt-ops" id="ops"></div></div>
       </div>
 
       <details class="mg-sanfona" id="mais-opcoes">
-        <summary>Mais opções (se ficou estranho)</summary>
+        <summary>ajustes da leitura</summary>
         <div class="mg-sanfona-corpo">
-          <div class="pt-campo"><b id="tipoNome">Que tipo de imagem é?</b><div class="pt-fila" role="group" aria-labelledby="tipoNome" id="presets"></div></div>
+          <div class="pt-campo"><b id="tipoNome">tipo de imagem</b><div class="pt-fila" role="group" aria-labelledby="tipoNome" id="presets"></div></div>
           <div class="pt-campos">
-            <div class="pt-campo"><b>Pontos por carreira</b><div class="pt-fila">
-              <span class="pt-conta"><button class="pt-botao" data-mexe="nx" data-d="-1" type="button" aria-label="Menos um ponto">−</button><input class="pt-entrada" type="number" id="nx" min="2" value="20" aria-label="Pontos"><button class="pt-botao" data-mexe="nx" data-d="1" type="button" aria-label="Mais um ponto">+</button></span>
+            <div class="pt-campo"><b>pontos por carreira</b><div class="pt-fila">
+              <span class="pt-conta"><button class="pt-botao" data-mexe="nx" data-d="-1" type="button" aria-label="remover um ponto">−</button><input class="pt-entrada" type="number" id="nx" min="2" value="20" aria-label="pontos por carreira"><button class="pt-botao" data-mexe="nx" data-d="1" type="button" aria-label="adicionar um ponto">+</button></span>
               <button class="pt-botao" data-mexe="nx" data-f="0.5" type="button">÷2</button><button class="pt-botao" data-mexe="nx" data-f="2" type="button">×2</button></div></div>
-            <div class="pt-campo"><b>Carreiras</b><div class="pt-fila">
-              <span class="pt-conta"><button class="pt-botao" data-mexe="ny" data-d="-1" type="button" aria-label="Menos uma carreira">−</button><input class="pt-entrada" type="number" id="ny" min="2" value="20" aria-label="Carreiras"><button class="pt-botao" data-mexe="ny" data-d="1" type="button" aria-label="Mais uma carreira">+</button></span>
+            <div class="pt-campo"><b>carreiras</b><div class="pt-fila">
+              <span class="pt-conta"><button class="pt-botao" data-mexe="ny" data-d="-1" type="button" aria-label="remover uma carreira">−</button><input class="pt-entrada" type="number" id="ny" min="2" value="20" aria-label="carreiras"><button class="pt-botao" data-mexe="ny" data-d="1" type="button" aria-label="adicionar uma carreira">+</button></span>
               <button class="pt-botao" data-mexe="ny" data-f="0.5" type="button">÷2</button><button class="pt-botao" data-mexe="ny" data-f="2" type="button">×2</button></div></div>
-            <div class="pt-campo"><b>Cores</b>
-              <div class="pt-fila"><select class="mg-select pt-entrada" id="nCores" aria-label="Quantidade de cores"></select></div>
-              <label class="mg-check"><input type="checkbox" id="limpar"><span>Limpar pontinhos soltos</span></label>
-              <label class="mg-check"><input type="checkbox" id="detalhes" checked><span>Guardar olhos e detalhes pequenos</span></label>
-              <label class="mg-check" id="campoFundo"><input type="checkbox" id="fundo" checked><span>Fundo liso</span></label>
-              <label class="pt-medida" id="campoContorno">Contorno <select class="mg-select pt-entrada" id="contorno" aria-label="Contorno do desenho"><option value="auto">Automático</option><option value="manter">Manter</option><option value="tirar">Tirar</option></select></label>
-              <label class="mg-check"><input type="checkbox" id="simbolos"><span>O gráfico tem símbolos dentro dos quadradinhos</span></label>
-              <label class="mg-check"><input type="checkbox" id="natural"><span>Gráfico pronto: manter o número de pontos dele</span></label>
+            <div class="pt-campo"><b>cores</b>
+              <div class="pt-fila"><select class="mg-select pt-entrada" id="nCores" aria-label="quantidade de cores"></select></div>
+              <label class="mg-check"><input type="checkbox" id="limpar"><span>remover pontos isolados</span></label>
+              <label class="mg-check"><input type="checkbox" id="detalhes" checked><span>manter detalhes pequenos</span></label>
+              <label class="mg-check" id="campoFundo"><input type="checkbox" id="fundo" checked><span>fundo liso</span></label>
+              <label class="pt-medida" id="campoContorno">contorno <select class="mg-select pt-entrada" id="contorno" aria-label="contorno do desenho"><option value="auto">automático</option><option value="manter">manter</option><option value="tirar">remover</option></select></label>
+              <label class="mg-check"><input type="checkbox" id="simbolos"><span>o gráfico tem símbolos nas células</span></label>
+              <label class="mg-check"><input type="checkbox" id="natural"><span>gráfico pronto: manter o número original de pontos</span></label>
             </div>
           </div>
-          <div class="pt-campo"><b>Onde ele vê os pontos</b><div class="pt-quadro"><canvas id="reta" width="600" height="600" role="img" aria-label="Imagem endireitada com a grade de pontos"></canvas></div></div>
+          <div class="pt-campo"><b>posição dos pontos na imagem</b><div class="pt-quadro"><canvas id="reta" width="600" height="600" role="img" aria-label="imagem corrigida com a grade de pontos"></canvas></div></div>
           <div class="pt-fila">
-            <button class="mg-botao-sec" id="achar" type="button">Achar os pontos de novo</button>
-            <button class="mg-botao" id="ler" type="button">Gerar com estas opções</button>
+            <button class="mg-botao-sec" id="achar" type="button">detectar os pontos novamente</button>
+            <button class="mg-botao" id="ler" type="button">gerar com estes ajustes</button>
           </div>
         </div>
       </details>
     </section>
 
-    <!-- ===================== 2. GRÁFICO ===================== -->
+    <!-- ===================== GRÁFICO ===================== -->
     <section class="pt-aba" id="graf-sec" role="tabpanel" aria-labelledby="abaGraf" hidden>
       <div class="pt-ferr">
-        <div class="mg-segmento pt-seg" role="radiogroup" aria-label="Ferramenta">
-          <label><input type="radio" name="ferramenta" value="pincel" checked><span>Pintar ponto</span></label>
-          <label><input type="radio" name="ferramenta" value="balde"><span>Pintar área</span></label>
-          <label><input type="radio" name="ferramenta" value="gotas"><span>Pegar cor</span></label>
+        <div class="mg-segmento pt-seg" role="radiogroup" aria-label="ferramenta">
+          <label><input type="radio" name="ferramenta" value="pincel" checked><span>pintar ponto</span></label>
+          <label><input type="radio" name="ferramenta" value="balde"><span>pintar área</span></label>
+          <label><input type="radio" name="ferramenta" value="gotas"><span>copiar cor</span></label>
         </div>
-        <div class="pt-fila"><button class="pt-botao" id="desfazer" type="button" disabled>Desfazer</button><button class="pt-botao" id="refazer" type="button" disabled>Refazer</button></div>
-        <div class="pt-fila"><button class="pt-botao" id="menos" type="button" aria-label="Diminuir">−</button><button class="pt-botao" id="ajusta" type="button">Ver tudo</button><button class="pt-botao" id="mais" type="button" aria-label="Aumentar">+</button></div>
-        <div class="mg-segmento pt-seg" role="radiogroup" aria-label="Vista">
-          <label><input type="radio" name="vista" value="grade" checked><span>Grade</span></label>
-          <label><input type="radio" name="vista" value="pontos"><span>Pontos</span></label>
+        <div class="pt-fila"><button class="pt-botao" id="desfazer" type="button" disabled>desfazer</button><button class="pt-botao" id="refazer" type="button" disabled>refazer</button></div>
+        <div class="pt-fila"><button class="pt-botao" id="menos" type="button" aria-label="reduzir a visualização">−</button><button class="pt-botao" id="ajusta" type="button">ver inteiro</button><button class="pt-botao" id="mais" type="button" aria-label="ampliar a visualização">+</button></div>
+        <div class="mg-segmento pt-seg" role="radiogroup" aria-label="visualização">
+          <label><input type="radio" name="vista" value="grade" checked><span>grade</span></label>
+          <label><input type="radio" name="vista" value="pontos"><span>pontos</span></label>
         </div>
       </div>
       <div class="pt-lado">
-        <div class="pt-palco" id="palco"><canvas id="graf" width="400" height="400" role="img" aria-label="Gráfico do painel, um quadradinho por ponto"></canvas></div>
+        <div class="pt-palco" id="palco"><canvas id="graf" width="400" height="400" role="img" aria-label="gráfico de tapeçaria, uma célula por ponto"></canvas></div>
         <div class="pt-coluna">
           <p class="pt-estado" id="info"></p>
-          <div class="pt-campo"><b>Cores · toque numa para pintar com ela</b>
+          <div class="pt-campo"><b>cores (selecionar uma para pintar)</b>
             <div class="pt-cores" id="cores"></div>
-            <div class="pt-fila"><button class="pt-botao" id="novaCor" type="button">Nova cor</button></div>
+            <div class="pt-fila"><button class="pt-botao" id="novaCor" type="button">adicionar cor</button></div>
           </div>
-          <details class="mg-sanfona"><summary>Mudar tamanho</summary><div class="mg-sanfona-corpo">
-            <div class="pt-fila"><span>Margem</span><button class="pt-botao" id="margMenos" type="button" aria-label="Tirar uma volta de margem">−</button><button class="pt-botao" id="margMais" type="button" aria-label="Pôr uma volta de margem">+</button><button class="pt-botao" id="cortaVazio" type="button">Cortar o vazio</button></div>
-            <div class="pt-fila"><span>Ampliar</span><button class="pt-botao" data-amp="2" type="button">×2</button><button class="pt-botao" data-amp="3" type="button">×3</button></div>
-            <div class="pt-fila"><label class="pt-medida">Ponto L <input class="pt-entrada" type="number" id="pontoL2" min="0.2" step="0.1" value="1"></label><label class="pt-medida">A <input class="pt-entrada" type="number" id="pontoA2" min="0.2" step="0.1" value="1"></label></div>
+          <details class="mg-sanfona"><summary>alterar o tamanho</summary><div class="mg-sanfona-corpo">
+            <div class="pt-fila"><span>margem</span><button class="pt-botao" id="margMenos" type="button" aria-label="remover uma volta de margem">−</button><button class="pt-botao" id="margMais" type="button" aria-label="adicionar uma volta de margem">+</button><button class="pt-botao" id="cortaVazio" type="button">remover a margem vazia</button></div>
+            <div class="pt-fila"><span>multiplicar os pontos</span><button class="pt-botao" data-amp="2" type="button">×2</button><button class="pt-botao" data-amp="3" type="button">×3</button></div>
+            <div class="pt-fila"><label class="pt-medida">ponto: largura <input class="pt-entrada" type="number" id="pontoL2" min="0.2" step="0.1" value="1"></label><label class="pt-medida">altura <input class="pt-entrada" type="number" id="pontoA2" min="0.2" step="0.1" value="1"></label></div>
           </div></details>
-          <div class="pt-campo"><b>Guardar</b>
-            <div class="pt-fila"><button class="mg-botao" id="baixar" type="button">Baixar o gráfico</button><button class="mg-botao-sec" id="salvar" type="button">Salvar projeto</button><button class="mg-botao-sec" id="abrir" type="button">Abrir projeto</button></div>
+          <div class="pt-campo"><b id="leituraNome">leitura das carreiras no pdf</b>
+            <div class="mg-segmento pt-seg" role="radiogroup" aria-labelledby="leituraNome">
+              <label><input type="radio" name="leitura" value="volta" checked><span>ida e volta</span></label>
+              <label><input type="radio" name="leitura" value="circular"><span>circular</span></label>
+            </div>
+            <div class="pt-fila"><button class="mg-botao" id="pdf" type="button">baixar pdf</button><button class="mg-botao-sec" id="baixar" type="button">baixar png</button></div>
+          </div>
+          <div class="pt-campo"><b>projeto</b>
+            <p class="pt-dica">o arquivo do projeto permite continuar a edição depois</p>
+            <div class="pt-fila"><button class="mg-botao-sec" id="salvar" type="button">salvar projeto</button><button class="mg-botao-sec" type="button" data-abrir>abrir projeto</button></div>
             <input type="file" id="projeto" accept=".json,application/json" hidden>
           </div>
         </div>
@@ -144,8 +157,8 @@
       <p id="caixa-texto"></p>
     </div>
     <div class="mg-dialogo-acoes">
-      <button class="mg-botao-sec" value="nao" id="caixa-nao">Cancelar</button>
-      <button class="mg-botao" value="sim" id="caixa-sim">OK</button>
+      <button class="mg-botao-sec" value="nao" id="caixa-nao">cancelar</button>
+      <button class="mg-botao" value="sim" id="caixa-sim">fechar</button>
     </div>
   </form>
 </dialog>

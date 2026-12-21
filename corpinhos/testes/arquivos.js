@@ -4,7 +4,7 @@ module.exports = ({ t, igual, E, R, V }) => {
   const recusa = (n, f, re) => t('recusa ' + n, () => { try { A.confereReceita(so(f)); } catch (e) { if (!re.test(e.message)) throw Error('recado: ' + e.message); return true; } return false; });
   const versao = (id, nome, f) => ({ id, receita: E.id, nome, rec: so(f || (() => {})) }), arq = V => JSON.stringify({ formato: 'corpinhos-versoes-1', versoes: V });
   t('a receita conferida da a mesma conta', () => { const r = A.confereReceita(E), M = globalThis.Motor; igual(M.confere(r).L.map(x => x.da), M.confere(E).L.map(x => x.da)); igual(A.confereReceita(r), r); });
-  recusa('peca desconhecida', r => r.pecas.push({ id: 'rabo', nome: 'Rabinho', ini: { t: 'am' }, R: [{ id: 'z1', t: '6 pb no am' }] }), /não conhece: “Rabinho”/);
+  recusa('peca desconhecida', r => r.pecas.push({ id: 'rabo', nome: 'Rabinho', ini: { t: 'am' }, R: [{ id: 'z1', t: '6 pb no am' }] }), /peça desconhecida: “Rabinho”/);
   recusa('receita sem bracos', r => { r.pecas = r.pecas.filter(p => p.id !== 'braco'); }, /não tem os braços/);
   recusa('cor que nao e cor', r => { r.cores[0][1] = 'url(x)'; }, /cor do fio 1/);
   recusa('duas carreiras com a mesma id', r => { r.pecas[0].R[1].id = r.pecas[0].R[0].id; }, /mesma identificação/);

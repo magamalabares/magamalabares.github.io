@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpattern id='x' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Crect width='16' height='16' fill='%23fff8ec'/%3E%3Crect width='8' height='16' fill='%23419e2f' fill-opacity='.4'/%3E%3Crect width='16' height='8' fill='%23419e2f' fill-opacity='.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23x)' stroke='%23176a4e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='24.5' fill='%23fff8ec'/%3E%3Cpath d='M18 44V25M18 31a7 7 0 0 1 14 0V44M32 31a7 7 0 0 1 14 0V44' fill='none' stroke='%23c4161c' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>Nº 8 · Cachorro ponto por ponto · magamalabares</title>
-<meta name="description" content="Pinte o cachorro de crochê ponto por ponto, no 3D ou no mapa de cada peça (Sinint amigurumis), e receba a receita de cada peça com as trocas de cor.">
+<title>nº 8 · editor de cores: cachorro · magamalabares</title>
+<meta name="description" content="Edição das cores de um cachorro de crochê no modelo 3D ou no mapa de cada peça, com a receita e as trocas de cor em PDF.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Patrick+Hand&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/magamalabares.css">
@@ -13,28 +13,31 @@
 <link rel="stylesheet" href="cachorro.css">
 </head>
 <body>
+<a class="mg-pular" href="#conteudo">ir para o conteúdo</a>
 <div class="mg-pagina">
   <header class="mg-topo">
     <a class="mg-marca" href="../">magamalabares</a>
+    <a class="mg-voltar" href="../">todas as ferramentas</a>
   </header>
 
-  <main class="mg-rotulo">
+  <main class="mg-rotulo" id="conteudo" tabindex="-1">
     <div class="mg-cabeca">
-      <p class="mg-numero">Variedade Nº 8</p>
-      <h1>Cachorro ponto por ponto</h1>
-      <p class="mg-sub">Sinint amigurumis · pinte ponto por ponto e receba a receita de cada peça</p>
+      <p class="mg-numero">variedade nº 8</p>
+      <h1>editor de cores: cachorro</h1>
+      <p class="mg-sub">definição das cores no modelo 3D ou no mapa de cada peça, com a receita e as trocas de cor em PDF</p>
     </div>
 
     <!-- ===================== DADOS E MODELOS ===================== -->
-    <section class="ca-topo" aria-label="Bicho e modelos">
-      <p class="ca-nome"><span class="mg-mini-titulo">Bicho</span> <b id="bichoNome"></b></p>
+    <section class="ca-topo" aria-label="dados e modelos">
+      <p class="ca-nome"><span class="mg-mini-titulo">dados abertos</span> <b id="bichoNome"></b></p>
+      <p class="mg-dica ca-dica" id="bichoDica" hidden>dados de exemplo; para usar o cachorro, abrir o arquivo de dados ou importar o pacote em configurações</p>
       <div class="ca-acoes">
-        <button class="mg-botao-sec mg-mini-botao" id="abrir" type="button">Abrir dados</button>
-        <button class="mg-botao-sec mg-mini-botao" id="esquecer" type="button" hidden>Esquecer dados</button>
+        <button class="mg-botao-sec mg-mini-botao" id="abrir" type="button">abrir dados</button>
+        <button class="mg-botao-sec mg-mini-botao" id="esquecer" type="button" hidden>remover dados</button>
       </div>
       <input type="file" id="arquivo" hidden>
       <div class="ca-grupo">
-        <span class="mg-mini-titulo" id="modelosNome">Modelos</span>
+        <span class="mg-mini-titulo" id="modelosNome">modelos de cores</span>
         <div class="ca-lista" id="modelos" role="group" aria-labelledby="modelosNome"></div>
       </div>
     </section>
@@ -43,50 +46,55 @@
     <div class="ca-palco">
       <div class="ca-esquerda">
         <div class="ca-cena">
-          <canvas id="tela" role="img" aria-label="Bicho de crochê"></canvas>
-          <div class="ca-carrega" id="carrega">Crochetando…</div>
-          <div class="ca-modo" role="group" aria-label="O que o arraste faz">
-            <button class="ca-botao" id="girar" type="button" aria-pressed="true">Girar</button>
-            <button class="ca-botao" id="pintar" type="button" aria-pressed="false">Pintar</button>
+          <canvas id="tela" role="img" aria-label="modelo do amigurumi: arrastar para girar ou pintar"></canvas>
+          <div class="ca-carrega" id="carrega">carregando…</div>
+          <div class="ca-modo" role="group" aria-label="ação ao arrastar">
+            <button class="ca-botao" id="girar" type="button" aria-pressed="true">girar</button>
+            <button class="ca-botao" id="pintar" type="button" aria-pressed="false">pintar</button>
           </div>
         </div>
-        <div class="ca-est"><span id="estado" hidden></span><button class="ca-botao" id="troca" type="button">Ver em 3D</button></div>
+        <div class="ca-est"><span id="estado" hidden></span><button class="ca-botao" id="troca" type="button">ver em 3D</button></div>
         <p class="ca-qual" id="qual" aria-live="polite"></p>
       </div>
 
       <div class="ca-lado">
-        <fieldset><legend>Fio</legend><div class="ca-fios" id="fios"></div></fieldset>
-        <fieldset><legend>Pintar de quanto em quanto</legend>
-          <div class="mg-segmento" role="radiogroup" aria-label="Pintar de quanto em quanto" id="pincel">
-            <label><input type="radio" name="pincel" value="ponto" checked><span>Ponto</span></label>
-            <label><input type="radio" name="pincel" value="carreira"><span>Carreira</span></label>
-            <label><input type="radio" name="pincel" value="peca"><span>Peça toda</span></label>
+        <fieldset><legend>fio</legend><div class="ca-fios" id="fios"></div></fieldset>
+        <fieldset><legend>área pintada</legend>
+          <div class="mg-segmento" role="radiogroup" aria-label="área pintada" id="pincel">
+            <label><input type="radio" name="pincel" value="ponto" checked><span>ponto</span></label>
+            <label><input type="radio" name="pincel" value="carreira"><span>carreira</span></label>
+            <label><input type="radio" name="pincel" value="peca"><span>peça inteira</span></label>
           </div>
-          <label class="mg-check"><input type="checkbox" id="espelho" checked><span>Pintar igual do outro lado</span></label>
-          <div><button class="ca-botao" id="volta" type="button" disabled>Desfazer</button></div>
+          <label class="mg-check"><input type="checkbox" id="espelho" checked><span>pintar também o lado oposto</span></label>
+          <div class="ca-passos"><button class="ca-botao" id="volta" type="button" title="desfazer (Ctrl+Z)" disabled>desfazer</button><button class="ca-botao" id="refaz" type="button" title="refazer (Ctrl+Shift+Z)" disabled>refazer</button></div>
         </fieldset>
-        <fieldset id="olhosCaixa"><legend>Olhos</legend>
-          <label class="mg-check"><input type="checkbox" id="branquinho"><span>Branquinho no canto</span></label>
-          <label class="mg-check"><input type="checkbox" id="castanho"><span>Olho castanho</span></label>
+        <fieldset id="olhosCaixa"><legend>olhos</legend>
+          <label class="mg-check"><input type="checkbox" id="branquinho"><span>contorno branco no canto</span></label>
+          <label class="mg-check"><input type="checkbox" id="castanho"><span>olhos castanhos</span></label>
         </fieldset>
       </div>
     </div>
 
     <!-- ===================== PEÇA POR PEÇA ===================== -->
     <section class="ca-pecas" aria-labelledby="pecasTitulo">
-      <h2 id="pecasTitulo">Peça por peça</h2>
-      <div class="ca-lista" id="pecas" role="group" aria-label="Peças"></div>
+      <div class="ca-res-topo">
+        <h2 id="pecasTitulo">receita por peça</h2>
+        <button class="mg-botao" id="pdf" type="button">baixar pdf</button>
+      </div>
+      <p class="mg-dica" id="pecasDica">selecionar uma peça para ver o mapa de pontos e as carreiras; o pdf inclui todas as peças</p>
+      <div class="ca-lista" id="pecas" role="group" aria-label="peças"></div>
       <div id="soPeca">
         <p class="ca-faca" id="mapaTxt"></p>
-        <div class="ca-rola"><canvas id="mapa" role="img" aria-label="Mapa de pontos da peça"></canvas></div>
+        <div class="ca-rola"><canvas id="mapa" role="img" aria-label="mapa de pontos da peça"></canvas></div>
         <table class="ca-receita"><tbody id="receita"></tbody></table>
       </div>
     </section>
 
     <details class="mg-sanfona mg-letrinha">
-      <summary>Sobre esta utilidade</summary>
+      <summary>informações técnicas</summary>
       <div class="mg-sanfona-corpo mg-letra-miuda">
-        <p>Biblioteca embutida: three.js r128 (MIT).</p>
+        <p>Os dados abertos e a pintura ficam somente neste navegador. Nada é enviado para servidores.</p>
+        <p>Bibliotecas embutidas: three.js r128 (MIT) e jsPDF (MIT). Fontes do PDF: Nunito e Fredoka (SIL Open Font License).</p>
       </div>
     </details>
   </main>
@@ -101,8 +109,8 @@
       <p id="caixa-texto"></p>
     </div>
     <div class="mg-dialogo-acoes">
-      <button class="mg-botao-sec" value="nao" id="caixa-nao">Cancelar</button>
-      <button class="mg-botao" value="sim" id="caixa-sim">OK</button>
+      <button class="mg-botao-sec" value="nao" id="caixa-nao">cancelar</button>
+      <button class="mg-botao" value="sim" id="caixa-sim">fechar</button>
     </div>
   </form>
 </dialog>

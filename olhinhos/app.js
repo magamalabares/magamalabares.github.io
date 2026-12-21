@@ -15,7 +15,7 @@
 
   // ---------- caixa do app no lugar de alert() e confirm() ----------
   // caixa({ titulo, texto, ok, cancelar }) → Promise<boolean>; sem "cancelar" vira um aviso de um botão só.
-  function caixa({ titulo, texto, ok = "OK", cancelar = null }) {
+  function caixa({ titulo, texto, ok = "ok", cancelar = null }) {
     const d = $("#caixa");
     $("#caixa-titulo").textContent = titulo; $("#caixa-texto").textContent = texto;
     $("#caixa-sim").textContent = ok;
@@ -31,7 +31,7 @@
 
   // ---------- estado ----------
   const STORE = "sinint_olhinhos_v1";
-  const VERSOES = [["normal", "Normal"], ["pastel", "Pastel"], ["metade", "Metade e metade"]];
+  const VERSOES = [["normal", "normal"], ["pastel", "pastel"], ["metade", "metade normal, metade pastel"]];
   const LIB = (window.SININT_LIB || []).map(c => ({ ...c, _id: "lib:" + c.theme + "|" + c.name, _v: 0 }));
   // linha dividida: liga as duas metades aos personagens da biblioteca
   LIB.forEach(c => { if (Array.isArray(c.split)) c._metades = c.split.map(id => LIB.find(x => x._id === "lib:" + id)).filter(Boolean); if (c._metades && c._metades.length !== 2) delete c._metades; });
@@ -174,10 +174,10 @@
       return todos.length ? { ...no, filhos, itens, todos } : null;
     };
     const grupos = [];
-    if (state.custom.length) { const g = filtrar({ titulo: "Meus personagens", chave: "Meus personagens", filhos: [], itens: state.custom }, []); if (g) grupos.push([g, true]); }
+    if (state.custom.length) { const g = filtrar({ titulo: "personagens criados", chave: "Meus personagens", filhos: [], itens: state.custom }, []); if (g) grupos.push([g, true]); }
     arvore().forEach(no => { const g = filtrar(no, []); if (g) grupos.push([g, false]); });
     grupos.forEach(([g, mine]) => lista.append(grupo(g, mine, 0, q)));
-    if (!grupos.length) lista.append(el("p", { class: "vazio", text: "Nenhum personagem encontrado." }));
+    if (!grupos.length) lista.append(el("p", { class: "vazio", text: "nenhum personagem encontrado" }));
   }
   function grupo(no, mine, nivel, q) {
     const items = no.todos, title = no.titulo;
@@ -190,7 +190,7 @@
       el(nivel ? "h4" : "h3", {}, el("span", { text: title }), el("span", { class: "conta", text: ` · ${items.length}` }),
         nSel ? el("span", { class: "nsel", text: nSel === items.length ? "todos" : `${nSel} na folha` }) : null),
       el("button", {
-        type: "button", class: "todos", text: allOn ? "tirar todos" : "selecionar todos", onclick: (e) => {
+        type: "button", class: "todos", text: allOn ? "remover todos" : "selecionar todos", onclick: (e) => {
           e.preventDefault(); e.stopPropagation();
           if (allOn) state.sel = state.sel.filter(s => !items.some(c => c._id === s.id));
           else items.forEach(c => { if (!isSel(c._id)) state.sel.push({ id: c._id, qty: c.qty || 1 }); });
@@ -218,14 +218,14 @@
     const sel = isSel(ch._id);
     const row = el("div", { class: "item" + (sel ? " sel" : ""), role: "checkbox", "aria-checked": String(sel), tabindex: "0", title: ch.theme || "" },
       el("span", { class: "check", "aria-hidden": "true", text: sel ? "✓" : "" }), miniEyes(ch),
-      el("span", { class: "nome" }, ch.name, ch._editado ? el("span", { class: "editado", title: "Editado por você", text: "editado" }) : null),
-      ch._metades ? null : el("button", { class: "acao", type: "button", text: "editar", "aria-label": "Editar " + ch.name, onclick: (e) => { e.stopPropagation(); openEditor(ch); } }),
-      mine || ch._metades ? null : el("button", { class: "acao", type: "button", text: "copiar", "aria-label": "Copiar " + ch.name + " para Meus personagens", onclick: (e) => { e.stopPropagation(); openEditor(ch, true); } }),
-      ch._editado ? el("button", { class: "acao", type: "button", text: "↺", title: "Restaurar padrão", "aria-label": "Restaurar padrão de " + ch.name, onclick: (e) => { e.stopPropagation(); restaurar(ch._id); } }) : null,
+      el("span", { class: "nome" }, ch.name, ch._editado ? el("span", { class: "editado", title: "personagem alterado", text: "editado" }) : null),
+      ch._metades ? null : el("button", { class: "acao", type: "button", text: "editar", "aria-label": "editar " + ch.name, onclick: (e) => { e.stopPropagation(); openEditor(ch); } }),
+      mine || ch._metades ? null : el("button", { class: "acao", type: "button", text: "duplicar", "aria-label": "duplicar " + ch.name, onclick: (e) => { e.stopPropagation(); openEditor(ch, true); } }),
+      ch._editado ? el("button", { class: "acao", type: "button", text: "↺", title: "restaurar o original", "aria-label": "restaurar o original de " + ch.name, onclick: (e) => { e.stopPropagation(); restaurar(ch._id); } }) : null,
       mine ? el("button", {
-        class: "acao", type: "button", text: "excluir", "aria-label": "Excluir " + ch.name, onclick: async (e) => {
+        class: "acao", type: "button", text: "excluir", "aria-label": "excluir " + ch.name, onclick: async (e) => {
           e.stopPropagation();
-          if (!await caixa({ titulo: `Excluir ${ch.name}?`, texto: "O personagem sai de “Meus personagens” neste navegador.", ok: "Excluir", cancelar: "Cancelar" })) return;
+          if (!await caixa({ titulo: `excluir ${ch.name}?`, texto: "o personagem será excluído deste navegador", ok: "excluir", cancelar: "cancelar" })) return;
           state.custom = state.custom.filter(c => c._id !== ch._id); state.sel = state.sel.filter(s => s.id !== ch._id);
           save(); renderList(); renderSelected(); schedulePreview(); fillThemes();
         }
@@ -242,15 +242,15 @@
     state.sel.forEach(s => {
       const ch = byId(s.id); if (!ch || oculto(ch)) return;
       const v = versaoDe(s);
-      const versao = el("select", { class: "chip-versao", title: "Versão dos olhos", "aria-label": "Versão dos olhos de " + ch.name },
+      const versao = el("select", { class: "chip-versao", title: "versão dos olhos", "aria-label": "versão dos olhos de " + ch.name },
         ...VERSOES.map(([valor, texto]) => el("option", { value: valor, text: texto })));
       versao.value = v;
       versao.addEventListener("change", () => { s.versao = versao.value; save(); renderSelected(); schedulePreview(); });
       box.append(el("span", { class: "chip", style: `background:${bandCss(v === "pastel" ? O.faixaPastel(ch.band) : ch.band)}` }, ch.name, versao,
-        el("button", { type: "button", title: "Quantidade de olhinhos", text: s.qty === 2 ? "2×" : "1×", onclick: () => { s.qty = s.qty === 2 ? 1 : 2; save(); renderSelected(); schedulePreview(); } }),
-        el("button", { type: "button", "aria-label": "Remover " + ch.name, text: "✕", onclick: () => toggle(s.id) })));
+        el("button", { type: "button", title: "quantidade de olhos: normal (1×) ou dobro (2×)", text: s.qty === 2 ? "2×" : "1×", onclick: () => { s.qty = s.qty === 2 ? 1 : 2; save(); renderSelected(); schedulePreview(); } }),
+        el("button", { type: "button", "aria-label": "remover " + ch.name, text: "✕", onclick: () => toggle(s.id) })));
     });
-    const vazio = !selectedChars().length;
+    const vazio = !selectedChars().length; $("#motivo").hidden = !vazio;
     ["#btn-pdf", "#btn-png", "#btn-lab"].forEach(id => { $(id).disabled = vazio; });
   }
 
@@ -265,7 +265,7 @@
     $("#vazio").hidden = !!pages.length; cv.hidden = !pages.length;
     if (!pages.length) { $("#pag-info").textContent = "—"; return; }
     pageIdx = Math.max(0, Math.min(pageIdx, pages.length - 1));
-    $("#pag-info").textContent = `Folha ${pageIdx + 1} de ${pages.length}`;
+    $("#pag-info").textContent = `folha ${pageIdx + 1} de ${pages.length}`;
     $("#prev").disabled = pageIdx === 0; $("#next").disabled = pageIdx === pages.length - 1;
     const w = cv.parentElement.clientWidth - 24, scale = Math.max(1.5, (w * (window.devicePixelRatio || 1)) / O.W);
     O.drawPreview(cv, pages[pageIdx], Math.min(scale, 8));
@@ -300,15 +300,15 @@
     const chars = selectedChars(); if (!chars.length || gerando) return;
     gerando = true; const old = btn.textContent;
     ["#btn-pdf", "#btn-png", "#btn-lab"].forEach(id => { $(id).disabled = true; });
-    btn.textContent = "Gerando…";
-    try { await tarefa(chars, (i, n) => { btn.textContent = `Gerando folha ${i} de ${n}…`; }); }
+    btn.textContent = "gerando…";
+    try { await tarefa(chars, (i, n) => { btn.textContent = `gerando folha ${i} de ${n}…`; }); }
     catch (e) { console.error(e); avisar(...erro(e)); }
     finally { btn.textContent = old; gerando = false; renderSelected(); }
   }
   const makePDF = () => gerar($("#btn-pdf"), async (chars, prog) => {
     const doc = await O.buildPDF(chars, opts(), prog);
     doc.save(nomeBase(chars) + ".pdf");
-  }, () => ["Não deu para gerar o PDF", "Tente de novo. Se continuar, recarregue a página."]);
+  }, () => ["não foi possível gerar o PDF", "Tentar novamente. Se o erro continuar, recarregar a página."]);
   // formato "png": A4 a 600 DPI; "lab": 21 × 30 cm a 600 DPI em JPEG
   const makeImagens = formato => gerar($(formato === "lab" ? "#btn-lab" : "#btn-png"), async (chars, prog) => {
     const folhas = await O.buildImagens(chars, opts(), formato, prog);
@@ -319,59 +319,59 @@
     folhas.forEach((dados, i) => zip.file(`${base}_folha_${String(i + 1).padStart(2, "0")}.${ext}`, dados));
     baixarArquivo(await zip.generateAsync({ type: "blob", compression: "STORE" }), `${base}.zip`);
   }, e => /JSZip/.test(e.message)
-    ? ["Não deu para juntar as folhas", "O .zip precisa de internet para carregar na primeira vez. Confira a conexão e tente de novo."]
-    : ["Não deu para gerar as imagens", "As folhas a 600 DPI são grandes e alguns celulares não aguentam. Tente de novo ou use um computador."]);
+    ? ["não foi possível gerar o arquivo .zip", "O primeiro uso do .zip requer conexão com a internet. Verificar a conexão e tentar novamente."]
+    : ["não foi possível gerar as imagens", "As folhas a 600 DPI exigem mais memória do que alguns celulares têm. Tentar novamente ou usar um computador."]);
 
   // ---------- editor ----------
   const EFFECTS = [
-    { key: "cres", label: "Meia-lua clara na base", def: d => ({ color: d.colors[d.colors.length - 1], a: .55, h: .34 }),
-      params: [["color", "Cor"], ["a", "Intensidade", 0, 1, .05], ["h", "Altura", .1, .5, .01]] },
-    { key: "top", label: "Sombra suave no topo", def: d => ({ color: d.colors[0], a: .2, f: .2 }),
-      params: [["color", "Cor"], ["a", "Intensidade", 0, .6, .02], ["f", "Tamanho", .08, .4, .01]] },
-    { key: "glow", label: "Brilho esfumado no centro", def: d => ({ color: d.colors[Math.floor(d.colors.length / 2)], peak: .45, size: .62, oy: 0 }), list: true,
-      params: [["color", "Cor"], ["peak", "Intensidade", 0, .8, .02], ["size", "Tamanho", .3, 1, .02], ["oy", "Altura (− desce, + sobe)", -.5, .5, .02]] },
-    { key: "mist", label: "Névoa nas bordas", def: () => ({ color: "#1A1030", peak: .6, from: 30, to: 150 }),
-      params: [["color", "Cor"], ["peak", "Intensidade", 0, 1, .02], ["from", "De (graus)", 0, 360, 5], ["to", "Até (graus)", 0, 360, 5]] },
-    { key: "rim", label: "Borda escura esfumada", def: d => ({ color: d.colors[0], peak: .35, w: .12 }),
-      params: [["color", "Cor"], ["peak", "Intensidade", 0, .9, .02], ["w", "Largura", .05, .3, .01]] },
-    { key: "octo", label: "Anéis octogonais suaves", def: d => ({ color: d.colors[0], peak: .22, rings: [.48, .72] }),
-      params: [["color", "Cor"], ["peak", "Intensidade", 0, .6, .02]] },
-    { key: "gwen", label: "Estrelas esfumadas (Gwen: escura num olho, rosa no outro)", def: () => true, params: [] },
-    { key: "arc", label: "Arco no topo", def: d => ({ color: d.colors[0], base: d.colors[Math.min(2, d.colors.length - 1)], off: .3, soft: .35 }),
-      params: [["color", "Cor do arco"], ["base", "Cor de base"], ["off", "Posição", -.3, 1, .02], ["soft", "Suavidade", .1, 1, .02]] },
+    { key: "cres", label: "meia-lua clara na base", def: d => ({ color: d.colors[d.colors.length - 1], a: .55, h: .34 }),
+      params: [["color", "cor"], ["a", "intensidade", 0, 1, .05], ["h", "altura", .1, .5, .01]] },
+    { key: "top", label: "sombra no topo", def: d => ({ color: d.colors[0], a: .2, f: .2 }),
+      params: [["color", "cor"], ["a", "intensidade", 0, .6, .02], ["f", "tamanho", .08, .4, .01]] },
+    { key: "glow", label: "brilho no centro", def: d => ({ color: d.colors[Math.floor(d.colors.length / 2)], peak: .45, size: .62, oy: 0 }), list: true,
+      params: [["color", "cor"], ["peak", "intensidade", 0, .8, .02], ["size", "tamanho", .3, 1, .02], ["oy", "altura (− desce, + sobe)", -.5, .5, .02]] },
+    { key: "mist", label: "névoa nas bordas", def: () => ({ color: "#1A1030", peak: .6, from: 30, to: 150 }),
+      params: [["color", "cor"], ["peak", "intensidade", 0, 1, .02], ["from", "de (graus)", 0, 360, 5], ["to", "até (graus)", 0, 360, 5]] },
+    { key: "rim", label: "borda escura", def: d => ({ color: d.colors[0], peak: .35, w: .12 }),
+      params: [["color", "cor"], ["peak", "intensidade", 0, .9, .02], ["w", "largura", .05, .3, .01]] },
+    { key: "octo", label: "anéis octogonais", def: d => ({ color: d.colors[0], peak: .22, rings: [.48, .72] }),
+      params: [["color", "cor"], ["peak", "intensidade", 0, .6, .02]] },
+    { key: "gwen", label: "estrelas (escura em um olho, rosa no outro)", def: () => true, params: [] },
+    { key: "arc", label: "arco no topo", def: d => ({ color: d.colors[0], base: d.colors[Math.min(2, d.colors.length - 1)], off: .3, soft: .35 }),
+      params: [["color", "cor do arco"], ["base", "cor de base"], ["off", "posição", -.3, 1, .02], ["soft", "suavidade", .1, 1, .02]] },
   ];
 
   // Motivos (camadas em olhos.js › FORMAS). Cada um com cor, intensidade, tamanho e desfoque.
-  // tam: [chave, mín, máx, passo] do controle "Tamanho"; os valores padrão vêm dos olhos da biblioteca.
+  // tam: [chave, mín, máx, passo] do controle "tamanho"; os valores padrão vêm dos olhos da biblioteca.
   const ESC = ["esc", .3, 1.8, .02];
   const MOTIVOS = {
-    estrela: { nome: "Estrela", tam: ESC, def: { cor: "#0A1E5A", pico: .7, desf: .04, R: .38, y: -.02 } },
-    coracao: { nome: "Coração", tam: ESC, def: { cor: "#FFE2F0", pico: .75, desf: .05, R: .4 } },
-    chamas: { nome: "Chamas", tam: ESC, def: { cor: "#FF8A3A", pico: .45, desf: .07, base: 1.95, itens: [[-.5, .5, .2, -.2], [-.05, .8, .26, .06], [.48, .52, .2, .2]] } },
-    raios: { nome: "Raios (linhas)", tam: ESC, def: { cor: "#FFB0CC", pico: .35, desf: .05, n: 12, r0: .12, r1: .5, w: .035, rot: 15 } },
-    sol: { nome: "Sol (raios pontudos)", tam: ESC, def: { cor: "#FFD23A", pico: .85, desf: .02, n: 12, longo: .78, curto: .5, base: .1 } },
-    aneis: { nome: "Anéis octogonais", tam: ESC, def: { cor: "#14280A", pico: .3, desf: .03, k: 8, fr: [.4, .68, .92], w: .03, rot: 22.5 } },
-    ondas: { nome: "Ondas", tam: ESC, def: { cor: "#CCEEFF", pico: .55, desf: .025, ys: [.55, .85, 1.15, 1.45], amp: .07, freq: 3.4, fase2: 1.1, passo: 1, w: .035 } },
-    faixas: { nome: "Névoa em faixas", tam: ESC, def: { cor: "#B080FF", pico: .45, desf: .07, y0: .62, amp: .08, freq: 3, fase2: .8, alt: .14 } },
-    redemoinho: { nome: "Redemoinho", tam: ESC, def: { cor: "#1A1426", pico: .3, desf: .02, n: 8, passo: .1, dx: .03, sx: 1.05, sy: .92, w: .02, esp: true } },
-    escamas: { nome: "Escamas", tam: ESC, def: { cor: "#FFF0B0", pico: .28, desf: .012, s: .22, w: .016 } },
-    hachuras: { nome: "Hachuras", tam: ESC, def: { cor: "#0A3A40", pico: .32, desf: .02, n: 7, passo: .075, larg: .55, div: 8.2, w: .022 } },
-    rachaduras: { nome: "Rachaduras", tam: ESC, def: { cor: "#6E6478", pico: .3, desf: .02, w: .018, esp: true, linhas: [[[0, 0], [-.35, .3], [-.5, .7]], [[0, 0], [.4, .25], [.75, .2]], [[0, 0], [.15, -.45], [.05, -.85]], [[-.35, .3], [-.75, .15]], [[.15, -.45], [.55, -.6]]] } },
-    nuvens: { nome: "Nuvens", tam: ESC, def: { cor: "#FFFFFF", pico: .7, desf: .045, esp: true } },
-    lua: { nome: "Lua", tam: ESC, def: { cor: "#F2F0FF", pico: .85, desf: .02, esp: true } },
-    petalas: { nome: "Pétalas", tam: ESC, def: { cor: "#FFF0F6", pico: .7, desf: .025, L: .2, W: .12, esp: true, itens: [[-.35, .35, 30, 1], [.4, .2, -40, .85], [-.05, -.15, 75, .95], [.45, -.45, 10, .7], [-.5, -.4, -60, .75], [.1, .6, 120, .6]] } },
-    kanji: { nome: "Kanji", tam: ESC, def: { cor: "#2A1004", pico: .85, desf: .006, textos: ["上弦", "壱"], tams: [.5, .62] } },
-    brilhinhos: { nome: "Brilhinhos", tam: ["tam", .02, .2, .005], def: { cor: "#FFFFFF", pico: .7, desf: .012, tam: .07, pts: O.SPARK.slice(0, 3), esp: true } },
-    pontinhos: { nome: "Pontinhos", tam: ["tam", .01, .08, .002], def: { cor: "#FFFFFF", pico: .6, desf: .015, tam: .03, pts: O.GALAXY_DOTS, esp: true } },
-    brilho: { nome: "Brilho gaussiano", tam: ["tam", .1, 1.5, .02], semDesf: true, def: { cor: "#FFFFFF", pico: .4, tam: .6, x: 0, y: 0 } },
-    fenda: { nome: "Fenda (olho de gato)", tam: ESC, def: { cor: "#03302A", pico: .6, desf: .06, larg: .1, y0: .18, y1: 1.82 } },
-    liquido: { nome: "Líquido (mel)", tam: ESC, def: { cor: "#FFD878", pico: .5, desf: .05, y0: 1.05, amp: .06, freq: 4.2, fase2: 1.2 } },
-    gotas: { nome: "Gotas escorrendo", tam: ESC, def: { cor: "#3A1202", pico: .32, desf: .05, esp: true, itens: [[-.45, .5, .13], [-.05, .72, .16], [.38, .42, .12]] } },
-    setores: { nome: "Setores arco-íris", semCor: true, semDesf: true, def: { pico: .85, esp: true } },
-    meialua: { nome: "Meia-lua (camada)", tam: ["h", .1, .6, .01], def: { cor: "#FFFFFF", pico: .4, h: .34 } },
-    sombra: { nome: "Sombra no topo (camada)", tam: ["f", .05, .5, .01], def: { cor: "#1A1A2A", pico: .35, f: .22 } },
-    borda: { nome: "Borda escura (camada)", tam: ["w", .03, .3, .01], semDesf: true, def: { cor: "#1A0204", pico: .3, w: .1 } },
-    forma: { nome: "Forma", tam: ESC, interno: true, def: {} },
+    estrela: { nome: "estrela", tam: ESC, def: { cor: "#0A1E5A", pico: .7, desf: .04, R: .38, y: -.02 } },
+    coracao: { nome: "coração", tam: ESC, def: { cor: "#FFE2F0", pico: .75, desf: .05, R: .4 } },
+    chamas: { nome: "chamas", tam: ESC, def: { cor: "#FF8A3A", pico: .45, desf: .07, base: 1.95, itens: [[-.5, .5, .2, -.2], [-.05, .8, .26, .06], [.48, .52, .2, .2]] } },
+    raios: { nome: "raios (linhas)", tam: ESC, def: { cor: "#FFB0CC", pico: .35, desf: .05, n: 12, r0: .12, r1: .5, w: .035, rot: 15 } },
+    sol: { nome: "sol (raios pontudos)", tam: ESC, def: { cor: "#FFD23A", pico: .85, desf: .02, n: 12, longo: .78, curto: .5, base: .1 } },
+    aneis: { nome: "anéis octogonais", tam: ESC, def: { cor: "#14280A", pico: .3, desf: .03, k: 8, fr: [.4, .68, .92], w: .03, rot: 22.5 } },
+    ondas: { nome: "ondas", tam: ESC, def: { cor: "#CCEEFF", pico: .55, desf: .025, ys: [.55, .85, 1.15, 1.45], amp: .07, freq: 3.4, fase2: 1.1, passo: 1, w: .035 } },
+    faixas: { nome: "névoa em faixas", tam: ESC, def: { cor: "#B080FF", pico: .45, desf: .07, y0: .62, amp: .08, freq: 3, fase2: .8, alt: .14 } },
+    redemoinho: { nome: "redemoinho", tam: ESC, def: { cor: "#1A1426", pico: .3, desf: .02, n: 8, passo: .1, dx: .03, sx: 1.05, sy: .92, w: .02, esp: true } },
+    escamas: { nome: "escamas", tam: ESC, def: { cor: "#FFF0B0", pico: .28, desf: .012, s: .22, w: .016 } },
+    hachuras: { nome: "hachuras", tam: ESC, def: { cor: "#0A3A40", pico: .32, desf: .02, n: 7, passo: .075, larg: .55, div: 8.2, w: .022 } },
+    rachaduras: { nome: "rachaduras", tam: ESC, def: { cor: "#6E6478", pico: .3, desf: .02, w: .018, esp: true, linhas: [[[0, 0], [-.35, .3], [-.5, .7]], [[0, 0], [.4, .25], [.75, .2]], [[0, 0], [.15, -.45], [.05, -.85]], [[-.35, .3], [-.75, .15]], [[.15, -.45], [.55, -.6]]] } },
+    nuvens: { nome: "nuvens", tam: ESC, def: { cor: "#FFFFFF", pico: .7, desf: .045, esp: true } },
+    lua: { nome: "lua", tam: ESC, def: { cor: "#F2F0FF", pico: .85, desf: .02, esp: true } },
+    petalas: { nome: "pétalas", tam: ESC, def: { cor: "#FFF0F6", pico: .7, desf: .025, L: .2, W: .12, esp: true, itens: [[-.35, .35, 30, 1], [.4, .2, -40, .85], [-.05, -.15, 75, .95], [.45, -.45, 10, .7], [-.5, -.4, -60, .75], [.1, .6, 120, .6]] } },
+    kanji: { nome: "kanji", tam: ESC, def: { cor: "#2A1004", pico: .85, desf: .006, textos: ["上弦", "壱"], tams: [.5, .62] } },
+    brilhinhos: { nome: "brilhos", tam: ["tam", .02, .2, .005], def: { cor: "#FFFFFF", pico: .7, desf: .012, tam: .07, pts: O.SPARK.slice(0, 3), esp: true } },
+    pontinhos: { nome: "pontos", tam: ["tam", .01, .08, .002], def: { cor: "#FFFFFF", pico: .6, desf: .015, tam: .03, pts: O.GALAXY_DOTS, esp: true } },
+    brilho: { nome: "brilho gaussiano", tam: ["tam", .1, 1.5, .02], semDesf: true, def: { cor: "#FFFFFF", pico: .4, tam: .6, x: 0, y: 0 } },
+    fenda: { nome: "fenda (olho de gato)", tam: ESC, def: { cor: "#03302A", pico: .6, desf: .06, larg: .1, y0: .18, y1: 1.82 } },
+    liquido: { nome: "líquido", tam: ESC, def: { cor: "#FFD878", pico: .5, desf: .05, y0: 1.05, amp: .06, freq: 4.2, fase2: 1.2 } },
+    gotas: { nome: "gotas", tam: ESC, def: { cor: "#3A1202", pico: .32, desf: .05, esp: true, itens: [[-.45, .5, .13], [-.05, .72, .16], [.38, .42, .12]] } },
+    setores: { nome: "setores arco-íris", semCor: true, semDesf: true, def: { pico: .85, esp: true } },
+    meialua: { nome: "meia-lua (camada)", tam: ["h", .1, .6, .01], def: { cor: "#FFFFFF", pico: .4, h: .34 } },
+    sombra: { nome: "sombra no topo (camada)", tam: ["f", .05, .5, .01], def: { cor: "#1A1A2A", pico: .35, f: .22 } },
+    borda: { nome: "borda escura (camada)", tam: ["w", .03, .3, .01], semDesf: true, def: { cor: "#1A0204", pico: .3, w: .1 } },
+    forma: { nome: "forma", tam: ESC, interno: true, def: {} },
   };
   const DESF_PADRAO = { meialua: .12, sombra: .12, brilhinhos: .012, pontinhos: .015, kanji: .006 };
 
@@ -399,8 +399,8 @@
     link = { top: !!draft.fx.top && draft.fx.top.color === draft.colors[0],
       cres: !!draft.fx.cres && draft.fx.cres.color === draft.colors[last],
       band: !ch || draft.band === draft.colors[mid] };
-    $("#ed-titulo").textContent = editing ? `Editar ${ch.name}` : ch ? `Cópia de ${ch.name}` : "Novo personagem";
-    $("#ed-salvar").textContent = editing ? "Salvar alterações" : "Salvar em meus personagens";
+    $("#ed-titulo").textContent = editing ? `editar ${ch.name}` : ch ? `cópia de ${ch.name}` : "novo personagem";
+    $("#ed-salvar").textContent = editing ? "salvar alterações" : "salvar personagem";
     $("#ed-nome").value = draft.name; $("#ed-tema").value = draft.theme || ""; fillThemes();
     $("#ed-faixa-cor").value = draft.band.split("|")[0].toLowerCase();
     document.querySelectorAll('input[name="ed-qty"]').forEach(r => r.checked = Number(r.value) === (draft.qty || 1));
@@ -425,14 +425,14 @@
     const C = "colors" + suf, S = "stops" + suf;
     if (!Array.isArray(draft[C])) return;
     draft[C].forEach((c, i) => {
-      const color = el("input", { type: "color", value: c.toLowerCase(), "aria-label": `Cor ${i + 1}` });
-      const hex = el("input", { type: "text", value: c.toUpperCase(), maxlength: "7", "aria-label": `Código da cor ${i + 1}` });
-      const pos = el("input", { type: "number", min: "0", max: "100", step: "0.5", value: String(draft[S][i]), "aria-label": `Posição da cor ${i + 1} em %` });
+      const color = el("input", { type: "color", value: c.toLowerCase(), "aria-label": `cor ${i + 1}` });
+      const hex = el("input", { type: "text", value: c.toUpperCase(), maxlength: "7", "aria-label": `código da cor ${i + 1}` });
+      const pos = el("input", { type: "number", min: "0", max: "100", step: "0.5", value: String(draft[S][i]), "aria-label": `posição da cor ${i + 1} em %` });
       color.addEventListener("input", () => { draft[C][i] = color.value.toUpperCase(); hex.value = draft[C][i]; if (!suf) syncLinked(false); updateEditorPreview(); });
       color.addEventListener("change", () => { if (!suf) { syncLinked(true); buildFaixaTopo(); } });
       hex.addEventListener("input", () => { const v = hex.value.trim(); if (/^#?[0-9a-f]{6}$/i.test(v)) { draft[C][i] = ("#" + v.replace("#", "")).toUpperCase(); color.value = draft[C][i].toLowerCase(); if (!suf) syncLinked(true); updateEditorPreview(); } });
       pos.addEventListener("input", () => { const v = parseFloat(pos.value); if (!isNaN(v)) { draft[S][i] = Math.max(0, Math.min(100, v)); if (!suf) buildFaixaTopo(); updateEditorPreview(); } });
-      const rm = el("button", { class: "rm", type: "button", "aria-label": `Remover cor ${i + 1}`, text: "✕", onclick: () => { if (draft[C].length <= 2) return; draft[C].splice(i, 1); draft[S].splice(i, 1); if (!suf) syncLinked(true); buildStops(suf); buildFaixaTopo(); updateEditorPreview(); } });
+      const rm = el("button", { class: "rm", type: "button", "aria-label": `remover a cor ${i + 1}`, text: "✕", onclick: () => { if (draft[C].length <= 2) return; draft[C].splice(i, 1); draft[S].splice(i, 1); if (!suf) syncLinked(true); buildStops(suf); buildFaixaTopo(); updateEditorPreview(); } });
       box.append(el("div", { class: "cor-linha" }, color, hex, el("label", { class: "param" }, pos), rm));
     });
   }
@@ -506,7 +506,7 @@
     const box = $("#ed-galeria"); box.textContent = "";
     Object.entries(MOTIVOS).filter(([, M]) => !M.interno).forEach(([t, M]) => {
       const img = el("img", { src: previaMotif({ t, ...clone(M.def) }, 112).toDataURL(), alt: "", width: "56", height: "56" });
-      box.append(el("button", { type: "button", class: "ol-motif", "aria-label": "Adicionar motif " + M.nome, title: M.nome, onclick: () => addMotivo(t) }, img, el("span", { text: M.nome })));
+      box.append(el("button", { type: "button", class: "ol-motif", "aria-label": "adicionar desenho: " + M.nome, title: M.nome, onclick: () => addMotivo(t) }, img, el("span", { text: M.nome })));
     });
   }
   let miniCamadas = [];
@@ -525,39 +525,39 @@
   function buildCamadas() {
     const box = $("#ed-camadas"); box.textContent = ""; miniCamadas = [];
     const visiveis = draft.camadas.map((L, i) => [L, i]).filter(([L]) => L.t !== "estrias");
-    if (!visiveis.length) box.append(el("p", { class: "ol-dica", text: "Nenhum motif ainda. Clique numa prévia abaixo para adicionar." }));
+    if (!visiveis.length) box.append(el("p", { class: "ol-dica", text: "nenhum desenho adicionado" }));
     visiveis.forEach(([L, i], pos) => {
       const M = MOTIVOS[L.t] || { nome: L.t, tam: ESC };
       const mini = el("canvas", { class: "camada-mini", width: "112", height: "112", "aria-hidden": "true" });
       miniCamadas.push([mini, L]);
       const cab = el("div", { class: "camada-cab" }, el("span", { class: "camada-nome" }, mini, el("b", { text: M.nome })),
         el("span", { class: "camada-acoes" },
-          botao("↑", "Subir " + M.nome, pos === 0, () => mover(i, -1)),
-          botao("↓", "Descer " + M.nome, pos === visiveis.length - 1, () => mover(i, 1)),
-          botao("✕", "Remover " + M.nome, false, () => { draft.camadas.splice(i, 1); buildCamadas(); updateEditorPreview(); })));
+          botao("↑", "mover para cima: " + M.nome, pos === 0, () => mover(i, -1)),
+          botao("↓", "mover para baixo: " + M.nome, pos === visiveis.length - 1, () => mover(i, 1)),
+          botao("✕", "remover: " + M.nome, false, () => { draft.camadas.splice(i, 1); buildCamadas(); updateEditorPreview(); })));
       const params = el("div", { class: "params" });
       if (!M.semCor) {
         const cor = el("input", { type: "color", value: (L.cor || "#FFFFFF").toLowerCase() });
         cor.addEventListener("input", () => { L.cor = cor.value.toUpperCase(); updateEditorPreview(); });
-        params.append(el("label", { class: "param" }, "Cor", cor));
+        params.append(el("label", { class: "param" }, "cor", cor));
       }
-      params.append(slider("Intensidade", L.pico ?? .5, 0, 1, .01, v => L.pico = v));
-      if (M.tam) { const [k, mn, mx, st] = M.tam; params.append(slider("Tamanho", L[k] ?? (k === "esc" ? 1 : mn), mn, mx, st, v => L[k] = v)); }
-      if (!M.semDesf) params.append(slider("Desfoque", L.desf ?? DESF_PADRAO[L.t] ?? .03, 0, .15, .002, v => L.desf = v));
-      if (L.t === "brilho") params.append(slider("Altura (− desce, + sobe)", L.y || 0, -.6, .6, .02, v => L.y = v));
+      params.append(slider("intensidade", L.pico ?? .5, 0, 1, .01, v => L.pico = v));
+      if (M.tam) { const [k, mn, mx, st] = M.tam; params.append(slider("tamanho", L[k] ?? (k === "esc" ? 1 : mn), mn, mx, st, v => L[k] = v)); }
+      if (!M.semDesf) params.append(slider("desfoque", L.desf ?? DESF_PADRAO[L.t] ?? .03, 0, .15, .002, v => L.desf = v));
+      if (L.t === "brilho") params.append(slider("altura (− desce, + sobe)", L.y || 0, -.6, .6, .02, v => L.y = v));
       if (L.t === "kanji") {
         ["olho esquerdo", "olho direito"].forEach((rot, s) => {
-          const t = el("input", { type: "text", value: (L.textos || [])[s] || "", maxlength: "4", "aria-label": "Kanji do " + rot });
+          const t = el("input", { type: "text", value: (L.textos || [])[s] || "", maxlength: "4", "aria-label": "kanji do " + rot });
           t.addEventListener("input", () => { L.textos = L.textos || ["", ""]; L.textos[s] = t.value.trim(); updateEditorPreview(); });
-          params.append(el("label", { class: "param" }, "Kanji · " + rot, t));
+          params.append(el("label", { class: "param" }, "kanji: " + rot, t));
         });
       }
       if (diferentes()) {
-        const sel = el("select", { class: "mg-select ol-lado", "aria-label": "Em qual olho" },
-          el("option", { value: "", text: "Nos dois olhos" }), el("option", { value: "e", text: "Só no olho esquerdo" }), el("option", { value: "d", text: "Só no olho direito" }));
+        const sel = el("select", { class: "mg-select ol-lado", "aria-label": "olho que recebe o desenho" },
+          el("option", { value: "", text: "os dois olhos" }), el("option", { value: "e", text: "somente o esquerdo" }), el("option", { value: "d", text: "somente o direito" }));
         sel.value = L.lado || "";
         sel.addEventListener("change", () => { if (sel.value) L.lado = sel.value; else delete L.lado; updateEditorPreview(); });
-        params.append(el("label", { class: "param" }, "Em qual olho", sel));
+        params.append(el("label", { class: "param" }, "olho que recebe o desenho", sel));
       }
       box.append(el("div", { class: "camada" }, cab, params));
     });
@@ -603,14 +603,14 @@
   let galeriaTimer = 0;
   function saveEditor() {
     const name = $("#ed-nome").value.trim().toUpperCase();
-    if (!name) { $("#ed-erro").textContent = "Dê um nome ao personagem."; $("#ed-nome").focus(); return; }
+    if (!name) { $("#ed-erro").textContent = "informar o nome do personagem"; $("#ed-nome").focus(); return; }
     draft.name = name;
     if (!(editing && editing.startsWith("lib:"))) draft.theme = $("#ed-tema").value.trim() || "Meus personagens";
     draft.qty = Number((document.querySelector('input[name="ed-qty"]:checked') || {}).value || 1);
     const tom = Number((document.querySelector('input[name="ed-tom"]:checked') || {}).value || 1);
     if (tom < 1) draft.tom = .5; else delete draft.tom;
     if ($("#ed-espelhar").checked) delete draft.espelhar; else draft.espelhar = false;
-    if (!validChar(draft)) { $("#ed-erro").textContent = "Confira as cores: use códigos como #A1B2C3 e posições entre 0 e 100."; return; }
+    if (!validChar(draft)) { $("#ed-erro").textContent = "há uma cor inválida: usar códigos no formato #A1B2C3 e posições entre 0 e 100"; return; }
     const final = clone(draft); if (!final.camadas.length) delete final.camadas;
     if (editing && editing.startsWith("lib:")) {
       final.theme = ORIGINAL.get(editing).theme;
@@ -629,7 +629,7 @@
   // volta um personagem da biblioteca ao original
   async function restaurar(id) {
     const ch = byId(id);
-    if (!await caixa({ titulo: `Restaurar ${ORIGINAL.get(id).name}?`, texto: "As suas alterações neste personagem serão apagadas e ele volta a ser como veio na biblioteca.", ok: "Restaurar", cancelar: "Cancelar" })) return false;
+    if (!await caixa({ titulo: `restaurar ${ORIGINAL.get(id).name}?`, texto: "as alterações feitas neste personagem serão excluídas", ok: "restaurar", cancelar: "cancelar" })) return false;
     delete state.editados[id]; aplicarEdicao(id);
     save(); renderList(); renderSelected(); schedulePreview();
     return !!ch;
@@ -646,10 +646,10 @@
 
   // ---------- exportar / importar ----------
   function exportCustom() {
-    if (!state.custom.length) { avisar("Nada para exportar", "Você ainda não criou personagens."); return; }
+    if (!state.custom.length) { avisar("não há personagens para exportar", "a exportação inclui somente os personagens criados nesta página"); return; }
     const data = state.custom.map(c => { const { _id, _v, ...rest } = c; return rest; });
     const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
-    const a = el("a", { href: URL.createObjectURL(blob), download: "meus_olhinhos.json" });
+    const a = el("a", { href: URL.createObjectURL(blob), download: "personagens_criados.json" });
     document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   function importCustom(file) {
@@ -669,9 +669,9 @@
           state.custom.push({ ...clean, _id: "meu:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), _v: 0 }); n++;
         });
         save(); renderList(); fillThemes();
-        if (n) avisar("Importado", n === 1 ? "1 personagem foi para “Meus personagens”." : `${n} personagens foram para “Meus personagens”.`);
-        else avisar("Nada importado", "Nenhum personagem válido no arquivo.");
-      } catch (e) { avisar("Arquivo inválido", "Use um arquivo .json exportado por este gerador."); }
+        if (n) avisar("importação concluída", n === 1 ? "1 personagem importado" : `${n} personagens importados`);
+        else avisar("nenhum personagem importado", "o arquivo não contém personagens válidos");
+      } catch (e) { avisar("arquivo inválido", "selecionar um arquivo .json exportado por esta página"); }
     };
     r.readAsText(file);
   }

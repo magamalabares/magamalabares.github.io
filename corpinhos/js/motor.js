@@ -16,18 +16,18 @@ function ler(txt){
         if(g.so!=null)continue; /* "(24)" e so o total */
         if(tk[i]==='x'&&/^\d+$/.test(tk[i+1])){v=+tk[i+1];i+=2}
         else if(/^\d+$/.test(tk[i])&&tk[i+1]==='x'){v=+tk[i];i+=2}
-        if(v>200)throw Error('Repetição grande demais');
+        if(v>200)throw Error('há mais de 200 repetições');
         for(let z=0;z<v;z++)o.push(...g.o);n=null;continue}
-      if(k===')'){if(!dentro)throw Error('Tem um ) sobrando');return{o,so:!o.length&&n!=null?n:null}}
-      if(/^\d+$/.test(k)){if(n!=null)throw Error('Falta dizer o ponto depois do '+n);n=+k;continue}
-      if(k===','||k===';'||k==='.'||k==='+'){if(n!=null)throw Error('Falta dizer o ponto depois do '+n);continue}
-      if(APEL[k]){const v=n==null?1:n;if(v>300)throw Error('Número grande demais');for(let z=0;z<v;z++)o.push(APEL[k]);n=null;continue}
+      if(k===')'){if(!dentro)throw Error('há um parêntese ) sem abertura');return{o,so:!o.length&&n!=null?n:null}}
+      if(/^\d+$/.test(k)){if(n!=null)throw Error('falta o tipo de ponto depois de '+n);n=+k;continue}
+      if(k===','||k===';'||k==='.'||k==='+'){if(n!=null)throw Error('falta o tipo de ponto depois de '+n);continue}
+      if(APEL[k]){const v=n==null?1:n;if(v>300)throw Error('há mais de 300 pontos em um único número');for(let z=0;z<v;z++)o.push(APEL[k]);n=null;continue}
       if(MUDO.has(k))continue;
-      throw Error('Não entendi “'+k+'”. Use pb, aum, dim, vírgula e ( ) × N')}
-    if(dentro)throw Error('Falta fechar o parêntese');
-    if(n!=null)throw Error('Falta dizer o ponto depois do '+n);
+      throw Error('“'+k+'” não é um ponto válido; os aceitos são pb, aum, dim, vírgula e ( ) × N')}
+    if(dentro)throw Error('falta fechar o parêntese');
+    if(n!=null)throw Error('falta o tipo de ponto depois de '+n);
     return{o,so:null}}
-  const r=lista(false).o;if(!r.length)throw Error('A carreira está vazia');
+  const r=lista(false).o;if(!r.length)throw Error('a carreira está vazia');
   let usa=0,da=0;r.forEach(k=>{usa+=OPS[k][0];da+=OPS[k][1]});return{ops:r,usa,da,blo}}
 
 /* escreve uma carreira que sai de "tem" e chega em "quer", com as mudancas bem espalhadas */
@@ -58,9 +58,9 @@ function confere(rec){
   const peca=(p,n0,tem0)=>{let r=n0,tem=tem0;
     p.R.forEach((w,i)=>{const x={peca:p.id,row:w,i,de:r,ate:r+w.rep-1,tem};r+=w.rep;
       try{const z=ler(w.t);x.ops=z.ops;x.usa=z.usa;x.da=z.da;x.blo=z.blo;
-        if(tem==null){x.primeira=true;if(z.ops.some(o=>o!=='pb'))x.erro='No anel mágico entram só pb';x.usa=x.tem=0;if(w.rep>1)x.erro='O anel é uma carreira só'}
-        else if(z.usa!==tem)x.erro=z.usa>tem?`Faltam ${z.usa-tem}: a carreira de baixo tem ${tem} e esta usa ${z.usa}`:`Sobram ${tem-z.usa}: a carreira de baixo tem ${tem} e esta usa só ${z.usa}`,x.conta=true;
-        else if(w.rep>1&&z.da!==z.usa)x.erro='Para repetir, ela precisa terminar com os mesmos pontos que começa';
+        if(tem==null){x.primeira=true;if(z.ops.some(o=>o!=='pb'))x.erro='o anel mágico aceita somente pb';x.usa=x.tem=0;if(w.rep>1)x.erro='o anel mágico não pode ser repetido'}
+        else if(z.usa!==tem)x.erro=z.usa>tem?`${z.usa-tem===1?'falta 1 ponto':`faltam ${z.usa-tem} pontos`}: a carreira anterior tem ${tem}, e esta usa ${z.usa}`:`${tem-z.usa===1?'sobra 1 ponto':`sobram ${tem-z.usa} pontos`}: a carreira anterior tem ${tem}, e esta usa ${z.usa}`,x.conta=true;
+        else if(w.rep>1&&z.da!==z.usa)x.erro='para repetir a carreira, o total final deve ser igual ao inicial';
         tem=z.da}
       catch(e){x.erro=e.message;x.da=tem}
       if(x.erro)ok=false;L.push(x)});

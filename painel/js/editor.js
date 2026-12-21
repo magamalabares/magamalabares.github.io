@@ -13,10 +13,10 @@ const conta = () => { const n = G.pal.map(() => 0); for (const v of G.c) n[v]++;
 /* ---------- caixa do app no lugar de alert() e confirm() ---------- */
 function caixa(o) {
   const d = $('caixa'); $('caixa-titulo').textContent = o.titulo; $('caixa-texto').textContent = o.texto || ''; $('caixa-texto').hidden = !o.texto;
-  $('caixa-sim').textContent = o.ok || 'OK'; $('caixa-nao').hidden = !o.cancelar; if (o.cancelar) $('caixa-nao').textContent = o.cancelar;
+  $('caixa-sim').textContent = o.ok || 'fechar'; $('caixa-nao').hidden = !o.cancelar; if (o.cancelar) $('caixa-nao').textContent = o.cancelar;
   return new Promise(fim => { d.addEventListener('close', () => fim(d.returnValue == 'sim'), { once: true }); d.returnValue = ''; d.showModal(); (o.cancelar ? $('caixa-nao') : $('caixa-sim')).focus(); });
 }
-const podeTrocar = async () => !G || !mexeu || caixa({ titulo: 'Trocar de gráfico?', texto: 'O que você pintou no gráfico de agora vai ser apagado.', ok: 'Trocar', cancelar: 'Cancelar' });
+const podeTrocar = async () => !G || !mexeu || caixa({ titulo: 'substituir o gráfico atual?', texto: 'as alterações feitas no gráfico atual serão apagadas', ok: 'substituir', cancelar: 'cancelar' });
 
 /* ---------- desenho: serve para a tela e para a imagem baixada ---------- */
 const ML = 8, MT = 8, MB = 30, MR = 40; // margens: números embaixo e na direita
@@ -63,11 +63,11 @@ function info() {
   box.textContent = '';
   G.pal.forEach((p, k) => {
     const d = cria('div', { className: 'pt-cor' }); d.setAttribute('aria-current', k == atual);
-    const c = cria('input', { type: 'color', value: p.hex }); c.setAttribute('aria-label', 'Cor de ' + p.nome); let nova = true;
+    const c = cria('input', { type: 'color', value: p.hex }); c.setAttribute('aria-label', 'tom de ' + p.nome); let nova = true;
     c.oninput = () => { if (nova) { foto(); nova = false; botoes(); } p.hex = c.value; mexeu = true; desenhaJa(); guarda(); }; c.onchange = () => { nova = true; };
-    const t = cria('input', { type: 'text', className: 'pt-entrada', value: p.nome }); t.setAttribute('aria-label', 'Nome da cor'); t.onchange = () => { p.nome = t.value; mexeu = true; guarda(); info(); };
-    const u = cria('button', { type: 'button', className: 'pt-usar' }); u.append(cria('small', { textContent: (k == atual ? '✓ pintando · ' : '') + n[k] + ' pts' })); u.setAttribute('aria-label', 'Pintar com ' + p.nome);
-    const j = cria('select', { className: 'mg-select pt-entrada' }); j.setAttribute('aria-label', 'Juntar ' + p.nome + ' com outra cor'); j.append(cria('option', { value: '', textContent: 'Juntar com…' }));
+    const t = cria('input', { type: 'text', className: 'pt-entrada', value: p.nome }); t.setAttribute('aria-label', 'nome da cor'); t.onchange = () => { p.nome = t.value; mexeu = true; guarda(); info(); };
+    const u = cria('button', { type: 'button', className: 'pt-usar' }); u.append(cria('small', { textContent: (k == atual ? '✓ em uso · ' : '') + n[k] + (n[k] == 1 ? ' ponto' : ' pontos') })); u.setAttribute('aria-label', 'pintar com ' + p.nome);
+    const j = cria('select', { className: 'mg-select pt-entrada' }); j.setAttribute('aria-label', 'unir ' + p.nome + ' a outra cor'); j.append(cria('option', { value: '', textContent: 'unir a…' }));
     G.pal.forEach((q, m) => { if (m != k) j.append(cria('option', { value: m, textContent: q.nome })); });
     j.onchange = () => { if (j.value === '') return; foto(); const m = +j.value; for (let i = 0; i < G.c.length; i++) if (G.c[i] == k) G.c[i] = m; if (atual == k) atual = m; poda(); mudou(); };
     d.onclick = e => { if (e.target.closest('input,select')) return; atual = k; info(); };
@@ -150,23 +150,41 @@ $('baixar').onclick = () => {
   const c = cria('canvas', { width: Math.round(W * dp), height: Math.round(T * dp) }), x = c.getContext('2d'), n = conta(); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.scale(dp, dp); pinta(x, zz, 'grade');
   x.font = '700 13px Nunito, system-ui, sans-serif'; x.fillStyle = '#4a3220'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(G.w + ' × ' + G.h + ' pontos · ' + tam(G.w * G.pontoL, G.h * G.pontoA), ML, H + 12);
   G.pal.forEach((p, k) => { const y = H + 32 + 22 * k; x.fillStyle = p.hex; x.fillRect(ML, y - 8, 16, 16); x.lineWidth = 1; x.strokeStyle = '#888'; x.strokeRect(ML + .5, y - 7.5, 16, 16); x.fillStyle = '#4a3220'; x.fillText(p.nome + ' · ' + n[k] + ' pontos', ML + 24, y); });
-  c.toBlob(b => { if (b) entrega('grafico-painel.png', b); else caixa({ titulo: 'Não consegui baixar o gráfico' }); }, 'image/png');
+  c.toBlob(b => { if (b) entrega('grafico-painel.png', b); else caixa({ titulo: 'não foi possível baixar o png', texto: 'reduzir o número de pontos e tentar novamente' }); }, 'image/png');
 };
 const serial = () => ({ v: 1, w: G.w, h: G.h, c: Array.from(G.c).join(','), pal: G.pal, pontoL: G.pontoL, pontoA: G.pontoA });
 function deserial(o) { // confere tudo antes de trocar o gráfico aberto
   const int = v => Number.isInteger(v) && v >= 1 && v <= 5000; if (!o || !int(o.w) || !int(o.h) || o.w * o.h > 800000 || !Array.isArray(o.pal) || !o.pal.length || o.pal.length > 255) throw Error('projeto');
-  const c = String(o.c).split(',').map(Number), pal = o.pal.map(p => { if (!/^#[0-9a-f]{6}$/i.test(p.hex)) throw Error('cor'); return { hex: p.hex.toLowerCase(), nome: String(p.nome ?? '').slice(0, 60) }; });
+  const c = String(o.c).split(',').map(Number), pal = o.pal.map(p => { if (!/^#[0-9a-f]{6}$/i.test(p.hex)) throw Error('cor'); return { hex: p.hex.toLowerCase(), nome: String(p.nome ?? '').slice(0, 60).replace(/^(Fundo|Cor [A-Z])$/, s => s.replace(/^./, l => l.toLowerCase())) }; });
   if (c.length != o.w * o.h || !c.every(v => Number.isInteger(v) && v >= 0 && v < pal.length)) throw Error('pontos');
   const m = v => v > 0 && v < 1000 ? +v : 1; return { w: o.w, h: o.h, c: new Uint8Array(c), pal, pontoL: m(o.pontoL), pontoA: m(o.pontoA) };
 }
 function guarda() { try { localStorage.setItem(CHAVE, JSON.stringify({ ...serial(), mexeu })); } catch (e) {} }
 $('salvar').onclick = () => { if (G) entrega('painel.json', new Blob([JSON.stringify(serial())], { type: 'application/json' })); };
-$('abrir').onclick = () => $('projeto').click();
+todos('[data-abrir]').forEach(b => b.onclick = () => $('projeto').click());
 $('projeto').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return; let g, t = ''; try { t = await f.text(); } catch (x) {} e.target.value = '';
-  try { g = deserial(JSON.parse(t)); } catch (x) { caixa({ titulo: 'Não consegui abrir esse projeto' }); return; }
+  try { g = deserial(JSON.parse(t)); } catch (x) { caixa({ titulo: 'não foi possível abrir o projeto', texto: 'selecionar um arquivo .json salvo por esta página' }); return; }
   if (await podeTrocar()) { troca(g); avisa.abriu(); }
 });
+
+/* ---------- pdf: as bibliotecas só são carregadas no clique ---------- */
+const LEITURA = 'mg-painel-leitura';
+{ let l = ''; try { l = localStorage.getItem(LEITURA); } catch (e) {} todos('input[name=leitura]').forEach(r => { r.checked = r.value == (l == 'circular' ? l : 'volta'); r.onchange = () => { try { localStorage.setItem(LEITURA, r.value); } catch (e) {} }; }); }
+const script = src => new Promise((ok, erro) => { const s = cria('script', { src, onload: ok, onerror: () => { s.remove(); erro(Error('arquivo não carregado: ' + src)); } }); document.head.append(s); });
+$('pdf').onclick = async () => {
+  const b = $('pdf'), t = b.textContent; if (!G || b.disabled) return; b.disabled = true; b.textContent = 'gerando o pdf…';
+  try {
+    if (!window.PdfSinint) await script('../assets/pdf-sinint.js');
+    await PdfSinint.carregar('../'); if (!window.PainelPDF) await script('js/receita-pdf.js');
+    const doc = await PainelPDF.gerar({
+      grafico: { ...G, c: G.c.slice() }, conta: conta(), tamanho: tam(G.w * G.pontoL, G.h * G.pontoA), circular: document.querySelector('input[name=leitura]:checked').value == 'circular',
+      confirma: n => n <= 40 || caixa({ titulo: 'o pdf terá ' + n + ' páginas', texto: 'reduzir o número de pontos ou de cores diminui o número de páginas', ok: 'gerar o pdf', cancelar: 'cancelar' })
+    });
+    if (doc) doc.save('gráfico de tapeçaria, ' + G.w + ' × ' + G.h + ' pontos.pdf');
+  } catch (e) { console.error(e); caixa({ titulo: 'não foi possível gerar o pdf', texto: 'Tentar novamente. Se o erro continuar, recarregar a página.' }); }
+  finally { b.disabled = false; b.textContent = t; }
+};
 
 /* ---------- para o inicio.js ---------- */
 function troca(g, jaMexeu = false) {

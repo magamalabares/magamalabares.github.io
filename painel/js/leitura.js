@@ -6,15 +6,15 @@ const { clamp, hex2rgb, rgb2hex, oklab, okParaHex, d2 } = window.Imagem;
 
 /* ---------- presets: cada tipo de imagem já vem com o ajuste certo ---------- */
 const PRE = {
-  auto: { n: 'Automático', tipo: 'imagem', cores: 'auto', limpar: true, fundo: true, leitura: 'auto', ch: 2 },
-  grafico: { n: 'Gráfico pronto', tipo: 'grafico', cores: 'auto', limpar: false },
-  pixel: { n: 'Pixel art', tipo: 'imagem', cores: 'auto', limpar: false, bloco: true },
-  desenho: { n: 'Desenho chapado', tipo: 'imagem', cores: 8, limpar: true, fundo: true, leitura: 'voto', ch: 2, largura: 60 },
-  pintura: { n: 'Pintura', tipo: 'imagem', cores: 7, limpar: true, fundo: true, leitura: 'voto', ch: 2, forte: true, largura: 60 },
-  objeto: { n: 'Boneco ou objeto', tipo: 'imagem', cores: 8, limpar: true, fundo: true, leitura: 'voto', ch: 2, brilho: true, largura: 60 },
-  retrato: { n: 'Retrato', tipo: 'imagem', cores: 12, limpar: true, fundo: true, leitura: 'media', ch: 1.4, largura: 100 },
-  frase: { n: 'Frase ou silhueta', tipo: 'imagem', cores: 2, limpar: true, fundo: false, leitura: 'voto', ch: 1, forte: true, largura: 60 },
-  peca: { n: 'Peça pronta', tipo: 'peca', cores: 6, limpar: true }
+  auto: { n: 'automático', tipo: 'imagem', cores: 'auto', limpar: true, fundo: true, leitura: 'auto', ch: 2 },
+  grafico: { n: 'gráfico pronto', tipo: 'grafico', cores: 'auto', limpar: false },
+  pixel: { n: 'pixel art', tipo: 'imagem', cores: 'auto', limpar: false, bloco: true },
+  desenho: { n: 'desenho sem sombras', tipo: 'imagem', cores: 8, limpar: true, fundo: true, leitura: 'voto', ch: 2, largura: 60 },
+  pintura: { n: 'pintura', tipo: 'imagem', cores: 7, limpar: true, fundo: true, leitura: 'voto', ch: 2, forte: true, largura: 60 },
+  objeto: { n: 'boneco ou objeto', tipo: 'imagem', cores: 8, limpar: true, fundo: true, leitura: 'voto', ch: 2, brilho: true, largura: 60 },
+  retrato: { n: 'retrato', tipo: 'imagem', cores: 12, limpar: true, fundo: true, leitura: 'media', ch: 1.4, largura: 100 },
+  frase: { n: 'frase ou silhueta', tipo: 'imagem', cores: 2, limpar: true, fundo: false, leitura: 'voto', ch: 1, forte: true, largura: 60 },
+  peca: { n: 'peça pronta', tipo: 'peca', cores: 6, limpar: true }
 };
 const novo = () => ({ src: null, cantos: null, reta: null, nx: 20, ny: 20, bloco: false, preset: 'auto', tipo: 'imagem', op: { pontoL: 1, pontoA: 1, medida: 'l', cm: 60, cores: 'auto', limpar: true, detalhes: true, fundo: true, contorno: 'auto', simbolos: false } });
 function usaPreset(E, k) { // troca o tipo e os ajustes dele; a medida da peça só muda quando a pessoa escolhe (escolhePreset)
@@ -39,7 +39,7 @@ function kmeans(pts, pesos, k, sorte = Math.random) {
   return { cent, lab };
 }
 function contaAuto(cel) { const p = []; cel.forEach(c => { const v = oklab(...c); if (!p.some(q => d2(q, v) < .0036)) p.push(v); }); return Math.max(2, p.length); }
-const nomeCor = k => k == 0 ? 'Fundo' : 'Cor ' + String.fromCharCode(64 + k);
+const nomeCor = k => k == 0 ? 'fundo' : 'cor ' + (k <= 26 ? String.fromCharCode(64 + k) : k);
 function fazGrafico(w, h, idx, hexes, cel) { // cor do grupo = mediana dos quadradinhos dele (fica fiel ao fio); a que mais aparece vem primeiro
   const usados = [...new Set(idx)].sort((a, b) => a - b), mapa = {}; usados.forEach((u, k) => mapa[u] = k);
   const c = new Uint8Array(w * h), grupos = usados.map(() => []); for (let i = 0; i < c.length; i++) { c[i] = mapa[idx[i]]; grupos[c[i]].push(cel[i]); }
@@ -284,8 +284,8 @@ function ler(E, cores = E.op.cores) {
   return aplicaTamanho(g, ...tamanhoFinal(g.w, g.h, op), op.detalhes);
 }
 function versoes(E) { // desenho e foto: Simples, Médio e Detalhado, só as que saem diferentes. O resto dá uma versão só
-  const m = { nome: 'Médio', g: ler(E) }; if (!eDesenho(E)) return [m];
-  const n = m.g.pal.length, s = { nome: 'Simples', g: ler(E, Math.max(2, Math.min(12, n - 2))) }, d = { nome: 'Detalhado', g: ler(E, Math.min(12, n + 3)) }, res = [];
+  const m = { nome: 'médio', g: ler(E) }; if (!eDesenho(E)) return [m];
+  const n = m.g.pal.length, s = { nome: 'simples', g: ler(E, Math.max(2, Math.min(12, n - 2))) }, d = { nome: 'detalhado', g: ler(E, Math.min(12, n + 3)) }, res = [];
   for (const o of [s, m, d]) if (!res.some(q => q.g.pal.length == o.g.pal.length && q.g.c.every((v, k) => v == o.g.c[k]))) res.push(o);
   return res;
 }

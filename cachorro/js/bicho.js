@@ -2,7 +2,7 @@
 (function(G){'use strict';var V=G.Trama.V;
 var OPS=['pb','aum','dim','pip','junta','bx','tri','mpa'];
 function confere(D){var e=function(t){throw Error('Arquivo de dados: '+t)},cor=/^#[0-9a-f]{6}$/i,num=function(x){return typeof x=='number'&&isFinite(x)};
- if(!D||typeof D!='object')e('não é um bicho.');if(D.formato!==1)e('formato '+D.formato+' desconhecido.');
+ if(!D||typeof D!='object')e('o conteúdo não é do editor de cachorro.');if(D.formato!==1)e('formato '+D.formato+' desconhecido.');
  ['id','pecas','ops','pontos','fios','modelos','vistas','inteiro'].forEach(function(k){if(D[k]==null)e('falta "'+k+'".')});
  if(!/^[a-z0-9-]+$/.test(D.id))e('"id" só com letras minúsculas, números e hífen.');
  var pc={};D.pecas.forEach(function(p,i){if(!p.id||pc[p.id]!=null)e('peça '+i+' sem id ou repetida.');pc[p.id]=i});
@@ -53,4 +53,13 @@ function fecha(b){var N=b.N,falhas=[],juntas=[];Object.keys(b.por).forEach(funct
   l.forEach(function(i,k){var q=N[i],u=N[l[k-1]];if(k&&(q.op=='aum'||q.op=='tri')&&u.op==q.op&&u.pais.join()==q.pais.join())return;q.pais.forEach(function(p){if(ant[p])usos[p]++;else if(N[p].pc!=pc)fora++;else dentro++})});
   var aqui=pc+', carreira '+r;if(dentro){falhas.push(aqui+': pega ponto que não é da carreira de baixo');return}if(fora){juntas.push(aqui);return}
   var sem=Object.keys(usos).filter(function(i){return usos[i]==0}).length,dois=Object.keys(usos).filter(function(i){return usos[i]>1}).length;if(dois)falhas.push(aqui+': '+dois+' pontos usados duas vezes');if(sem&&r<R.length-1)falhas.push(aqui+': sobram '+sem+' pontos da carreira de baixo')})});return{falhas:falhas,juntas:juntas}}
-G.Bicho={confere:confere,monta:monta,espelha:espelha,alvos:alvos,idsDe:idsDe,corre:corre,escreve:escreve,trechos:trechos,linhas:linhas,fecha:fecha,NO:NO,OPS:OPS}})(typeof window=='undefined'?globalThis:window);
+/* as peças da receita, na ordem do arquivo: o par só aparece separado quando as cores dos dois lados são diferentes.
+   lado: o do bicho, que olha para +z (x positivo é a esquerda dele) */
+function pecasDaReceita(b,cor){var o=[],feito={};b.ordem.forEach(function(pc){if(feito[pc])return;feito[pc]=1;var P=b.PC[pc],par=P.par&&b.por[P.par]&&P.par!=pc?P.par:null,L=linhas(b,cor,pc),item={pc:pc,nome:b.nome[pc],faca:P.faca||'',linhas:L};if(!par){o.push(item);return}feito[par]=1;
+  var M=linhas(b,cor,par),txt=function(l){return JSON.stringify(l.map(function(x){return[x.trechos,x.total]}))};if(txt(L)==txt(M)){if(!item.faca)item.faca='faça 2';o.push(item);return}
+  var mx=function(p){var l=idsDe(b,p);return l.reduce(function(a,i){return a+b.N[i].p[0]},0)/l.length},e=mx(pc)>mx(par);M.forEach(function(x,i){if(!x.nota&&L[i])x.nota=L[i].nota});
+  o.push({pc:pc,nome:b.nome[pc],lado:e?'lado esquerdo':'lado direito',faca:'faça 1',linhas:L},{pc:par,nome:b.nome[par],lado:e?'lado direito':'lado esquerdo',faca:'faça 1',linhas:M})});return o}
+/* pontos usados na peça toda, para as abreviações */
+var SIGLAS={pb:['pb','ponto baixo'],aum:['aum','aumento (2 pb no mesmo ponto)'],dim:['dim','diminuição (2 pontos juntos)'],pip:['pipoca','ponto pipoca'],bx:['pbx','ponto baixíssimo'],mpa:['mpa','meio ponto alto']};
+function siglas(b){var tem={};b.N.forEach(function(q){tem[q.op]=1});tem.pb=1;return Object.keys(SIGLAS).filter(function(k){return tem[k]}).map(function(k){return SIGLAS[k]})}
+G.Bicho={pecasDaReceita:pecasDaReceita,siglas:siglas,confere:confere,monta:monta,espelha:espelha,alvos:alvos,idsDe:idsDe,corre:corre,escreve:escreve,trechos:trechos,linhas:linhas,fecha:fecha,NO:NO,OPS:OPS}})(typeof window=='undefined'?globalThis:window);

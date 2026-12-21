@@ -1,4 +1,4 @@
-/* exemplo.js: a bolinha de exemplo, no mesmo formato do arquivo de dados (ver README). A forma sai do Trama.forma. */
+/* exemplo.js: a esfera de exemplo, no mesmo formato do arquivo de dados (ver README). A forma sai do Trama.forma. */
 (function(G){'use strict';var T=G.Trama,V=T.V;
 var R=['6pb','6aum','(1pb 1aum)x6','(2pb 1aum)x6','(3pb 1aum)x6','30pb','30pb','30pb','30pb','(3pb 1dim)x6','(2pb 1dim)x6','(1pb 1dim)x6','6dim'];
 G.bolinhaExemplo=function(){var g=T.forma(T.grafo(R,'C')),P=g.P,n=P.length,ops=G.Bicho.OPS;
@@ -13,14 +13,14 @@ G.bolinhaExemplo=function(){var g=T.forma(T.grafo(R,'C')),P=g.P,n=P.length,ops=G
  var o1=em(7,8,meio-2.5/30),o2={p:[-o1.p[0],o1.p[1],o1.p[2]],n:[-o1.n[0],o1.n[1],o1.n[2]]};
  var olho=function(o,lado){return{p:o.p,n:o.n,r:.85,esc:[1,1,.68],f:.35,lado:lado}};
  var cores=function(f){return P.map(function(q,i){return f(q,i)}).join('')};
- return{formato:1,id:'bolinha',nome:'Bolinha',
-  pecas:[{id:'bola',nome:'Bolinha',eixo:0,notas:{12:'Encha bem firme.',13:'Feche e arremate.'}}],
+ return{formato:1,id:'bolinha',nome:'esfera de exemplo',
+  pecas:[{id:'bola',nome:'esfera',eixo:0,notas:{12:'Encha a peça.',13:'Feche e arremate.'}}],
   ops:ops,pontos:pontos,faces:faces,
-  fios:[{id:'C',nome:'Creme',cor:'#f1e4cf'},{id:'M',nome:'Morango',cor:'#c4161c'},{id:'F',nome:'Folha',cor:'#3f8f3a'},{id:'D',nome:'Fio duplo: morango e creme',cor:'#b3161b',mistura:'#f1e4cf'},{id:'K',nome:'Chocolate',cor:'#5a3a28'}],
-  modelos:[{nome:'Morango',cores:cores(function(q){return q.r>=11?'F':'M'})},
-   {nome:'Listrada',cores:cores(function(q){return q.r>=4&&q.r<=10&&q.r%2==0?'M':'C'})},
-   {nome:'Lisa',cores:cores(function(){return'C'})}],
-  inteiro:{nome:'Bolinha inteira',d:30,olha:[0,0,0],rx:.16,ry:-.45},
-  vistas:[{nome:'Bolinha',pecas:['bola'],d:30,rx:.2,ry:0}],
+  fios:[{id:'C',nome:'creme',cor:'#f1e4cf'},{id:'M',nome:'vermelho',cor:'#c4161c'},{id:'F',nome:'verde',cor:'#3f8f3a'},{id:'D',nome:'fio duplo: vermelho e creme',cor:'#b3161b',mistura:'#f1e4cf'},{id:'K',nome:'marrom',cor:'#5a3a28'}],
+  modelos:[{nome:'duas cores',cores:cores(function(q){return q.r>=11?'F':'M'})},
+   {nome:'listras',cores:cores(function(q){return q.r>=4&&q.r<=10&&q.r%2==0?'M':'C'})},
+   {nome:'uma cor',cores:cores(function(){return'C'})}],
+  inteiro:{nome:'inteira',d:30,olha:[0,0,0],rx:.16,ry:-.45},
+  vistas:[{nome:'esfera',pecas:['bola'],d:30,rx:.2,ry:0}],
   olhos:{peca:'bola',itens:[olho(o1,-1),olho(o2,1)]}}};
 })(typeof window=='undefined'?globalThis:window);

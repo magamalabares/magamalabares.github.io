@@ -1,12 +1,12 @@
-# Gerador de palanques Sinint
+# gerador de suportes
 
-Página estática (sem servidor): gera o palanque, a haste em T e a garra-pinça e entrega um `.zip` pronto para o Bambu Studio (A1 mini, PLA Speed+). É a variedade Nº 4 do magamalabares; o visual vem de `../assets/magamalabares.css` e `palanques.css`.
+Página estática (sem servidor): gera a base (`palanque` no código), a haste em T e a garra-pinça e entrega um `.zip` para o Bambu Studio (A1 mini, PLA Speed+). O visual vem de `../assets/magamalabares.css` e `palanques.css`.
 
-Para testar no computador, sirva a raiz do site por HTTP (o simulador da garra roda num *web worker*, que o navegador não abre direto de `file://`):
+Para testar no computador, servir a raiz do site por HTTP (o simulador da garra roda num *web worker*, que o navegador não abre direto de `file://`):
 
 ```
 python3 -m http.server 8000
-# abra http://localhost:8000/palanques/
+# abrir http://localhost:8000/palanques/
 ```
 
 ## O que tem aqui
@@ -24,7 +24,7 @@ js/vendor/malha.js      Delaunator + Constrainautor (malha triangular), num arqu
 testes/                 testes no Node (a página não usa)
 ```
 
-`js/app.js` é o gerador antigo (arquivo único) formatado. As únicas mudanças nele chamam `globalThis.SinintPinca` (busque por esse nome): furo do palanque, torrinha das bases finas, haste deitada e em pé, garra, afastamento da haste (`stMax`), prévia, download e textos do LEIA-ME. As marcadas com `SinintVista` (busque por esse nome) mostram cada peça sozinha na prévia (Montado, Palanque, Garra, Haste) e baixam o .stl de uma peça só.
+`js/app.js` é o gerador antigo (arquivo único) formatado. As únicas mudanças nele chamam `globalThis.SinintPinca` (busque por esse nome): furo do palanque, torre das bases finas, haste deitada e em pé, garra, afastamento da haste (`stMax`), prévia, download e textos do LEIA-ME. As marcadas com `SinintVista` (busque por esse nome) mostram cada peça sozinha na prévia (montado, base, garra, haste) e baixam o .stl de uma peça só.
 
 As marcadas com `SinintSuporte` ligam o suporte 3 pinos.
 
@@ -43,7 +43,7 @@ Os pinos têm um lado chato, que fica na mesa na impressão e só deixa o pino e
 
 ## Pé da haste (bases finas)
 
-Nas bases finas o furo em T não cabe no palanque, então a haste ganha um pé em volta do furo (no lugar da antiga torrinha quadrada com 4 aletas). O pé é escolhido na ficha (`name="peHaste"`) e fica lembrado no navegador. Medidas da haste de 4 mm; na de 5 mm (25 e 30 cm) tudo escala 1,25×. Todos afinam para cima (imprimem sem suporte) e deixam o furo em T inteiro dentro do pé.
+Nas bases finas o furo em T não cabe no palanque, então a haste ganha um pé em volta do furo (no lugar da antiga torre quadrada com 4 aletas). O pé é escolhido na ficha (`name="peHaste"`) e fica lembrado no navegador. Medidas da haste de 4 mm; na de 5 mm (25 e 30 cm) tudo escala 1,25×. Todos afinam para cima (imprimem sem suporte) e deixam o furo em T inteiro dentro do pé.
 
 - **Discreto:** contorno do T + 1,6 mm de parede, cantos redondos, chanfro de 0,4 mm no topo, saia côncava de 1,8 mm na base.
 - **Elegante** (padrão): contorno do T + 1,6 mm de parede com cantos vivos, chanfro de 0,4 mm no topo, saia em parábola que encosta na parede sem quina, abrindo 2 mm na base, nos 60% de baixo; os cantos da saia são arredondados.
@@ -62,7 +62,7 @@ Para cada estilo, pescoço e afastamento da haste, o gerador simula a mola no na
 3. a **chapa** que dá a força escolhida (múltiplo de 0,12 mm, de 3 a 7,2 mm);
 4. se não couber, **afasta a haste** 1 mm por vez até o limite do modelo, e avisa.
 
-As forças (`FIRMEZAS`) são contadas com o contato real: normal 1,8 N (a garra de 4 pontinhos aprovada em 06/12/2026), firme 2,3 N e bem firme 2,8 N (as garras coração aprovadas em 06/12/2026), de cada lado da nervura. O resultado fica guardado no navegador (`localStorage`), então a mesma combinação não é calculada de novo.
+As forças (`FIRMEZAS`) são contadas com o contato real: normal 1,8 N (a garra de 4 pontos aprovada em 06/12/2026), firme 2,3 N e bem firme 2,8 N (as garras coração aprovadas em 06/12/2026), de cada lado da nervura. O resultado fica guardado no navegador (`localStorage`), então a mesma combinação não é calculada de novo.
 
 O quadro "Mola da garra" mostra a força, a chapa, o aperto, a tensão e um mapa de onde a peça trabalha mais.
 
@@ -75,7 +75,7 @@ Os números que mais importam ficam no topo de `js/garra/pinca.js`:
 - `APERTO_MIN`, `APERTO_MAX` — faixa do aperto;
 - `FATOR_TENSAO` — margem do simulador do navegador sobre o Python de referência.
 
-Depois de mudar, apague o cálculo guardado no navegador (ou troque `CHAVE_LS`, hoje `sinint-pinca-v2`, para `sinint-pinca-v3`).
+Depois de mudar, apagar o cálculo guardado no navegador (ou trocar `CHAVE_LS`, hoje `sinint-pinca-v2`, para `sinint-pinca-v3`).
 
 ## Testes
 

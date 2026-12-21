@@ -48,16 +48,16 @@
 
   function erroOlho() {
     const { olho, haste, folga } = estado;
-    if (!(olho >= 6 && olho <= 30)) return "Digite um olho entre 6 e 30 mm.";
-    if (!(haste >= 1 && haste <= 12)) return "Digite uma haste entre 1 e 12 mm.";
-    if (!(folga >= 0 && folga <= 1)) return "Digite uma folga entre 0 e 1 mm.";
+    if (!(olho >= 6 && olho <= 30)) return "informar um olho entre 6 e 30 mm";
+    if (!(haste >= 1 && haste <= 12)) return "informar uma haste entre 1 e 12 mm";
+    if (!(folga >= 0 && folga <= 1)) return "informar uma folga entre 0 e 1 mm";
     const borda = olho / 2 - G.PADRAO.base_recuo - (haste / 2 + folga);
     if (borda < BORDA_MIN - 1e-9) {
-      return `Com olho de ${fmt(olho)} mm, o furo deixa ${fmtFixo(Math.max(borda, 0), 2)} mm de base em volta. O mínimo é ${fmtFixo(BORDA_MIN)} mm: diminua a haste ou a folga.`;
+      return `Com olho de ${fmt(olho)} mm, o furo deixa ${fmtFixo(Math.max(borda, 0), 2)} mm de base em volta. O mínimo é ${fmtFixo(BORDA_MIN)} mm: reduzir a haste ou a folga.`;
     }
     return "";
   }
-  const erroPares = () => (Number.isInteger(estado.pares) && estado.pares >= 1 && estado.pares <= MAX_PARES ? "" : `Digite de 1 a ${MAX_PARES} pares.`);
+  const erroPares = () => (Number.isInteger(estado.pares) && estado.pares >= 1 && estado.pares <= MAX_PARES ? "" : `informar de 1 a ${MAX_PARES} pares`);
 
   // ---------- Geometria atual ----------
   let M = null;      // módulo do manifold
@@ -100,7 +100,7 @@
     const u = R * 0.16;                            // tamanho do texto e afastamento das cotas
     const yTopo = caixaD.y1 + 3.2 * u, yBase = Math.min(caixaD.y0, -R) - 1.2 * u;
     const x1 = c + caixaD.x1 + 3.2 * u, x0 = -x1;
-    let s = `<svg viewBox="${x0.toFixed(2)} ${(-yTopo).toFixed(2)} ${(x1 - x0).toFixed(2)} ${(yTopo - yBase).toFixed(2)}" role="img" aria-label="Par de cílios sobre olhos pretos">`;
+    let s = `<svg viewBox="${x0.toFixed(2)} ${(-yTopo).toFixed(2)} ${(x1 - x0).toFixed(2)} ${(yTopo - yBase).toFixed(2)}" role="img" aria-label="par de cílios sobre olhos pretos">`;
     for (const [lado, cx] of [[e, -c], [d, c]]) {
       const f = q => [q[0] + cx, -q[1]];
       s += olhoSvg(cx, R);
@@ -118,11 +118,11 @@
     $("par").innerHTML = s + "</svg>";
     const furo = estado.haste + 2 * estado.folga;
     $("medidas").innerHTML =
-      `<span>Peça <b>${fmtFixo(caixaD.l)} × ${fmtFixo(caixaD.a)} mm</b></span>` +
-      `<span>Olho <b>Ø ${fmt(estado.olho)} mm</b></span>` +
-      `<span>Furo <b>Ø ${fmt(furo, 2)} mm</b></span>` +
-      `<span>Espessura <b>${fmtFixo(estado.espessura)} mm</b></span>` +
-      `<span>Tracejado: parte atrás do olho</span>`;
+      `<span>peça <b>${fmtFixo(caixaD.l)} × ${fmtFixo(caixaD.a)} mm</b></span>` +
+      `<span>olho <b>Ø ${fmt(estado.olho)} mm</b></span>` +
+      `<span>furo <b>Ø ${fmt(furo, 2)} mm</b></span>` +
+      `<span>espessura <b>${fmtFixo(estado.espessura)} mm</b></span>` +
+      `<span>tracejado: parte atrás do olho</span>`;
   }
 
   function desenharMesa() {
@@ -130,7 +130,7 @@
     if (!arr) return;
     const { pecas, mesa } = arr, MM = G.MESA_MM, mg = 14;
     const f = q => [q[0], -q[1]];
-    let s = `<svg viewBox="${-mg} ${-mg} ${MM + 2 * mg} ${MM + 2 * mg + 4}" role="img" aria-label="Mesa de 180 por 180 mm">`;
+    let s = `<svg viewBox="${-mg} ${-mg} ${MM + 2 * mg} ${MM + 2 * mg + 4}" role="img" aria-label="mesa de 180 por 180 mm">`;
     s += `<defs><path id="ci-d" class="ci-peca" fill-rule="evenodd" d="${caminho(atual.d.peca.toPolygons(), f)}"/>` +
       `<path id="ci-e" class="ci-peca" fill-rule="evenodd" d="${caminho(atual.e.peca.toPolygons(), f)}"/></defs>`;
     s += `<rect class="ci-mesa-fundo" x="0" y="0" width="${MM}" height="${MM}"/>`;
@@ -165,20 +165,20 @@
 
   function montarAjustes() {
     const m = modeloDe(estado.modelo), a = estado.ajustes, n = a.angulos.length;
-    let h = deslizante("grossura", "Grossura do traço", 60, 160, 5, a.grossura, "%");
-    h += deslizante("comprimento", "Comprimento dos cílios", 50, 150, 5, a.comprimento, "%");
-    h += deslizante("curva", "Curva dos cílios", -45, 15, 1, a.curva, "°");
-    h += `<p class="mg-mini-titulo">Ângulo de cada cílio</p>`;
+    let h = deslizante("grossura", "espessura do traço", 60, 160, 5, a.grossura, "%");
+    h += deslizante("comprimento", "comprimento dos cílios", 50, 150, 5, a.comprimento, "%");
+    h += deslizante("curva", "curva dos cílios", -45, 15, 1, a.curva, "°");
+    h += `<p class="mg-mini-titulo">ângulo de cada cílio</p>`;
     a.angulos.forEach((v, i) => {
-      const nome = `Cílio ${i + 1}` + (i === 0 ? " (de dentro)" : i === n - 1 ? " (de fora)" : "");
+      const nome = `cílio ${i + 1}` + (i === 0 ? " (interno)" : i === n - 1 ? " (externo)" : "");
       h += deslizante(`angulo-${i}`, nome, 0, 160, 1, v, "°");
     });
     if (m.p.redondo) {
-      h += `<p class="mg-mini-titulo">Asa</p>`;
-      h += deslizante("asa", "Comprimento da asa", 0, 200, 5, a.asa, "%");
-      h += deslizante("asaDir", "Direção da asa", -30, 60, 1, a.asaDir, "°");
+      h += `<p class="mg-mini-titulo">ponta externa</p>`;
+      h += deslizante("asa", "comprimento da ponta", 0, 200, 5, a.asa, "%");
+      h += deslizante("asaDir", "direção da ponta", -30, 60, 1, a.asaDir, "°");
     }
-    h += `<button type="button" class="mg-botao-sec mg-mini-botao" id="padrao">Voltar ao padrão do modelo</button>`;
+    h += `<button type="button" class="mg-botao-sec mg-mini-botao" id="padrao">restaurar o padrão do modelo</button>`;
     $("ajustes").innerHTML = h;
   }
 
@@ -193,12 +193,12 @@
 
   // ---------- Atualização ----------
   function podeBaixar() {
-    if (!M) return "Preparando o gerador…";
+    if (!M) return "carregando o gerador…";
     const eo = erroOlho();
     if (eo) return eo;
     if (erroPares()) return erroPares();
-    if (!atual || !atual.conf.inteira || !atual.conf.temFuro) return "Com esses ajustes a peça não sai inteira e com o furo. Volte ao padrão do modelo.";
-    if (!mesaAtual().mesa.cabe) return "Não cabe na mesa: diminua a quantidade de pares.";
+    if (!atual || !atual.conf.inteira || !atual.conf.temFuro) return "Com esses ajustes, a peça fica dividida ou sem o furo. Restaurar o padrão do modelo.";
+    if (!mesaAtual().mesa.cabe) return "as peças não cabem na mesa: reduzir a quantidade de pares";
     return "";
   }
 
@@ -212,7 +212,7 @@
     if (eo) $(/olho/.test(eo) && !/furo/.test(eo) ? "olho" : /haste/.test(eo) ? "haste" : "folga").setAttribute("aria-invalid", "true");
     if (erroPares()) $("pares").setAttribute("aria-invalid", "true"); else $("pares").removeAttribute("aria-invalid");
     document.querySelectorAll("[data-olho]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.olho) === estado.olho)));
-    $("camadas").textContent = `${fmtFixo(estado.espessura)} mm = ${Math.round(estado.espessura / CAMADA)} camadas de 0,2 mm.`;
+    $("camadas").textContent = `${fmtFixo(estado.espessura)} mm = ${Math.round(estado.espessura / CAMADA)} camadas de 0,2 mm`;
     if (M && !eo) {
       try { gerar(); desenharPar(); }
       catch (e) { console.error(e); liberar(); }
@@ -230,35 +230,35 @@
     const m = modeloDe(estado.modelo), a = estado.ajustes, pad = ajustesPadrao(m), { caixaD } = atual;
     const pares = estado.pares, camadas = Math.round(estado.espessura / CAMADA);
     const L = [];
-    L.push("CÍLIOS PARA OLHO DE SEGURANÇA · magamalabares Nº 6 · Sinint amigurumis");
-    L.push(`Gerado em ${new Date().toLocaleDateString("pt-BR")}.`, "");
-    L.push("PEÇA");
+    L.push("cílios para olho de segurança · magamalabares · Sinint amigurumis");
+    L.push(`gerado em ${new Date().toLocaleDateString("pt-BR")}`, "");
+    L.push("peça");
     L.push(`- Modelo: ${m.nome}.`);
     L.push(`- Olho de ${fmt(estado.olho)} mm, haste de ${fmt(estado.haste, 2)} mm, furo de ${fmt(estado.haste + 2 * estado.folga, 2)} mm (folga de ${fmt(estado.folga, 2)} mm).`);
     L.push(`- Cada peça: ${fmtFixo(caixaD.l)} × ${fmtFixo(caixaD.a)} mm, ${fmtFixo(estado.espessura)} mm de espessura (${camadas} camadas de 0,2 mm).`);
     const mud = [];
-    if (a.grossura !== pad.grossura) mud.push(`grossura do traço ${a.grossura}%`);
+    if (a.grossura !== pad.grossura) mud.push(`espessura do traço ${a.grossura}%`);
     if (a.comprimento !== pad.comprimento) mud.push(`comprimento dos cílios ${a.comprimento}%`);
     if (a.curva !== pad.curva) mud.push(`curva dos cílios ${a.curva}°`);
     a.angulos.forEach((v, i) => { if (v !== pad.angulos[i]) mud.push(`cílio ${i + 1} a ${v}°`); });
-    if (m.p.redondo && a.asa !== pad.asa) mud.push(`comprimento da asa ${a.asa}%`);
-    if (m.p.redondo && a.asaDir !== pad.asaDir) mud.push(`direção da asa ${a.asaDir}°`);
+    if (m.p.redondo && a.asa !== pad.asa) mud.push(`comprimento da ponta externa ${a.asa}%`);
+    if (m.p.redondo && a.asaDir !== pad.asaDir) mud.push(`direção da ponta externa ${a.asaDir}°`);
     if (mud.length) L.push(`- Ajustes: ${mud.join(", ")}.`);
     L.push("");
-    L.push("ARQUIVOS");
+    L.push("arquivos");
     L.push(`- ${nomeMesa()}: ${pares} ${pares === 1 ? "par arrumado" : "pares arrumados"} na mesa, 4 mm entre as peças. Ocupa ${fmtFixo(mesa.largura)} × ${fmtFixo(mesa.altura)} mm.`);
     L.push("- cilio-direito.stl e cilio-esquerdo.stl: uma peça de cada, para montar outra mesa no Bambu Studio.");
-    L.push("Direito e esquerdo como você vê o amigurumi de frente.", "");
-    L.push("CONFIGURAÇÕES NO BAMBU STUDIO (A1 mini, PLA)");
+    L.push("Os lados direito e esquerdo são os de quem vê o amigurumi de frente.", "");
+    L.push("configurações no Bambu Studio (A1 mini, PLA)");
     L.push("- Altura de camada: 0,2 mm, inclusive a primeira.");
     L.push("- Gerador de parede: Arachne. Loops de parede: 4. Preenchimento de lacunas: em todo lugar. Filtrar pequenas lacunas: 0.");
     L.push("- Camadas de topo e de base: 4.");
     L.push("- Arachne, largura mínima da parede: 50%. Tamanho mínimo de recurso: 10%.");
     L.push("- Ironing só na superfície superior mais alta, a 20 mm/s, com fluxo de 10 a 15%.");
     L.push("- Compensação de pé de elefante: 0,1 mm.", "");
-    L.push("MONTAR");
-    L.push("- Curve o cílio em água quente (uns 70 °C) para acompanhar a cabeça.");
-    L.push("- Passe a haste do olho pelo furo do cílio, depois pelo crochê, e prenda a trava por trás.");
+    L.push("montagem");
+    L.push("- Curvar o cílio em água quente (cerca de 70 °C) para acompanhar a cabeça.");
+    L.push("- Passar a haste do olho pelo furo do cílio e pelo crochê e prender a trava por trás.");
     return L.join("\r\n") + "\r\n";
   }
 
@@ -273,13 +273,13 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    $("status").textContent = `${nome} baixado.`;
+    $("status").textContent = `arquivo baixado: ${nome}`;
   }
 
   async function baixar() {
     if (podeBaixar()) return;
     $("baixar").disabled = true;
-    $("status").textContent = "Gerando as peças…";
+    $("status").textContent = "gerando as peças…";
     await new Promise(r => setTimeout(r, 30));
     try {
       const esp = estado.espessura, { d, e } = atual;
@@ -295,7 +295,7 @@
       entregar(G.zip(arquivos), nomeZip(), "application/zip");
     } catch (err) {
       console.error(err);
-      $("status").textContent = "Não consegui gerar as peças. Recarregue a página e tente de novo.";
+      $("status").textContent = "Não foi possível gerar as peças. Recarregar a página e tentar novamente.";
     } finally {
       $("baixar").disabled = !!podeBaixar();
     }
@@ -355,7 +355,7 @@
       atualizar();
     } catch (e) {
       console.error(e);
-      $("status").textContent = "Não consegui carregar o gerador. Recarregue a página.";
+      $("status").textContent = "Não foi possível carregar o gerador. Recarregar a página.";
     }
   })();
 })();

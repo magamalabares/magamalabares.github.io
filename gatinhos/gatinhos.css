@@ -127,7 +127,7 @@
 .ga-trocas { margin: 0; font-size: 15px; font-weight: 800; }
 .ga-trocas b { font-family: var(--mg-fonte-marca); font-weight: 400; font-size: 40px; line-height: 1; color: var(--mg-destaque); margin-right: 4px; }
 .ga-tabela { border-collapse: collapse; font-size: 14px; }
-.ga-tabela th { font-family: var(--mg-fonte-mono); font-weight: 400; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mg-suave); text-align: left; padding: 0 14px 4px 0; }
+.ga-tabela th { font-family: var(--mg-fonte-mono); font-weight: 400; font-size: 13px; color: var(--mg-suave); text-align: left; padding: 0 14px 4px 0; }
 .ga-tabela td { padding: 4px 14px 4px 0; border-top: 1px dashed var(--mg-linha); }
 .ga-tabela td:first-child { display: flex; align-items: center; gap: 6px; font-weight: 800; }
 .ga-limite { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; }
@@ -155,3 +155,5 @@
 .ga-orelhas { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 15px; }
 .ga-lista { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.55; }
 .ga-lista li + li { margin-top: 4px; }
+.ga-arquivo { align-items: center; }
+.ga-receita .mg-dica { flex-basis: 100%; margin: 0; }

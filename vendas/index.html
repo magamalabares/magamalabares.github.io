@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nº 1 · Quanto eu ganho vendendo? · magamalabares</title>
-<meta name="description" content="Calculadora de quanto sobra de uma venda na Shopee (vendedor CPF) e na Nuvemshop com Nuvem Pago. Regras de nov/2026.">
+<title>nº 1 · calculadora de taxas de venda · magamalabares</title>
+<meta name="description" content="Cálculo das taxas, do valor recebido e do lucro por venda na Shopee (vendedor CPF) e na Nuvemshop. Regras de nov/2026.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpattern id='x' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Crect width='16' height='16' fill='%23fff8ec'/%3E%3Crect width='8' height='16' fill='%23419e2f' fill-opacity='.4'/%3E%3Crect width='16' height='8' fill='%23419e2f' fill-opacity='.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23x)' stroke='%23176a4e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='24.5' fill='%23fff8ec'/%3E%3Cpath d='M18 44V25M18 31a7 7 0 0 1 14 0V44M32 31a7 7 0 0 1 14 0V44' fill='none' stroke='%23c4161c' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <!-- Fontes da marca. Sem internet, cai no fallback do sistema (ver --mg-fonte-*). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Patrick+Hand&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* Este arquivo funciona sozinho (dois cliques, sem internet).
-   Cópia de ../assets/magamalabares.css — ao mudar o visual, mude lá e copie para cá. */
+   Cópia de ../assets/magamalabares.css: ao mudar o visual, mudar lá e copiar para cá. */
 /* Sementes de magamalabares · cores, fontes e componentes
    Visual de pacote de sementes de morango: papel creme, topo xadrez, contorno verde-folha, tracejado e letra à mão.
    Só o modo claro. As cores saem do cursor de morango.
@@ -40,6 +40,8 @@
   --mg-negativo: #8f1d0c;
   --mg-atencao: #805300;
   --mg-xadrez: rgba(65, 158, 47, .34);
+  --mg-madeira: #7a4e2b;       /* tábua do expositor */
+  --mg-madeira-escura: #5c3819;
   color-scheme: light;
 }
 
@@ -60,12 +62,19 @@ code { font-family: var(--mg-fonte-mono); font-size: .92em; }
 /* ---------- Topo: logotipo ---------- */
 .mg-topo {
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  padding-bottom: 14px; margin-bottom: 24px; border-bottom: 2px dashed var(--mg-borda);
+  flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 24px; border-bottom: 2px dashed var(--mg-borda);
 }
 .mg-marca { font-family: var(--mg-fonte-marca); font-size: 24px; line-height: 1; color: var(--mg-destaque); text-decoration: none; }
 .mg-marca:hover { color: var(--mg-destaque); }
+.mg-voltar { margin-right: auto; padding: 8px 0; font-size: 15px; font-weight: 700; }
+.mg-voltar::before { content: "←"; margin-right: 6px; }
+.mg-marca + .mg-voltar { margin-left: 12px; }
+@media (max-width: 520px) { .mg-marca + .mg-voltar { order: 3; flex: 1 0 100%; margin: -6px 0 -8px; } }
+.mg-pular { position: absolute; left: 12px; top: -80px; z-index: 20; padding: 10px 18px; background: var(--mg-superficie); border: 2px solid var(--mg-linha); font-weight: 800; }
+.mg-pular:focus { top: 8px; }
+main:focus { outline: none; }
 
-/* ---------- Pacote (página de uma utilidade) ---------- */
+/* ---------- Página de uma ferramenta ---------- */
 .mg-xadrez {
   background-color: var(--mg-superficie);
   background-image: linear-gradient(90deg, var(--mg-xadrez) 50%, transparent 50%), linear-gradient(var(--mg-xadrez) 50%, transparent 50%);
@@ -85,23 +94,22 @@ code { font-family: var(--mg-fonte-mono); font-size: .92em; }
 @media (min-width: 640px) { .mg-rotulo { padding: 86px 36px 34px; } .mg-rotulo::before { height: 56px; } }
 
 .mg-cabeca { display: flex; flex-direction: column; gap: 6px; }
-.mg-numero { margin: 0; font-family: var(--mg-fonte-mono); font-size: 11px; letter-spacing: .2em; color: var(--mg-verde); text-transform: uppercase; }
+.mg-numero { margin: 0; font-family: var(--mg-fonte-mono); font-size: 13px; color: var(--mg-verde); }
 h1, .mg-titulo { margin: 0; font-family: var(--mg-fonte-marca); font-weight: 400; font-size: clamp(30px, 7.5vw, 40px); line-height: 1.05; color: var(--mg-destaque); }
 .mg-sub { margin: 0; font-family: var(--mg-fonte-mao); font-size: 20px; line-height: 1.3; color: var(--mg-suave); }
 h2 { margin: 0; font-family: var(--mg-fonte-marca); font-weight: 400; font-size: 26px; line-height: 1.1; color: var(--mg-texto); }
 
-.mg-outras { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; font-family: var(--mg-fonte-mono); font-size: 12px; letter-spacing: .04em; color: var(--mg-suave); margin-top: 6px; }
-.mg-outras a { text-decoration: none; }
-.mg-outras a:hover { text-decoration: underline; }
+.mg-outras { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; font-size: 14px; color: var(--mg-suave); margin-top: 6px; }
 
 /* ---------- Abas ---------- */
 .mg-abas { display: flex; border-bottom: 2px dashed var(--mg-borda); gap: 4px; }
 .mg-abas button {
   flex: 1 1 0; min-width: 0; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px;
-  padding: 12px 4px; font-family: var(--mg-fonte-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+  min-height: 46px; padding: 12px 4px; font-family: var(--mg-fonte-texto); font-size: 15px; font-weight: 700;
   color: var(--mg-suave); cursor: var(--mg-cursor-mao);
 }
 .mg-abas button[aria-selected="true"] { color: var(--mg-destaque); border-bottom-color: var(--mg-destaque); }
+.mg-abas button:disabled { opacity: .5; }
 .mg-abas button:focus-visible { outline: 2px solid var(--mg-destaque); outline-offset: -3px; }
 
 /* ---------- Layout ---------- */
@@ -194,7 +202,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 800; }
 .mg-segmento label { flex: 1 1 0; min-width: 0; position: relative; cursor: var(--mg-cursor-mao); }
 .mg-segmento label + label { border-left: 2px solid var(--mg-borda); }
 .mg-segmento input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: var(--mg-cursor-mao); }
-.mg-segmento span { display: block; text-align: center; padding: 12px 2px; font-size: 14px; font-weight: 600; color: var(--mg-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mg-segmento span { display: grid; place-content: center; height: 100%; text-align: center; padding: 12px 4px; font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--mg-suave); }
 .mg-segmento input:checked + span { background: var(--mg-destaque); color: var(--mg-botao-texto); font-weight: 800; }
 
 /* ---------- Botões ---------- */
@@ -207,11 +215,12 @@ legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 800; }
   background: transparent; color: var(--mg-texto); border: 2px solid var(--mg-linha);
   font-family: var(--mg-fonte-texto); font-size: 15px; font-weight: 800; padding: 10px 20px; border-radius: 99px; cursor: var(--mg-cursor-mao);
 }
-.mg-mini-botao { padding: 6px 14px; font-size: 14px; }
+.mg-mini-botao { min-height: 40px; padding: 6px 14px; font-size: 14px; }
+@media (pointer: coarse) { .mg-mini-botao, .ga-botao, .ca-botao { min-height: 44px; } }
 .mg-botao:focus-visible, .mg-botao-sec:focus-visible, .mg-x:focus-visible { outline: 2px solid var(--mg-texto); outline-offset: 2px; }
 .mg-pilula {
   display: inline-block; background: var(--mg-destaque); color: var(--mg-botao-texto);
-  font-family: var(--mg-fonte-mono); font-size: 11px; letter-spacing: .06em; padding: 4px 12px; border-radius: 99px; text-decoration: none;
+  font-family: var(--mg-fonte-mono); font-size: 13px; padding: 4px 12px; border-radius: 99px; text-decoration: none;
 }
 
 /* ---------- Resultado ---------- */
@@ -219,7 +228,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 800; }
 .mg-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; font-size: 15px; }
 .mg-linha > :first-child { min-width: 0; }
 .mg-linha > :last-child { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
-.mg-linha small { display: block; font-size: 12px; color: var(--mg-suave); }
+.mg-linha small { display: block; font-size: 13px; color: var(--mg-suave); }
 .mg-linha-total { font-weight: 800; border-top: 2px dashed var(--mg-borda); margin-top: 4px; padding-top: 10px; }
 .mg-recebe { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0 4px; flex-wrap: wrap; }
 .mg-recebe > span:first-child { font-weight: 800; font-size: 15px; }
@@ -231,10 +240,10 @@ legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 800; }
 
 .mg-rotulo-resultado { border: 2px solid var(--mg-linha); border-radius: 6px; background: var(--mg-campo); padding: 20px 18px; display: flex; flex-direction: column; gap: 4px; }
 .mg-rotulo-resultado.mg-fora { border-color: var(--mg-negativo); }
-.mg-mini-titulo { font-family: var(--mg-fonte-mono); font-size: 11px; letter-spacing: .2em; color: var(--mg-verde); text-transform: uppercase; }
-.mg-sub-titulo { margin: 14px 0 2px; font-family: var(--mg-fonte-mono); font-weight: 400; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--mg-suave); }
+.mg-mini-titulo { font-size: 14px; font-weight: 800; color: var(--mg-verde); }
+.mg-sub-titulo { margin: 14px 0 2px; font-weight: 800; font-size: 14px; color: var(--mg-suave); }
 
-/* ---------- Bom saber, avisos e alertas ---------- */
+/* ---------- Observações, avisos e alertas ---------- */
 .mg-nota, .mg-aviso, .mg-alerta, .mg-boa {
   padding: 14px 18px; font-size: 14px; line-height: 1.5; display: flex; flex-direction: column; gap: 4px;
   border-radius: 6px; background: var(--mg-nota);
@@ -243,7 +252,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 800; }
 .mg-aviso { border: 2px dashed var(--mg-atencao); }
 .mg-alerta { border: 2px solid var(--mg-negativo); }
 .mg-boa { border: 2px dashed var(--mg-positivo); }
-.mg-nota > b, .mg-aviso > b, .mg-alerta > b, .mg-boa > b { font-family: var(--mg-fonte-mono); font-weight: 400; font-size: 11px; letter-spacing: .2em; color: var(--mg-verde); }
+.mg-nota > b, .mg-aviso > b, .mg-alerta > b, .mg-boa > b { font-weight: 800; font-size: 14px; color: var(--mg-verde); }
 .mg-aviso > b { color: var(--mg-atencao); }
 .mg-alerta > b { color: var(--mg-negativo); }
 .mg-boa > b { color: var(--mg-positivo); }
@@ -272,7 +281,7 @@ details.mg-sanfona > summary::after {
 }
 details.mg-sanfona[open] > summary::after { content: "−"; }
 details.mg-sanfona > summary:focus-visible { outline: 2px solid var(--mg-destaque); outline-offset: 2px; }
-details.mg-sanfona > summary small { display: block; font-weight: 400; font-size: 12px; color: var(--mg-suave); }
+details.mg-sanfona > summary small { display: block; font-weight: 400; font-size: 13px; color: var(--mg-suave); }
 .mg-sanfona-corpo { padding: 2px 16px 18px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 /* Variante discreta para textos longos (regras, fontes, explicações) */
 details.mg-letrinha { border-color: var(--mg-borda); }
@@ -294,9 +303,9 @@ details.mg-letrinha .mg-sanfona-corpo { padding: 0 14px 14px; gap: 0; }
 .mg-cartao .mg-valor { font-size: 36px; }
 .mg-cartao-cabeca { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
 .mg-cartao-cabeca h3 { margin: 0; font-family: var(--mg-fonte-marca); font-weight: 400; font-size: 22px; line-height: 1.15; color: var(--mg-texto); }
-.mg-selo { font-family: var(--mg-fonte-mono); font-size: 10px; letter-spacing: .1em; color: var(--mg-superficie); background: var(--mg-verde); padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.mg-selo { font-size: 13px; font-weight: 700; color: var(--mg-superficie); background: var(--mg-verde); padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
 .mg-selo-neg { background: var(--mg-negativo); }
-.mg-quando { font-family: var(--mg-fonte-mono); font-size: 11px; letter-spacing: .06em; color: var(--mg-suave); text-transform: uppercase; }
+.mg-quando { font-size: 13px; color: var(--mg-suave); }
 .mg-frase { font-family: var(--mg-fonte-mao); font-size: 22px; line-height: 1.35; margin: 0; }
 .mg-fora-lista { margin: 0; padding-left: 18px; font-size: 14px; color: var(--mg-suave); }
 .mg-fora-lista li + li { margin-top: 4px; }
@@ -327,7 +336,7 @@ details.mg-letrinha .mg-sanfona-corpo { padding: 0 14px 14px; gap: 0; }
 
 .mg-desenho { margin: 0; border: 2px dashed var(--mg-borda); border-radius: 6px; padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 6px; }
 .mg-desenho svg { width: 100%; height: auto; display: block; }
-.mg-desenho figcaption { font-size: 12px; color: var(--mg-suave); text-align: center; }
+.mg-desenho figcaption { font-size: 13px; color: var(--mg-suave); text-align: center; }
 .sv-ext { fill: var(--mg-nota); fill-opacity: .7; stroke: none; }
 .sv-aresta { fill: none; stroke: var(--mg-linha); stroke-width: 1.6; stroke-linejoin: round; }
 .sv-aba { fill: var(--mg-nota); stroke: var(--mg-linha); stroke-width: 1.2; stroke-dasharray: 4 3; }
@@ -341,13 +350,13 @@ details.mg-letrinha .mg-sanfona-corpo { padding: 0 14px 14px; gap: 0; }
 .mg-cat { display: flex; flex-direction: column; gap: 22px; }
 .mg-cat-bloco { display: flex; flex-direction: column; gap: 8px; }
 .mg-cat-titulo { margin: 0; font-size: 15px; font-weight: 800; }
-.mg-cat-titulo small { font-weight: 400; font-size: 12px; color: var(--mg-suave); }
+.mg-cat-titulo small { font-weight: 400; font-size: 13px; color: var(--mg-suave); }
 .mg-cat-linha, .mg-cat-cab { display: grid; gap: 6px; align-items: center; }
 .mg-cat-caixa { grid-template-columns: repeat(3, minmax(0, 1fr)) 40px; }
 .mg-cat-caixa > :first-child { grid-column: 1 / -1; }
 @media (min-width: 520px) { .mg-cat-caixa { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) 40px; } .mg-cat-caixa > :first-child { grid-column: auto; } }
 .mg-cat-env { grid-template-columns: repeat(3, minmax(0, 1fr)) 40px; }
-.mg-cat-cab { font-family: var(--mg-fonte-mono); font-size: 11px; letter-spacing: .06em; color: var(--mg-suave); }
+.mg-cat-cab { font-size: 13px; color: var(--mg-suave); }
 .mg-cat-linha { padding-bottom: 8px; border-bottom: 2px dashed var(--mg-borda); }
 .mg-cat input { height: 40px; width: 100%; min-width: 0; padding: 0 8px; border: 2px solid var(--mg-borda); border-radius: 6px; background: var(--mg-campo); color: var(--mg-texto); font-family: var(--mg-fonte-texto); font-size: 16px; }
 .mg-x { height: 40px; width: 40px; border: 2px solid var(--mg-borda); border-radius: 50%; background: transparent; color: var(--mg-suave); font-size: 16px; cursor: var(--mg-cursor-mao); }
@@ -355,34 +364,89 @@ details.mg-letrinha .mg-sanfona-corpo { padding: 0 14px 14px; gap: 0; }
 .mg-cat-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .mg-confirmar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; border: 2px solid var(--mg-negativo); border-radius: 6px; padding: 10px 12px; }
 
-/* ---------- Canteiro (página inicial) ---------- */
-.mg-vitrine-cabeca { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 0 32px; text-align: center; }
-.mg-vitrine-cabeca .mg-numero { letter-spacing: .3em; font-size: 12px; }
-.mg-vitrine-cabeca .mg-titulo { font-size: clamp(48px, 13vw, 88px); line-height: 1; }
-.mg-vitrine-cabeca .mg-sub { font-size: 22px; }
-.mg-sementes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-@media (min-width: 560px) { .mg-sementes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 960px) { .mg-sementes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* ---------- Página inicial: expositor de pacotes de sementes ----------
+   Toldo xadrez no topo; cada grupo é uma tábua; cada variedade é um pacote pendurado,
+   com aba serrilhada, furo, desenho da planta (assets/sementes/) e a ficha no verso. */
+.mg-toldo {
+  height: 56px; background-color: var(--mg-superficie);
+  background-image: linear-gradient(90deg, var(--mg-xadrez) 50%, transparent 50%), linear-gradient(var(--mg-xadrez) 50%, transparent 50%);
+  background-size: 32px 32px;
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 15px) no-repeat, radial-gradient(circle at 50% 0, #000 15.5px, transparent 16px) bottom / 32px 16px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 15px) no-repeat, radial-gradient(circle at 50% 0, #000 15.5px, transparent 16px) bottom / 32px 16px repeat-x;
+}
+.mg-topo-inicio { align-items: flex-end; padding: 4px 0 0; margin-bottom: 32px; border-bottom: 0; }
+.mg-topo-inicio .mg-numero { font-size: 16px; }
+.mg-topo-inicio .mg-titulo { margin: 2px 0 6px; font-size: clamp(40px, 10vw, 64px); line-height: 1; }
+.mg-topo-inicio .mg-sub { font-size: 20px; }
+.mg-prateleira { margin-bottom: 40px; }
+.mg-tabua {
+  position: relative; z-index: 1; margin: 0; padding: 10px 22px 14px; border-radius: 4px;
+  background: var(--mg-madeira); box-shadow: inset 0 -5px 0 var(--mg-madeira-escura);
+  font-size: 24px; color: var(--mg-superficie);
+}
+.mg-sementes { list-style: none; margin: 0; padding: 12px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.mg-sementes > li { position: relative; display: flex; }
 .mg-semente {
-  background: var(--mg-superficie); border: 2px solid var(--mg-linha);
-  display: flex; flex-direction: column; color: var(--mg-texto); text-decoration: none;
-  transition: transform .15s ease;
+  display: flex; flex: 1; min-width: 0; color: var(--mg-texto); text-decoration: none;
+  filter: drop-shadow(0 4px 0 rgba(74, 50, 32, .16)); transition: transform .15s ease;
 }
-.mg-semente:hover { transform: rotate(-1deg); color: var(--mg-texto); }
-.mg-semente:focus-visible { outline: 3px solid var(--mg-destaque); outline-offset: 3px; }
-.mg-semente-topo { height: 44px; border-bottom: 2px solid var(--mg-linha); background-size: 16px 16px; }
-.mg-semente-corpo { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; flex: 1; }
-.mg-semente-titulo { font-family: var(--mg-fonte-marca); font-size: 26px; line-height: 1.1; color: var(--mg-destaque); }
-.mg-semente-sub { font-family: var(--mg-fonte-mao); font-size: 19px; line-height: 1.3; color: var(--mg-suave); }
-.mg-semente .mg-pilula { margin-top: auto; }
-.mg-semente-vazia {
-  border: 2px dashed var(--mg-linha); min-height: 220px; padding: 24px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
+.mg-semente:hover { color: var(--mg-texto); transform: translateY(-3px); }
+.mg-semente:hover .mg-semente-titulo { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.mg-semente:focus-visible { outline: 3px solid var(--mg-destaque); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .mg-semente { transition: none; } .mg-semente:hover { transform: none; } }
+.mg-semente-aba { flex: 0 0 22px; background-color: var(--mg-superficie);
+  background-image: linear-gradient(90deg, var(--mg-xadrez) 50%, transparent 50%), linear-gradient(var(--mg-xadrez) 50%, transparent 50%);
+  background-size: 11px 11px; clip-path: polygon(100% 0, 0px 0%, 5px 5.56%, 0px 11.11%, 5px 16.67%, 0px 22.22%, 5px 27.78%, 0px 33.33%, 5px 38.89%, 0px 44.44%, 5px 50%, 0px 55.56%, 5px 61.11%, 0px 66.67%, 5px 72.22%, 0px 77.78%, 5px 83.33%, 0px 88.89%, 5px 94.44%, 0px 100%, 100% 100%); }
+.mg-semente-frente { display: flex; flex: 1; min-width: 0; background: var(--mg-superficie); }
+.mg-semente-imagem {
+  display: flex; justify-content: center; flex: 0 0 104px; min-height: 116px;
+  border-left: 2px solid var(--mg-linha); border-right: 2px solid var(--mg-linha);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 18' preserveAspectRatio='none'%3E%3Cpath d='M0 4C20 0 40 3 60 2S100 0 120 4V18H0Z' fill='%237b4d2c'/%3E%3Cpath d='M0 4C20 0 40 3 60 2S100 0 120 4' fill='none' stroke='%2394603a' stroke-width='3'/%3E%3Cellipse cx='24' cy='12' rx='3.5' ry='2' fill='%235e3a1f'/%3E%3Cellipse cx='86' cy='14' rx='3' ry='1.8' fill='%235e3a1f'/%3E%3C/svg%3E") bottom / 64px 9px repeat-x, var(--mg-campo-cor, #cfe3d3);
 }
-.mg-semente-vazia .mg-numero { color: var(--mg-suave); }
-.mg-semente-vazia span:last-child { font-family: var(--mg-fonte-mao); font-size: 21px; color: var(--mg-suave); }
+.mg-semente-imagem img { display: block; width: auto; max-width: 100%; height: 116px; align-self: flex-end; object-fit: contain; object-position: bottom; }
+.mg-campo-verde { --mg-campo-cor: #cfe3d3; }
+.mg-campo-rosa { --mg-campo-cor: #f3d3cf; }
+.mg-campo-amarelo { --mg-campo-cor: #f6e0a6; }
+.mg-campo-azul { --mg-campo-cor: #cde1ea; }
+.mg-semente-corpo { display: flex; flex-direction: column; justify-content: center; gap: 4px; flex: 1; min-width: 0; padding: 10px 14px; }
+.mg-semente-titulo { font-family: var(--mg-fonte-marca); font-size: 20px; line-height: 1.1; color: var(--mg-destaque); }
+.mg-semente-sub { display: none; font-size: 15px; line-height: 1.45; }
+.mg-semente-ficha { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; margin: 0; font-size: 14px; line-height: 1.4; }
+.mg-semente-ficha dt { color: var(--mg-suave); }
+.mg-semente-ficha dd { margin: 0; }
+.mg-semente-ficha dd:first-of-type { font-weight: 800; color: var(--mg-verde); }
+@media (min-width: 560px) {
+  .mg-toldo { height: 64px; }
+  .mg-sementes { padding: 14px 16px 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 22px; }
+  .mg-sementes > li::before {
+    content: ""; position: absolute; left: 50%; top: -14px; z-index: 2; width: 6px; height: 40px; margin-left: -3px;
+    border-radius: 0 0 6px 6px; background: #b9b1a3;
+  }
+  .mg-semente { flex-direction: column; filter: drop-shadow(0 5px 0 rgba(74, 50, 32, .16)); }
+  .mg-semente-aba {
+    display: flex; align-items: center; justify-content: center; flex: 0 0 46px; background-size: 16px 16px;
+    clip-path: polygon(0% 6px, 2.27% 0px, 4.55% 6px, 6.82% 0px, 9.09% 6px, 11.36% 0px, 13.64% 6px, 15.91% 0px, 18.18% 6px, 20.45% 0px, 22.73% 6px, 25% 0px, 27.27% 6px, 29.55% 0px, 31.82% 6px, 34.09% 0px, 36.36% 6px, 38.64% 0px, 40.91% 6px, 43.18% 0px, 45.45% 6px, 47.73% 0px, 50% 6px, 52.27% 0px, 54.55% 6px, 56.82% 0px, 59.09% 6px, 61.36% 0px, 63.64% 6px, 65.91% 0px, 68.18% 6px, 70.45% 0px, 72.73% 6px, 75% 0px, 77.27% 6px, 79.55% 0px, 81.82% 6px, 84.09% 0px, 86.36% 6px, 88.64% 0px, 90.91% 6px, 93.18% 0px, 95.45% 6px, 97.73% 0px, 100% 6px, 100% 100%, 0 100%);
+  }
+  .mg-semente-aba::after { content: ""; width: 44px; height: 11px; border-radius: 99px; background: var(--mg-madeira-escura); }
+  .mg-semente-frente { flex-direction: column; border-top: 2px solid var(--mg-linha); }
+  .mg-semente-imagem { flex: 0 0 auto; height: 220px; border: 0; border-bottom: 2px solid var(--mg-linha); background-size: 120px 17px, auto; }
+  .mg-semente-imagem img { height: 100%; }
+  .mg-semente-corpo { justify-content: flex-start; gap: 6px; padding: 14px 18px 18px; }
+  .mg-semente-titulo { font-size: 23px; }
+  .mg-semente-sub { display: block; }
+  .mg-semente-ficha { margin-top: auto; padding-top: 10px; border-top: 2px dashed var(--mg-borda); }
+  .mg-semente-sub + .mg-semente-ficha { margin-top: auto; }
+}
+@media (min-width: 1000px) {
+  .mg-sementes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mg-sementes-largas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mg-sementes-largas .mg-semente-aba { clip-path: polygon(0% 6px, 1.09% 0px, 2.17% 6px, 3.26% 0px, 4.35% 6px, 5.43% 0px, 6.52% 6px, 7.61% 0px, 8.7% 6px, 9.78% 0px, 10.87% 6px, 11.96% 0px, 13.04% 6px, 14.13% 0px, 15.22% 6px, 16.3% 0px, 17.39% 6px, 18.48% 0px, 19.57% 6px, 20.65% 0px, 21.74% 6px, 22.83% 0px, 23.91% 6px, 25% 0px, 26.09% 6px, 27.17% 0px, 28.26% 6px, 29.35% 0px, 30.43% 6px, 31.52% 0px, 32.61% 6px, 33.7% 0px, 34.78% 6px, 35.87% 0px, 36.96% 6px, 38.04% 0px, 39.13% 6px, 40.22% 0px, 41.3% 6px, 42.39% 0px, 43.48% 6px, 44.57% 0px, 45.65% 6px, 46.74% 0px, 47.83% 6px, 48.91% 0px, 50% 6px, 51.09% 0px, 52.17% 6px, 53.26% 0px, 54.35% 6px, 55.43% 0px, 56.52% 6px, 57.61% 0px, 58.7% 6px, 59.78% 0px, 60.87% 6px, 61.96% 0px, 63.04% 6px, 64.13% 0px, 65.22% 6px, 66.3% 0px, 67.39% 6px, 68.48% 0px, 69.57% 6px, 70.65% 0px, 71.74% 6px, 72.83% 0px, 73.91% 6px, 75% 0px, 76.09% 6px, 77.17% 0px, 78.26% 6px, 79.35% 0px, 80.43% 6px, 81.52% 0px, 82.61% 6px, 83.7% 0px, 84.78% 6px, 85.87% 0px, 86.96% 6px, 88.04% 0px, 89.13% 6px, 90.22% 0px, 91.3% 6px, 92.39% 0px, 93.48% 6px, 94.57% 0px, 95.65% 6px, 96.74% 0px, 97.83% 6px, 98.91% 0px, 100% 6px, 100% 100%, 0 100%); }
+  .mg-sementes-largas .mg-semente-frente { flex-direction: row; }
+  .mg-sementes-largas .mg-semente-imagem { flex: 0 0 216px; height: auto; border-bottom: 0; border-right: 2px solid var(--mg-linha); background-size: 114px 16px, auto; }
+  .mg-sementes-largas .mg-semente-imagem img { height: 206px; }
+}
 
-/* ---------- Cursor de morango, brilhinhos e configurações (assets/cursor.js) ----------
+/* ---------- Cursor, brilhos e configurações (assets/cursor.js) ----------
    Arte: Strawberry Macro e Micro, de Karenza Sparks (https://toumeya.itch.io/), uso não comercial com crédito. */
 :root {
   --mg-cursor-seta: default; --mg-cursor-mao: pointer; --mg-cursor-texto: text; --mg-cursor-nao: not-allowed;
@@ -436,11 +500,9 @@ html[data-cursor="pequeno"] {
 .mg-previa-grande { background-image: var(--mg-img-grande); }
 .mg-previa-pequeno { background-image: var(--mg-img-pequeno); }
 .mg-previa-cursor svg { width: 34px; fill: #fff; stroke: var(--mg-texto); stroke-width: 1.4; stroke-linejoin: round; }
-
-@media (prefers-reduced-motion: reduce) { .mg-semente { transition: none; } .mg-semente:hover { transform: none; } }
 </style>
 <script>
-/* Cursor de morango, brilhinhos e a caixa Configurações, em todas as páginas.
+/* Cursor, brilhos e a caixa de configurações, em todas as páginas.
    As imagens do cursor ficam no magamalabares.css. Arte: Strawberry Macro e Micro, de Karenza Sparks
    (https://toumeya.itch.io/strawberry-macromicro-cursor-pack), uso não comercial com crédito.
    As páginas em vendas/ têm uma cópia deste arquivo embutida, que funciona sozinha e por isso não abre pacote. */
@@ -448,7 +510,7 @@ html[data-cursor="pequeno"] {
   "use strict";
   const html = document.documentElement;
   const ASSETS = document.currentScript.src && new URL(".", document.currentScript.src).href;   // vazio na cópia embutida
-  const CURSORES = [["grande", "Morango grande"], ["pequeno", "Morango pequeno"], ["sistema", "Do sistema"]];
+  const CURSORES = [["grande", "morango grande"], ["pequeno", "morango pequeno"], ["sistema", "padrão do sistema"]];
   const ler = chave => { try { return localStorage.getItem(chave); } catch { return null; } };
   const guardar = (chave, valor) => { try { localStorage.setItem(chave, valor); } catch {} };
 
@@ -461,7 +523,7 @@ html[data-cursor="pequeno"] {
   };
   aplicarCursor();   // antes de a página aparecer
 
-  /* ---------- Brilhinhos caindo atrás do mouse ---------- */
+  /* ---------- Brilhos que seguem o cursor ---------- */
   const CORES = ["#d81e20", "#eaac25", "#e6df68", "#86c92e", "#419e2f"];
   const INTERVALO = 45, MAXIMO = 28;
   const semMovimento = matchMedia("(prefers-reduced-motion: reduce)");
@@ -498,11 +560,11 @@ html[data-cursor="pequeno"] {
       arquivo.value = "";
       if (!zip) return;
       abrir.disabled = true;
-      recado.replaceChildren(linha("Abrindo o pacote…"));
+      recado.replaceChildren(linha("abrindo o pacote…"));
       try {
         if (!window.MgPacote) await new Promise((ok, nao) => {
           const s = document.createElement("script");
-          s.src = ASSETS + "pacote.js"; s.onload = ok; s.onerror = () => nao(Error("A página não carregou inteira. Tente de novo."));
+          s.src = ASSETS + "pacote.js"; s.onload = ok; s.onerror = () => nao(Error("A página não foi carregada por completo. Recarregar e tentar novamente."));
           document.head.append(s);
         });
         const { entrou, avisos } = await MgPacote.abrir(zip, raiz);
@@ -526,7 +588,7 @@ html[data-cursor="pequeno"] {
     const botao = document.createElement("button");
     botao.type = "button";
     botao.className = "mg-botao-sec mg-mini-botao mg-config-botao" + (ASSETS ? "" : " mg-so-mouse");
-    botao.textContent = "Configurações";
+    botao.textContent = "configurações";
     topo.append(botao);
 
     const caixa = document.createElement("dialog");
@@ -535,23 +597,24 @@ html[data-cursor="pequeno"] {
     caixa.innerHTML = `
       <div class="mg-dialogo-topo" aria-hidden="true"></div>
       <div class="mg-dialogo-corpo">
-        <h2 id="mg-config-titulo">Configurações</h2>
-        <fieldset class="mg-so-mouse"><legend>Cursor</legend>
+        <h2 id="mg-config-titulo">configurações</h2>
+        <fieldset class="mg-so-mouse"><legend>cursor</legend>
           <div class="mg-cursores">${CURSORES.map(([valor, nome]) => `
             <label><input type="radio" name="mg-cursor" value="${valor}"${valor === cursor ? " checked" : ""}>
               <span><i class="mg-previa-cursor mg-previa-${valor}" aria-hidden="true">${valor === "sistema"
                 ? '<svg viewBox="0 0 24 24"><path d="M5 2v17l4.4-4.2 2.9 6.4 2.7-1.2-2.8-6.3h6z"/></svg>' : ""}</i>${nome}</span></label>`).join("")}
           </div>
         </fieldset>
-        <label class="mg-check mg-so-mouse"><input type="checkbox" name="mg-brilhinhos"${brilhinhos ? " checked" : ""}><span>Brilhinhos caindo</span></label>
-        <p class="mg-dica mg-so-mouse">Cursores de <a href="https://toumeya.itch.io/" target="_blank" rel="noopener">Karenza Sparks</a></p>${ASSETS ? `
-        <fieldset class="mg-config-dados"><legend>Meus dados</legend>
-          <button class="mg-botao-sec mg-mini-botao" type="button">Abrir pacote .zip</button>
+        <label class="mg-check mg-so-mouse"><input type="checkbox" name="mg-brilhinhos"${brilhinhos ? " checked" : ""}><span>brilhos ao mover o cursor</span></label>
+        <p class="mg-dica mg-so-mouse">cursores: <a href="https://toumeya.itch.io/" target="_blank" rel="noopener">Karenza Sparks</a></p>${ASSETS ? `
+        <fieldset class="mg-config-dados"><legend>dados das ferramentas</legend>
+          <p class="mg-dica">O pacote .zip contém as receitas e os modelos dos editores de crochê. Os dados ficam salvos somente neste navegador.</p>
+          <button class="mg-botao-sec mg-mini-botao" type="button">importar pacote .zip</button>
           <input type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
           <div class="mg-config-recado" role="status"></div>
         </fieldset>` : ""}
       </div>
-      <div class="mg-dialogo-acoes"><button class="mg-botao" type="button">Fechar</button></div>`;
+      <div class="mg-dialogo-acoes"><button class="mg-botao" type="button">fechar</button></div>`;
     document.body.append(caixa);
 
     botao.addEventListener("click", () => caixa.showModal());
@@ -575,75 +638,77 @@ html[data-cursor="pequeno"] {
 </script>
 </head>
 <body>
+<a class="mg-pular" href="#conteudo">ir para o conteúdo</a>
 <div class="mg-pagina">
   <header class="mg-topo">
     <a class="mg-marca" href="../">magamalabares</a>
+    <a class="mg-voltar" href="../">todas as ferramentas</a>
   </header>
 
-  <main class="mg-rotulo">
+  <main class="mg-rotulo" id="conteudo" tabindex="-1">
     <div class="mg-cabeca">
-      <p class="mg-numero">Variedade Nº 1</p>
-      <h1>Quanto eu ganho vendendo?</h1>
-      <p class="mg-sub">Shopee (vendedor CPF) e Nuvemshop · regras de nov/2026</p>
-      <nav class="mg-outras" aria-label="Outras utilidades">
-        <span>Também:</span><a href="embalagem.html">Nº 2 · Qual embalagem eu cadastro? →</a>
+      <p class="mg-numero">variedade nº 1</p>
+      <h1>calculadora de taxas de venda</h1>
+      <p class="mg-sub">taxas, valor recebido e lucro por venda na Shopee (vendedor CPF) e na Nuvemshop, com as regras de nov/2026</p>
+      <nav class="mg-outras" aria-label="ferramenta relacionada">
+        <span>ferramenta relacionada:</span><a href="embalagem.html">estimador de embalagem</a>
       </nav>
     </div>
 
-    <div class="mg-abas" role="tablist" aria-label="Plataforma">
+    <div class="mg-abas" role="tablist" aria-label="plataforma">
       <button type="button" role="tab" id="tab-shopee" aria-controls="aba-shopee" aria-selected="true" data-aba="shopee">Shopee</button>
       <button type="button" role="tab" id="tab-nuvemshop" aria-controls="aba-nuvemshop" aria-selected="false" data-aba="nuvemshop" tabindex="-1">Nuvemshop</button>
-      <button type="button" role="tab" id="tab-comparar" aria-controls="aba-comparar" aria-selected="false" data-aba="comparar" tabindex="-1">Comparar</button>
+      <button type="button" role="tab" id="tab-comparar" aria-controls="aba-comparar" aria-selected="false" data-aba="comparar" tabindex="-1">comparação</button>
     </div>
 
     <!-- ===================== SHOPEE ===================== -->
     <section class="mg-painel" id="aba-shopee" role="tabpanel" aria-labelledby="tab-shopee">
       <div class="mg-duas">
         <div class="mg-campos">
-          <label class="mg-campo">Preço de venda do anúncio (R$)
-            <input id="s-preco" data-salvar inputmode="decimal" autocomplete="off" placeholder="Ex: 59,90">
+          <label class="mg-campo">preço de venda do anúncio (R$)
+            <input id="s-preco" data-salvar inputmode="decimal" autocomplete="off" placeholder="ex.: 59,90">
           </label>
-          <label class="mg-campo">Custo do produto (R$) <small>(opcional, para ver o lucro)</small>
-            <input id="s-custo" data-salvar inputmode="decimal" autocomplete="off" placeholder="Ex: 20,00">
+          <label class="mg-campo">custo do produto (R$) <small>(opcional; necessário para calcular o lucro)</small>
+            <input id="s-custo" data-salvar inputmode="decimal" autocomplete="off" placeholder="ex.: 20,00">
           </label>
           <div class="mg-grade-campos">
-            <label class="mg-campo">Itens no pedido
+            <label class="mg-campo">itens no pedido
               <input id="s-qtd" data-salvar inputmode="numeric" autocomplete="off" placeholder="1" value="1">
             </label>
-            <label class="mg-campo">Embalagem por item (R$) <small>(opcional)</small>
+            <label class="mg-campo">embalagem por item (R$) <small>(opcional)</small>
               <input id="s-embalagem" data-salvar inputmode="decimal" autocomplete="off" placeholder="0,00">
             </label>
           </div>
           <label class="mg-check">
             <input type="checkbox" id="s-mais450" data-salvar>
-            <span>Minha loja passou de 450 pedidos nos últimos 90 dias <span class="mg-dica">(+R$ 3 por item)</span></span>
+            <span>a loja teve mais de 450 pedidos nos últimos 90 dias <span class="mg-dica">(+R$ 3 por item)</span></span>
           </label>
-          <label class="mg-campo">Taxa de Campanha de Destaque (%) <small>(só se a loja estiver em campanha)</small>
+          <label class="mg-campo">taxa da Campanha de Destaque (%) <small>(somente se a loja participar)</small>
             <input id="s-campanha" data-salvar inputmode="decimal" autocomplete="off" placeholder="0">
-            <span class="mg-dica">Costuma ficar entre 2,5% e 5% e vale para <strong>todas</strong> as vendas da loja durante a campanha.</span>
+            <span class="mg-dica">em geral, de 2,5% a 5%; incide sobre <strong>todas</strong> as vendas da loja durante a campanha</span>
           </label>
 
           <details class="mg-sanfona" id="s-peso-sanfona">
-            <summary>Peso e medidas do pacote</summary>
+            <summary>peso e medidas do pacote</summary>
             <div class="mg-sanfona-corpo">
-              <p class="mg-dica" style="margin:0">Meça o pacote <strong>já embalado</strong>.</p>
+              <p class="mg-dica" style="margin:0">medir e pesar o pacote <strong>já embalado</strong></p>
               <div class="mg-grade-3">
-                <label class="mg-campo">Compr. (cm)<input id="p-c" data-salvar inputmode="decimal" autocomplete="off" placeholder="20"></label>
-                <label class="mg-campo">Largura (cm)<input id="p-l" data-salvar inputmode="decimal" autocomplete="off" placeholder="15"></label>
-                <label class="mg-campo">Altura (cm)<input id="p-a" data-salvar inputmode="decimal" autocomplete="off" placeholder="5"></label>
+                <label class="mg-campo">comprimento (cm)<input id="p-c" data-salvar inputmode="decimal" autocomplete="off" placeholder="20"></label>
+                <label class="mg-campo">largura (cm)<input id="p-l" data-salvar inputmode="decimal" autocomplete="off" placeholder="15"></label>
+                <label class="mg-campo">altura (cm)<input id="p-a" data-salvar inputmode="decimal" autocomplete="off" placeholder="5"></label>
               </div>
-              <label class="mg-campo">Peso real (g)<input id="p-g" data-salvar inputmode="decimal" autocomplete="off" placeholder="300"></label>
+              <label class="mg-campo">peso real (g)<input id="p-g" data-salvar inputmode="decimal" autocomplete="off" placeholder="300"></label>
               <div id="p-resultado" class="mg-resultado" aria-live="polite"></div>
-              <p class="mg-dica">Ainda sem a embalagem? Use o <a href="embalagem.html">estimador de embalagem (Nº 2)</a>.</p>
+              <p class="mg-dica">para produto ainda sem embalagem, usar o <a href="embalagem.html">estimador de embalagem</a></p>
               <details class="mg-sanfona mg-letrinha">
-                <summary>Por que o peso precisa estar certo</summary>
+                <summary>efeitos de peso ou medidas incorretos</summary>
                 <div class="mg-sanfona-corpo">
                   <ul class="mg-texto-curto">
-                    <li>Desde 02/02/2026 a Shopee confere peso e medidas eletronicamente.</li>
-                    <li>Pacote <strong>mais pesado ou maior que o cadastrado</strong>: a diferença de frete sai do seu saldo.</li>
-                    <li>Acima do <strong>limite da modalidade de envio</strong>: <strong>R$ 50,00 por pedido</strong>. Se repetir, pode haver remoção do anúncio e até congelamento da conta.</li>
-                    <li>Pacote <strong>mais leve</strong>: sem multa conhecida, mas o frete fica mais caro do que precisava.</li>
-                    <li>O pedido usa os dados do anúncio no momento da compra: acerte <strong>antes da venda</strong>.</li>
+                    <li>Desde 02/02/2026, a Shopee confere peso e medidas eletronicamente.</li>
+                    <li>Pacote <strong>mais pesado ou maior que o cadastrado</strong>: a diferença de frete é descontada do saldo da loja.</li>
+                    <li>Acima do <strong>limite da modalidade de envio</strong>: <strong>R$ 50,00 por pedido</strong>. Em caso de repetição, o anúncio pode ser removido e a conta, congelada.</li>
+                    <li>Pacote <strong>mais leve que o cadastrado</strong>: não há multa conhecida, mas o frete cobrado é maior que o necessário.</li>
+                    <li>O pedido usa os dados do anúncio no momento da compra. Corrigir o cadastro <strong>antes da venda</strong>.</li>
                   </ul>
                 </div>
               </details>
@@ -653,16 +718,16 @@ html[data-cursor="pequeno"] {
 
         <div class="mg-coluna-resultado mg-fixa">
           <div class="mg-rotulo-resultado" aria-live="polite">
-            <div class="mg-mini-titulo">Composição</div>
+            <div class="mg-mini-titulo">composição do valor</div>
             <div id="s-resultado"></div>
           </div>
           <div id="s-avisos" class="mg-avisos" aria-live="polite"></div>
-          <div class="mg-nota"><b>BOM SABER</b>Não inclui Shopee Ads, frete extra por peso errado, devoluções nem impostos.</div>
+          <div class="mg-nota"><b>não incluído no cálculo</b>Shopee Ads, frete extra por peso incorreto, devoluções e impostos.</div>
         </div>
       </div>
 
       <details class="mg-sanfona mg-letrinha">
-        <summary>Regras usadas e fontes · nov/2026</summary>
+        <summary>regras e fontes · nov/2026</summary>
         <div class="mg-sanfona-corpo mg-letra-miuda">
         CPF e CNPJ têm a mesma tabela; a comissão depende do preço do item:
         <ul>
@@ -672,9 +737,9 @@ html[data-cursor="pequeno"] {
           <li>Sem teto de comissão (o limite de R$ 100 acabou em março de 2026). Taxa de transação já incluída. A comissão incide só sobre o produto, nunca sobre o frete.</li>
           <li>Frete grátis sem comissão extra (a antiga taxa de 6% acabou).</li>
           <li>CPF com mais de 450 pedidos em 90 dias: +R$ 3,00 por item vendido.</li>
-          <li>Pix acima de R$ 80: o desconto de 5% a 8% do comprador é pago pela Shopee e não muda o seu valor.</li>
+          <li>Pix acima de R$ 80: o desconto de 5% a 8% do comprador é pago pela Shopee e não altera o valor recebido.</li>
         </ul>
-        <p>As taxas mudaram três vezes em 2026 (março, abril e outubro). Confira na Central do Vendedor › Central de Educação › “Comissão para vendedores CNPJ e CPF em 2026” e compare com o “valor a receber” de um pedido real em Minha Renda.</p>
+        <p>As taxas mudaram três vezes em 2026 (março, abril e outubro). Conferir na Central do Vendedor › Central de Educação › “Comissão para vendedores CNPJ e CPF em 2026” e comparar com o “valor a receber” de um pedido real em Minha Renda.</p>
         <p><b>Migração para CNPJ:</b> a Shopee exige migrar quando a loja completa 90 dias consecutivos com vendas ativas ou chega a R$ 81 mil em 12 meses. Quem não migra pode ter o saldo bloqueado e a conta restringida. A migração leva cerca de 30 dias. Depois de migrar, o adicional de R$ 3 deixa de ser cobrado em até 7 dias úteis.</p>
         <p>Fontes: <a href="https://seller.shopee.com.br/edu/article/26839/Comissao-para-vendedores-CNPJ-e-CPF-em-2026" target="_blank" rel="noopener">Comissão para vendedores CNPJ e CPF em 2026</a> · <a href="https://seller.shopee.com.br/edu/article/9216/alterando-o-documento-de-sua-loja-cpf-para-cnpj" target="_blank" rel="noopener">Alterando o documento da loja de CPF para CNPJ</a></p>
         </div>
@@ -684,13 +749,13 @@ html[data-cursor="pequeno"] {
     <!-- ===================== NUVEMSHOP ===================== -->
     <section class="mg-painel" id="aba-nuvemshop" role="tabpanel" aria-labelledby="tab-nuvemshop" hidden>
       <div class="mg-grade-campos">
-        <label class="mg-campo">Preço de venda (R$)
-          <input id="n-preco" data-salvar inputmode="decimal" autocomplete="off" placeholder="Ex: 79,90">
+        <label class="mg-campo">preço de venda (R$)
+          <input id="n-preco" data-salvar inputmode="decimal" autocomplete="off" placeholder="ex.: 79,90">
         </label>
-        <label class="mg-campo">Custo do produto (R$) <small>(opcional)</small>
-          <input id="n-custo" data-salvar inputmode="decimal" autocomplete="off" placeholder="Ex: 20,00">
+        <label class="mg-campo">custo do produto (R$) <small>(opcional)</small>
+          <input id="n-custo" data-salvar inputmode="decimal" autocomplete="off" placeholder="ex.: 20,00">
         </label>
-        <label class="mg-campo">Plano
+        <label class="mg-campo">plano
           <select id="n-plano" data-salvar>
             <option value="comeco">Começo (grátis)</option>
             <option value="essencial">Essencial (R$ 69/mês)</option>
@@ -699,35 +764,35 @@ html[data-cursor="pequeno"] {
           </select>
         </label>
         <fieldset>
-          <legend>Receber o cartão em</legend>
+          <legend>prazo de recebimento do cartão</legend>
           <div class="mg-segmento">
             <label><input type="radio" name="n-prazo" value="30" data-salvar checked><span>30 dias</span></label>
             <label><input type="radio" name="n-prazo" value="14" data-salvar><span>14 dias</span></label>
             <label><input type="radio" name="n-prazo" value="2" data-salvar><span>2 dias</span></label>
           </div>
         </fieldset>
-        <label class="mg-campo">Frete grátis que eu pago (R$)
+        <label class="mg-campo">frete grátis pago pela loja (R$)
           <input id="n-frete" data-salvar inputmode="decimal" autocomplete="off" placeholder="0,00">
-          <span class="mg-dica">Na Nuvemshop, se você oferece frete grátis, quem paga é você.</span>
+          <span class="mg-dica">na Nuvemshop, o custo do frete grátis é da loja</span>
         </label>
-        <label class="mg-campo">Taxa de parcelamento sem juros (%) <small>(só cartão)</small>
+        <label class="mg-campo">taxa de parcelamento sem juros (%) <small>(somente cartão)</small>
           <input id="n-parcel" data-salvar inputmode="decimal" autocomplete="off" placeholder="0">
-          <span class="mg-dica">Só se você oferece sem juros. Veja em Nuvem Pago › Parcelamento.</span>
+          <span class="mg-dica">preencher somente se a loja oferecer parcelamento sem juros; a taxa está em Nuvem Pago › Parcelamento</span>
         </label>
-        <label class="mg-campo">Embalagem (R$) <small>(opcional)</small>
+        <label class="mg-campo">embalagem (R$) <small>(opcional)</small>
           <input id="n-embalagem" data-salvar inputmode="decimal" autocomplete="off" placeholder="0,00">
         </label>
       </div>
 
       <details class="mg-sanfona" id="n-outro-sanfona">
-        <summary>Uso outro meio de pagamento (Mercado Pago, PagBank…)</summary>
+        <summary>outro meio de pagamento (Mercado Pago, PagBank…)</summary>
         <div class="mg-sanfona-corpo">
           <label class="mg-check">
             <input type="checkbox" id="n-outro" data-salvar>
-            <span>Calcular também com outro meio de pagamento</span>
+            <span>incluir outro meio de pagamento no cálculo</span>
           </label>
-          <label class="mg-campo">Taxa do meio de pagamento (%)
-            <input id="n-outro-pct" data-salvar inputmode="decimal" autocomplete="off" placeholder="Ex: 4,99">
+          <label class="mg-campo">taxa do meio de pagamento (%)
+            <input id="n-outro-pct" data-salvar inputmode="decimal" autocomplete="off" placeholder="ex.: 4,99">
             <span class="mg-dica">Sem Nuvem Pago, a Nuvemshop cobra tarifa por venda: 2% (Começo e Essencial), 1% (Impulso) ou 0,7% (Escala), além da taxa do meio de pagamento.</span>
           </label>
         </div>
@@ -735,18 +800,18 @@ html[data-cursor="pequeno"] {
 
       <div id="n-cartoes" class="mg-cartoes mg-3" aria-live="polite"></div>
       <div id="n-avisos" class="mg-avisos" aria-live="polite"></div>
-      <div class="mg-nota"><b>BOM SABER</b>Não inclui mensalidade, saque (R$ 0,99), apps, domínio nem impostos. E na Nuvemshop os clientes vêm por sua conta.</div>
+      <div class="mg-nota"><b>não incluído no cálculo</b>mensalidade, saque (R$ 0,99), aplicativos, domínio, impostos e divulgação da loja.</div>
 
       <details class="mg-sanfona mg-letrinha">
-        <summary>Regras usadas e fontes · nov/2026</summary>
+        <summary>regras e fontes · nov/2026</summary>
         <div class="mg-sanfona-corpo mg-letra-miuda">
-        Com Nuvem Pago, a Nuvemshop não cobra tarifa por venda; só a taxa do pagamento:
+        Com Nuvem Pago, a Nuvemshop não cobra tarifa por venda; há somente a taxa do pagamento:
         <ul>
-          <li>Pix: 0,99%, cai na hora. Boleto: R$ 2,39 por venda, cai em até 2 dias. Iguais em todos os planos.</li>
+          <li>Pix: 0,99%, recebimento imediato. Boleto: R$ 2,39 por venda, recebimento em até 2 dias. Valores iguais em todos os planos.</li>
           <li>Cartão de crédito (30 / 14 / 2 dias) + R$ 0,35 por venda: Começo 4,69% / 5,19% / 5,69% · Essencial 4,19% / 4,69% / 5,19% · Impulso 3,69% / 4,19% / 4,69% · Escala 3,29% / 3,69% / 3,99%.</li>
-          <li>Saque para o banco: R$ 0,99 por saque (fora da conta por venda).</li>
+          <li>Saque para o banco: R$ 0,99 por saque (não incluído no cálculo por venda).</li>
         </ul>
-        <p>Fonte: <a href="https://atendimento.nuvemshop.com.br/pt_BR/minha-conta-nuvem-pago/quais-sao-as-taxas-e-tarifas-do-nuvem-pago" target="_blank" rel="noopener">Quais são as taxas e tarifas do Nuvem Pago</a> (atualizada em 23/07/2026). Confira no painel em Configurações › Nuvem Pago.</p>
+        <p>Fonte: <a href="https://atendimento.nuvemshop.com.br/pt_BR/minha-conta-nuvem-pago/quais-sao-as-taxas-e-tarifas-do-nuvem-pago" target="_blank" rel="noopener">Quais são as taxas e tarifas do Nuvem Pago</a> (atualizada em 23/07/2026). Conferir no painel em Configurações › Nuvem Pago.</p>
         </div>
       </details>
     </section>
@@ -754,11 +819,11 @@ html[data-cursor="pequeno"] {
     <!-- ===================== COMPARAR ===================== -->
     <section class="mg-painel" id="aba-comparar" role="tabpanel" aria-labelledby="tab-comparar" hidden>
       <div class="mg-grade-campos">
-        <label class="mg-campo">Preço de venda (R$)
-          <input id="c-preco" data-salvar inputmode="decimal" autocomplete="off" placeholder="Ex: 79,90">
+        <label class="mg-campo">preço de venda (R$)
+          <input id="c-preco" data-salvar inputmode="decimal" autocomplete="off" placeholder="ex.: 79,90">
         </label>
-        <label class="mg-campo">Custo do produto (R$) <small>(opcional)</small>
-          <input id="c-custo" data-salvar inputmode="decimal" autocomplete="off" placeholder="Ex: 20,00">
+        <label class="mg-campo">custo do produto (R$) <small>(opcional)</small>
+          <input id="c-custo" data-salvar inputmode="decimal" autocomplete="off" placeholder="ex.: 20,00">
         </label>
       </div>
       <p class="mg-dica" id="c-opcoes" style="margin:0"></p>
@@ -931,7 +996,7 @@ function calcNuvemshop(params) {
   var embalagem = +params.embalagem || 0;
 
   function montar(linhas, quando) {
-    if (frete > 0) linhas.push({ rotulo: "Frete grátis (você paga)", valor: frete });
+    if (frete > 0) linhas.push({ rotulo: "frete grátis pago pela loja", valor: frete });
     var total = 0;
     for (var i = 0; i < linhas.length; i++) total += linhas[i].valor;
     total = arred(total);
@@ -947,24 +1012,24 @@ function calcNuvemshop(params) {
 
   var r = {
     plano: plano, prazo: prazo,
-    pix: montar([{ rotulo: "Taxa Pix", pct: NUVEMSHOP.pix * 100, valor: arred(preco * NUVEMSHOP.pix) }], "cai na hora"),
+    pix: montar([{ rotulo: "taxa do Pix", pct: NUVEMSHOP.pix * 100, valor: arred(preco * NUVEMSHOP.pix) }], "recebimento imediato"),
     cartao: montar((function () {
       var pct = plano.cartao[prazo];
       var l = [
-        { rotulo: "Taxa do cartão", pct: pct * 100, valor: arred(preco * pct) },
-        { rotulo: "Tarifa por venda no cartão", valor: NUVEMSHOP.cartaoFixo }
+        { rotulo: "taxa do cartão", pct: pct * 100, valor: arred(preco * pct) },
+        { rotulo: "tarifa por venda no cartão", valor: NUVEMSHOP.cartaoFixo }
       ];
-      if (parcel > 0) l.push({ rotulo: "Parcelamento sem juros", pct: parcel, valor: arred(preco * parcel / 100) });
+      if (parcel > 0) l.push({ rotulo: "parcelamento sem juros", pct: parcel, valor: arred(preco * parcel / 100) });
       return l;
-    })(), "cai em " + prazo + " dias"),
-    boleto: montar([{ rotulo: "Tarifa do boleto", valor: NUVEMSHOP.boleto }], "cai em até 2 dias")
+    })(), "recebimento em " + prazo + " dias"),
+    boleto: montar([{ rotulo: "tarifa do boleto", valor: NUVEMSHOP.boleto }], "recebimento em até 2 dias")
   };
 
   if (params.outroMeio) {
     var meio = +params.outroMeioPct || 0;
     r.outro = montar([
-      { rotulo: "Tarifa Nuvemshop por venda", pct: plano.tarifaOutroMeio * 100, valor: arred(preco * plano.tarifaOutroMeio) },
-      { rotulo: "Taxa do meio de pagamento", pct: meio, valor: arred(preco * meio / 100) }
+      { rotulo: "tarifa da Nuvemshop por venda", pct: plano.tarifaOutroMeio * 100, valor: arred(preco * plano.tarifaOutroMeio) },
+      { rotulo: "taxa do meio de pagamento", pct: meio, valor: arred(preco * meio / 100) }
     ], "prazo do meio de pagamento");
   }
 
@@ -1054,7 +1119,7 @@ function calcNuvemshop(params) {
     var preco = num("s-preco");
     var saida = $("s-resultado"), avisos = $("s-avisos");
     if (isNaN(preco) || preco <= 0) {
-      saida.innerHTML = '<div class="mg-vazio">Digite o preço de venda para ver quanto sobra.</div>';
+      saida.innerHTML = '<div class="mg-vazio">informar o preço de venda para calcular o valor recebido</div>';
       avisos.innerHTML = "";
       return;
     }
@@ -1063,56 +1128,56 @@ function calcNuvemshop(params) {
     var porItem = function (v) { return q > 1 ? "<small>" + brl(v) + " × " + q + "</small>" : ""; };
 
     var h = '<div class="mg-resultado">';
-    h += linha("Preço" + (q > 1 ? " (" + q + " itens)" : "") + porItem(it.preco), brl(tt.preco));
-    h += linha("Comissão (" + pct(r.pctComissao) + ")" + porItem(it.comissao), menos(tt.comissao));
-    h += linha("Taxa fixa por item" + (r.faixa.fixa === "metade" ? " (metade do preço)" : "") + porItem(it.taxaFixa), menos(tt.taxaFixa));
-    if (it.adicionalCPF) h += linha("Adicional CPF (+450 pedidos)" + porItem(it.adicionalCPF), menos(tt.adicionalCPF));
+    h += linha("preço" + (q > 1 ? " (" + q + " itens)" : "") + porItem(it.preco), brl(tt.preco));
+    h += linha("comissão (" + pct(r.pctComissao) + ")" + porItem(it.comissao), menos(tt.comissao));
+    h += linha("taxa fixa por item" + (r.faixa.fixa === "metade" ? " (metade do preço)" : "") + porItem(it.taxaFixa), menos(tt.taxaFixa));
+    if (it.adicionalCPF) h += linha("adicional CPF (mais de 450 pedidos)" + porItem(it.adicionalCPF), menos(tt.adicionalCPF));
     if (it.taxaCampanha) h += linha("Campanha de Destaque (" + pct(r.campanhaPct, 2) + ")" + porItem(it.taxaCampanha), menos(tt.taxaCampanha));
-    h += linha("Total de taxas (" + pct(r.pctTaxas) + ")", menos(tt.totalTaxas), " mg-linha-total");
-    h += '<div class="mg-recebe"><span>Você recebe</span><span class="mg-valor ' + cor(tt.recebe) + '">' + brl(tt.recebe) + "</span></div>";
+    h += linha("total de taxas (" + pct(r.pctTaxas) + ")", menos(tt.totalTaxas), " mg-linha-total");
+    h += '<div class="mg-recebe"><span>valor recebido</span><span class="mg-valor ' + cor(tt.recebe) + '">' + brl(tt.recebe) + "</span></div>";
     if (q > 1) h += '<div class="mg-por-item">' + brl(it.recebe) + " por item</div>";
     if (it.lucro != null) {
-      h += linha("Custo do produto" + porItem(it.custo), menos(tt.custo), " mg-linha-total");
-      if (it.embalagem) h += linha("Embalagem" + porItem(it.embalagem), menos(tt.embalagem));
-      h += linha("<b>Lucro</b>", '<b class="' + cor(tt.lucro) + '">' + brl(tt.lucro) + "</b>");
-      h += linha("Margem", '<span class="' + cor(r.margem) + '">' + pct(r.margem) + "</span>");
+      h += linha("custo do produto" + porItem(it.custo), menos(tt.custo), " mg-linha-total");
+      if (it.embalagem) h += linha("embalagem" + porItem(it.embalagem), menos(tt.embalagem));
+      h += linha("<b>lucro</b>", '<b class="' + cor(tt.lucro) + '">' + brl(tt.lucro) + "</b>");
+      h += linha("margem", '<span class="' + cor(r.margem) + '">' + pct(r.margem) + "</span>");
     }
     h += "</div>";
     saida.innerHTML = h;
 
     /* avisos */
     var a = [];
-    if (tt.recebe < 0) a.push(alerta("Com esse preço as taxas passam do valor da venda: você <b>paga</b> " + brl(-tt.recebe) + " para vender."));
-    else if (tt.lucro != null && tt.lucro < 0) a.push(alerta("Prejuízo de " + brl(-tt.lucro) + (q > 1 ? " no pedido" : " por venda") + ". O que você recebe não cobre o custo" + (it.embalagem ? " e a embalagem" : "") + "."));
+    if (tt.recebe < 0) a.push(alerta("As taxas são maiores que o valor da venda. A venda gera prejuízo de <b>" + brl(-tt.recebe) + "</b>, sem contar o custo do produto."));
+    else if (tt.lucro != null && tt.lucro < 0) a.push(alerta("Prejuízo de " + brl(-tt.lucro) + (q > 1 ? " no pedido" : " por venda") + ". O valor recebido não cobre o custo" + (it.embalagem ? " e a embalagem" : "") + "."));
 
     degrausShopee().forEach(function (d) {
       var eq = equilibrioShopee(d, p);
       if (eq && preco >= d && preco < eq.preco) {
-        a.push(aviso("Você recebe MENOS do que vendendo a " + brl(eq.precoAntes) + " (que deixa " + brl(eq.recebeAntes) +
-          "). A taxa fixa pula de " + brl(eq.fixaAntes) + " para " + brl(eq.fixaDepois) + ". Venda a " + brl(eq.precoAntes) +
-          " ou suba para pelo menos <b>" + brl(eq.preco) + "</b>."));
+        a.push(aviso("O valor recebido é menor do que com o preço de " + brl(eq.precoAntes) + ", que resulta em " + brl(eq.recebeAntes) +
+          ". A partir de " + brl(d) + ", a taxa fixa passa de " + brl(eq.fixaAntes) + " para " + brl(eq.fixaDepois) + ". Usar " + brl(eq.precoAntes) +
+          " ou, no mínimo, <b>" + brl(eq.preco) + "</b>."));
       }
     });
 
     if (preco < SHOPEE.avisoProdutoBarato) {
-      var msg = "A taxa fixa pesa muito em produtos baratos. Considere vender em kit (várias unidades em um anúncio só) para pagar a taxa fixa uma vez.";
+      var msg = "A taxa fixa é alta em relação a este preço. Em um kit, com várias unidades no mesmo anúncio, ela é cobrada uma única vez.";
       var limiteKit = degrausShopee()[0] - 0.01; // kit não deve passar do primeiro degrau (R$ 79,99)
       var n = Math.min(Math.max(2, Math.ceil(SHOPEE.avisoProdutoBarato / preco)), Math.floor(limiteKit / preco));
       if (n >= 2) {
         var pk = {}; for (var k in p) pk[k] = p[k];
         pk.preco = arred(preco * n); pk.qtd = 1; pk.custo = null;
         var kit = calcShopee(pk);
-        msg += " Kit com " + n + " unidades a " + brl(pk.preco) + " sobraria <b>" + brl(kit.item.recebe) + "</b> (vendendo " + n + " avulsas: " + brl(arred(it.recebe * n)) + ").";
+        msg += " Kit com " + n + " unidades por " + brl(pk.preco) + ": valor recebido de <b>" + brl(kit.item.recebe) + "</b> (" + n + " vendas avulsas: " + brl(arred(it.recebe * n)) + ").";
       }
       a.push(aviso(msg));
     }
-    if (r.abaixoRegressivo) a.push(aviso("Para produtos abaixo de R$ 12, a Shopee cobra um valor menor que R$ 3, mas não publica quanto. O valor real pode ser um pouco melhor."));
-    if (r.subsidioPix) a.push(nota("No Pix, o comprador ganha de 5% a 8% de desconto em itens a partir de R$ 80, mas quem paga é a Shopee. Você recebe o mesmo valor."));
+    if (r.abaixoRegressivo) a.push(aviso("Para produtos abaixo de R$ 12, a Shopee cobra um valor menor que R$ 3, mas não publica esse valor. O valor recebido pode ser um pouco maior que o calculado."));
+    if (r.subsidioPix) a.push(nota("No Pix, o desconto de 5% a 8% em itens a partir de R$ 80 é pago pela Shopee e não altera o valor recebido."));
     avisos.innerHTML = a.join("");
   }
-  function aviso(t) { return '<div class="mg-aviso" role="status"><b>ATENÇÃO</b><span>' + t + "</span></div>"; }
-  function alerta(t) { return '<div class="mg-alerta" role="alert"><b>ALERTA</b><span>' + t + "</span></div>"; }
-  function nota(t) { return '<div class="mg-nota"><b>BOM SABER</b><span>' + t + "</span></div>"; }
+  function aviso(t) { return '<div class="mg-aviso" role="status"><b>atenção</b><span>' + t + "</span></div>"; }
+  function alerta(t) { return '<div class="mg-alerta" role="alert"><b>alerta</b><span>' + t + "</span></div>"; }
+  function nota(t) { return '<div class="mg-nota"><b>informação</b><span>' + t + "</span></div>"; }
 
   /* ---------- Peso e medidas ---------- */
   function fmt(v, casas) { return v.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas }); }
@@ -1120,39 +1185,39 @@ function calcNuvemshop(params) {
     var c = num("p-c"), l = num("p-l"), a = num("p-a"), g = num("p-g");
     var temMedidas = c > 0 && l > 0 && a > 0, temPeso = g > 0;
     var saida = $("p-resultado");
-    if (!temMedidas && !temPeso) { saida.innerHTML = '<div class="mg-dica">Preencha as medidas e o peso para ver a sugestão.</div>'; return; }
+    if (!temMedidas && !temPeso) { saida.innerHTML = '<div class="mg-dica">informar as medidas e o peso para calcular o cadastro</div>'; return; }
     var cubico = temMedidas ? c * l * a / 6000 : 0;   // kg
     var real = temPeso ? g / 1000 : 0;                  // kg
     var considerado = Math.max(cubico, real);
     var folga = Math.max(considerado * 0.10, 0.050);    // ~10% ou 50 g, o que for maior
     var sugestaoG = Math.ceil((considerado + folga) * 1000 / 10) * 10; // arredonda para cima, de 10 em 10 g
     var h = "";
-    if (temMedidas) h += linha("Peso cúbico (C × L × A ÷ 6000)", fmt(cubico, 3) + " kg");
-    if (temPeso) h += linha("Peso real", fmt(real, 3) + " kg");
-    h += linha("Peso considerado (o maior)", fmt(considerado, 3) + " kg", " mg-linha-total");
-    h += linha("<b>Cadastre no anúncio</b>", "<b>" + sugestaoG.toLocaleString("pt-BR") + " g</b>");
-    if (temMedidas && cubico > real && temPeso) h += '<div class="mg-dica">O tamanho pesa mais que o produto. Uma embalagem menor pode baratear o frete.</div>';
-    if (temMedidas) h += '<div class="mg-dica">Medidas para cadastrar: ' + [c, l, a].map(function (x) { return Math.ceil(x); }).join(" × ") + " cm (arredondadas para cima).</div>";
+    if (temMedidas) h += linha("peso cúbico (C × L × A ÷ 6000)", fmt(cubico, 3) + " kg");
+    if (temPeso) h += linha("peso real", fmt(real, 3) + " kg");
+    h += linha("peso considerado (o maior)", fmt(considerado, 3) + " kg", " mg-linha-total");
+    h += linha("<b>peso para cadastrar no anúncio</b>", "<b>" + sugestaoG.toLocaleString("pt-BR") + " g</b>");
+    if (temMedidas && cubico > real && temPeso) h += '<div class="mg-dica">o peso cúbico é maior que o peso real; uma embalagem menor pode reduzir o frete</div>';
+    if (temMedidas) h += '<div class="mg-dica">medidas para cadastrar: ' + [c, l, a].map(function (x) { return Math.ceil(x); }).join(" × ") + " cm (arredondadas para cima)</div>";
     saida.innerHTML = h;
   }
 
   /* ---------- Nuvemshop ---------- */
-  var NOMES = { pix: "Pix", cartao: "Cartão", boleto: "Boleto", outro: "Outro meio" };
+  var NOMES = { pix: "Pix", cartao: "cartão", boleto: "boleto", outro: "outro meio" };
   function cartaoHTML(titulo, preco, r, melhor, subtitulo) {
     var h = '<article class="mg-cartao' + (melhor ? " mg-melhor" : "") + '">';
-    h += '<div class="mg-cartao-cabeca"><h3>' + titulo + "</h3>" + (melhor ? '<span class="mg-selo">DEIXA MAIS</span>' : "") + "</div>";
+    h += '<div class="mg-cartao-cabeca"><h3>' + titulo + "</h3>" + (melhor ? '<span class="mg-selo">maior valor recebido</span>' : "") + "</div>";
     if (subtitulo) h += '<div class="mg-quando">' + subtitulo + "</div>";
     h += '<div class="mg-resultado">';
-    h += linha("Preço", brl(preco));
+    h += linha("preço", brl(preco));
     r.linhas.forEach(function (l) { h += linha(l.rotulo + (l.pct != null ? " (" + pct(l.pct, 2) + ")" : ""), menos(l.valor)); });
-    h += linha("Total descontado (" + pct(r.pctDescontos, r.pctDescontos < 10 ? 2 : 1) + ")", menos(r.total), " mg-linha-total");
-    h += '<div class="mg-recebe"><span>Você recebe</span><span class="mg-valor ' + cor(r.recebe) + '">' + brl(r.recebe) + "</span></div>";
+    h += linha("total descontado (" + pct(r.pctDescontos, r.pctDescontos < 10 ? 2 : 1) + ")", menos(r.total), " mg-linha-total");
+    h += '<div class="mg-recebe"><span>valor recebido</span><span class="mg-valor ' + cor(r.recebe) + '">' + brl(r.recebe) + "</span></div>";
     if (r.quando) h += '<div class="mg-quando" style="text-align:right">' + r.quando + "</div>";
     if (r.lucro != null) {
-      h += linha("Custo do produto", menos(r.custo), " mg-linha-total");
-      if (r.embalagem) h += linha("Embalagem", menos(r.embalagem));
-      h += linha("<b>Lucro</b>", '<b class="' + cor(r.lucro) + '">' + brl(r.lucro) + "</b>");
-      h += linha("Margem", '<span class="' + cor(r.margem) + '">' + pct(r.margem) + "</span>");
+      h += linha("custo do produto", menos(r.custo), " mg-linha-total");
+      if (r.embalagem) h += linha("embalagem", menos(r.embalagem));
+      h += linha("<b>lucro</b>", '<b class="' + cor(r.lucro) + '">' + brl(r.lucro) + "</b>");
+      h += linha("margem", '<span class="' + cor(r.margem) + '">' + pct(r.margem) + "</span>");
     }
     return h + "</div></article>";
   }
@@ -1161,7 +1226,7 @@ function calcNuvemshop(params) {
     var saida = $("n-cartoes"), avisos = $("n-avisos");
     if (isNaN(preco) || preco <= 0) {
       saida.className = "mg-cartoes mg-3";
-      saida.innerHTML = '<div class="mg-vazio">Digite o preço de venda para ver quanto sobra em cada forma de pagamento.</div>';
+      saida.innerHTML = '<div class="mg-vazio">informar o preço de venda para calcular o valor recebido em cada forma de pagamento</div>';
       avisos.innerHTML = "";
       return;
     }
@@ -1170,20 +1235,20 @@ function calcNuvemshop(params) {
     var chaves = r.outro ? ["pix", "cartao", "boleto", "outro"] : ["pix", "cartao", "boleto"];
     saida.className = "mg-cartoes" + (r.outro ? " mg-4" : " mg-3");
     saida.innerHTML = chaves.map(function (k) {
-      var sub = k === "cartao" ? "Plano " + r.plano.nome : (k === "outro" ? "Sem Nuvem Pago" : "");
+      var sub = k === "cartao" ? "plano " + r.plano.nome : (k === "outro" ? "sem Nuvem Pago" : "");
       return cartaoHTML(NOMES[k], preco, r[k], r.melhor === k, sub);
     }).join("");
 
     var a = [];
     var negativos = chaves.filter(function (k) { return r[k].recebe < 0 || (r[k].lucro != null && r[k].lucro < 0); });
-    if (negativos.length) a.push(alerta("Prejuízo em: " + negativos.map(function (k) { return NOMES[k]; }).join(", ") + ". Revise o preço, o custo ou o frete grátis."));
+    if (negativos.length) a.push(alerta("Prejuízo em: " + negativos.map(function (k) { return NOMES[k]; }).join(", ") + ". Rever o preço, o custo ou o frete grátis."));
     var mens = r.plano.mensalidade;
     if (mens > 0) {
-      if (r.pix.lucro == null) a.push(nota("O plano " + r.plano.nome + " custa " + brl(mens) + " por mês. Informe o custo do produto para ver quantas vendas pagam a mensalidade."));
-      else if (r.pix.lucro <= 0) a.push(alerta("Sem lucro no Pix, nenhuma quantidade de vendas paga a mensalidade de " + brl(mens) + " do plano " + r.plano.nome + "."));
+      if (r.pix.lucro == null) a.push(nota("O plano " + r.plano.nome + " custa " + brl(mens) + " por mês. Informar o custo do produto para calcular quantas vendas cobrem a mensalidade."));
+      else if (r.pix.lucro <= 0) a.push(alerta("Sem lucro no Pix, nenhuma quantidade de vendas cobre a mensalidade de " + brl(mens) + " do plano " + r.plano.nome + "."));
       else {
         var n = Math.ceil(mens / r.pix.lucro - 1e-9);
-        a.push(aviso("Para pagar o plano " + r.plano.nome + " (" + brl(mens) + "/mês) você precisa de <b>" + n + (n === 1 ? " venda" : " vendas") + " por mês</b> no Pix (lucro de " + brl(r.pix.lucro) + " por venda), só para empatar."));
+        a.push(aviso("Para cobrir o plano " + r.plano.nome + " (" + brl(mens) + "/mês), " + (n === 1 ? "é necessária" : "são necessárias") + " <b>" + n + (n === 1 ? " venda" : " vendas") + " por mês</b> no Pix (lucro de " + brl(r.pix.lucro) + " por venda)."));
       }
     }
     avisos.innerHTML = a.join("");
@@ -1196,7 +1261,7 @@ function calcNuvemshop(params) {
     var preco = num("c-preco");
     var saida = $("c-cartoes"), frase = $("c-frase");
     if (isNaN(preco) || preco <= 0) {
-      saida.innerHTML = '<div class="mg-vazio">Digite o preço para comparar as plataformas.</div>';
+      saida.innerHTML = '<div class="mg-vazio">informar o preço de venda para comparar as plataformas</div>';
       frase.textContent = "";
       return;
     }
@@ -1206,9 +1271,9 @@ function calcNuvemshop(params) {
     var s = calcShopee(ps);
     var n = calcNuvemshop(paramsNuvem(preco, custo));
 
-    var linhasShopee = [{ rotulo: "Comissão", pct: s.pctComissao, valor: s.item.comissao }, { rotulo: "Taxa fixa", valor: s.item.taxaFixa }];
-    if (s.item.adicionalCPF) linhasShopee.push({ rotulo: "Adicional CPF", valor: s.item.adicionalCPF });
-    if (s.item.taxaCampanha) linhasShopee.push({ rotulo: "Campanha", pct: s.campanhaPct, valor: s.item.taxaCampanha });
+    var linhasShopee = [{ rotulo: "comissão", pct: s.pctComissao, valor: s.item.comissao }, { rotulo: "taxa fixa", valor: s.item.taxaFixa }];
+    if (s.item.adicionalCPF) linhasShopee.push({ rotulo: "adicional CPF", valor: s.item.adicionalCPF });
+    if (s.item.taxaCampanha) linhasShopee.push({ rotulo: "Campanha de Destaque", pct: s.campanhaPct, valor: s.item.taxaCampanha });
     var rs = {
       linhas: linhasShopee, total: s.item.totalTaxas, recebe: s.item.recebe, lucro: s.item.lucro,
       custo: s.item.custo, embalagem: s.item.embalagem, margem: s.margem, pctDescontos: s.pctTaxas, quando: ""
@@ -1219,22 +1284,22 @@ function calcNuvemshop(params) {
 
     saida.className = "mg-cartoes mg-3";
     saida.innerHTML =
-      cartaoHTML("Shopee CPF", preco, rs, melhor === "shopee", "Taxas da Shopee") +
-      cartaoHTML("Nuvemshop Pix", preco, n.pix, melhor === "pix", "Nuvem Pago") +
-      cartaoHTML("Nuvemshop Cartão", preco, n.cartao, melhor === "cartao", "Plano " + n.plano.nome + " · " + n.prazo + " dias");
+      cartaoHTML("Shopee", preco, rs, melhor === "shopee", "vendedor CPF") +
+      cartaoHTML("Nuvemshop, Pix", preco, n.pix, melhor === "pix", "Nuvem Pago") +
+      cartaoHTML("Nuvemshop, cartão", preco, n.cartao, melhor === "cartao", "plano " + n.plano.nome + " · " + n.prazo + " dias");
 
     var dif = arred(n.pix.recebe - rs.recebe);
     if (dif > 0) {
-      frase.innerHTML = "Na Shopee você recebe " + brl(dif) + " a menos por venda (comparado ao Pix na Nuvemshop), mas ela traz os compradores. Na Nuvemshop, o frete grátis e a divulgação ficam por sua conta.";
+      frase.innerHTML = "Na Shopee, o valor recebido é " + brl(dif) + " menor por venda do que no Pix da Nuvemshop. Na Nuvemshop, o frete grátis e a divulgação são pagos pela loja.";
     } else if (dif < 0) {
-      frase.innerHTML = "Com essas opções, a Shopee deixa " + brl(-dif) + " a mais por venda que o Pix na Nuvemshop, e ainda traz os compradores. Na Nuvemshop, o frete grátis e a divulgação ficam por sua conta.";
+      frase.innerHTML = "Na Shopee, o valor recebido é " + brl(-dif) + " maior por venda do que no Pix da Nuvemshop. Na Nuvemshop, o frete grátis e a divulgação são pagos pela loja.";
     } else {
-      frase.innerHTML = "As duas deixam o mesmo valor, mas a Shopee traz os compradores. Na Nuvemshop, o frete grátis e a divulgação ficam por sua conta.";
+      frase.innerHTML = "O valor recebido é o mesmo na Shopee e no Pix da Nuvemshop. Na Nuvemshop, o frete grátis e a divulgação são pagos pela loja.";
     }
   }
   function r_planoTexto() {
     var partes = [];
-    if ($("s-mais450").checked) partes.push("+450 pedidos");
+    if ($("s-mais450").checked) partes.push("mais de 450 pedidos");
     var camp = zero("s-campanha"); if (camp) partes.push("campanha " + pct(camp, 2));
     var embS = zero("s-embalagem"); if (embS) partes.push("embalagem " + brl(embS));
     var plano = NUVEMSHOP.planos[$("n-plano").value] || NUVEMSHOP.planos.comeco;
@@ -1242,7 +1307,7 @@ function calcNuvemshop(params) {
     var fr = zero("n-frete"); if (fr) nv.push("frete grátis " + brl(fr));
     var pa = zero("n-parcel"); if (pa) nv.push("parcelamento " + pct(pa, 2));
     var embN = zero("n-embalagem"); if (embN) nv.push("embalagem " + brl(embN));
-    return "Usa as opções das outras abas. Shopee: " + (partes.length ? partes.join(", ") : "sem adicionais") + ", 1 item. Nuvemshop: " + nv.join(", ") + ".";
+    return "São usadas as opções das outras abas. Shopee: " + (partes.length ? partes.join(", ") : "sem adicionais") + ", 1 item. Nuvemshop: " + nv.join(", ") + ".";
   }
 
   /* ---------- abas ---------- */

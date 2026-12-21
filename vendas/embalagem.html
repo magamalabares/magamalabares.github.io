@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nº 2 · Qual embalagem eu cadastro? · magamalabares</title>
-<meta name="description" content="Estima a embalagem, as medidas e o peso do pacote para cadastrar no anúncio da Shopee, a partir do tamanho e do peso do produto.">
+<title>nº 2 · estimador de embalagem · magamalabares</title>
+<meta name="description" content="Estimativa da embalagem, das medidas e do peso do pacote para o cadastro do anúncio, a partir das medidas e do peso do produto.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpattern id='x' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Crect width='16' height='16' fill='%23fff8ec'/%3E%3Crect width='8' height='16' fill='%23419e2f' fill-opacity='.4'/%3E%3Crect width='16' height='8' fill='%23419e2f' fill-opacity='.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23x)' stroke='%23176a4e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='24.5' fill='%23fff8ec'/%3E%3Cpath d='M18 44V25M18 31a7 7 0 0 1 14 0V44M32 31a7 7 0 0 1 14 0V44' fill='none' stroke='%23c4161c' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <!-- Fontes da marca. Sem internet, cai no fallback do sistema (ver --mg-fonte-*). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Patrick+Hand&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* Este arquivo funciona sozinho (dois cliques, sem internet).
-   Cópia de ../assets/magamalabares.css — ao mudar o visual, mude lá e copie para cá. */
+   Cópia de ../assets/magamalabares.css: ao mudar o visual, mudar lá e copiar para cá. */
 /* Sementes de magamalabares · cores, fontes e componentes
    Visual de pacote de sementes de morango: papel creme, topo xadrez, contorno verde-folha, tracejado e letra à mão.
    Só o modo claro. As cores saem do cursor de morango.
@@ -40,6 +40,8 @@
   --mg-negativo: #8f1d0c;
   --mg-atencao: #805300;
   --mg-xadrez: rgba(65, 158, 47, .34);
+  --mg-madeira: #7a4e2b;       /* tábua do expositor */
+  --mg-madeira-escura: #5c3819;
   color-scheme: light;
 }
 
@@ -60,12 +62,19 @@ code { font-family: var(--mg-fonte-mono); font-size: .92em; }
 /* ---------- Topo: logotipo ---------- */
 .mg-topo {
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  padding-bottom: 14px; margin-bottom: 24px; border-bottom: 2px dashed var(--mg-borda);
+  flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 24px; border-bottom: 2px dashed var(--mg-borda);
 }
 .mg-marca { font-family: var(--mg-fonte-marca); font-size: 24px; line-height: 1; color: var(--mg-destaque); text-decoration: none; }
 .mg-marca:hover { color: var(--mg-destaque); }
+.mg-voltar { margin-right: auto; padding: 8px 0; font-size: 15px; font-weight: 700; }
+.mg-voltar::before { content: "←"; margin-right: 6px; }
+.mg-marca + .mg-voltar { margin-left: 12px; }
+@media (max-width: 520px) { .mg-marca + .mg-voltar { order: 3; flex: 1 0 100%; margin: -6px 0 -8px; } }
+.mg-pular { position: absolute; left: 12px; top: -80px; z-index: 20; padding: 10px 18px; background: var(--mg-superficie); border: 2px solid var(--mg-linha); font-weight: 800; }
+.mg-pular:focus { top: 8px; }
+main:focus { outline: none; }
 
-/* ---------- Pacote (página de uma utilidade) ---------- */
+/* ---------- Página de uma ferramenta ---------- */
 .mg-xadrez {
   background-color: var(--mg-superficie);
   background-image: linear-gradient(90deg, var(--mg-xadrez) 50%, transparent 50%), linear-gradient(var(--mg-xadrez) 50%, transparent 50%);
@@ -85,23 +94,22 @@ code { font-family: var(--mg-fonte-mono); font-size: .92em; }
 @media (min-width: 640px) { .mg-rotulo { padding: 86px 36px 34px; } .mg-rotulo::before { height: 56px; } }
 
 .mg-cabeca { display: flex; flex-direction: column; gap: 6px; }
-.mg-numero { margin: 0; font-family: var(--mg-fonte-mono); font-size: 11px; letter-spacing: .2em; color: var(--mg-verde); text-transform: uppercase; }
+.mg-numero { margin: 0; font-family: var(--mg-fonte-mono); font-size: 13px; color: var(--mg-verde); }
 h1, .mg-titulo { margin: 0; font-family: var(--mg-fonte-marca); font-weight: 400; font-size: clamp(30px, 7.5vw, 40px); line-height: 1.05; color: var(--mg-destaque); }
 .mg-sub { margin: 0; font-family: var(--mg-fonte-mao); font-size: 20px; line-height: 1.3; color: var(--mg-suave); }
 h2 { margin: 0; font-family: var(--mg-fonte-marca); font-weight: 400; font-size: 26px; line-height: 1.1; color: var(--mg-texto); }
 
-.mg-outras { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; font-family: var(--mg-fonte-mono); font-size: 12px; letter-spacing: .04em; color: var(--mg-suave); margin-top: 6px; }
-.mg-outras a { text-decoration: none; }
-.mg-outras a:hover { text-decoration: underline; }
+.mg-outras { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; font-size: 14px; color: var(--mg-suave); margin-top: 6px; }
 
 /* ---------- Abas ---------- */
 .mg-abas { display: flex; border-bottom: 2px dashed var(--mg-borda); gap: 4px; }
 .mg-abas button {
   flex: 1 1 0; min-width: 0; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px;
-  padding: 12px 4px; font-family: var(--mg-fonte-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+  min-height: 46px; padding: 12px 4px; font-family: var(--mg-fonte-texto); font-size: 15px; font-weight: 700;
   color: var(--mg-suave); cursor: var(--mg-cursor-mao);
 }
 .mg-abas button[aria-selected="true"] { color: var(--mg-destaque); border-bottom-color: var(--mg-destaque); }
+.mg-abas button:disabled { opacity: .5; }
 .mg-abas button:focus-visible { outline: 2px solid var(--mg-destaque); outline-offset: -3px; }
 
 /* ---------- Layout ---------- */
@@ -194,7 +202,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 800; }
 .mg-segmento label { flex: 1 1 0; min-width: 0; position: relative; cursor: var(--mg-cursor-mao); }
 .mg-segmento label + label { border-left: 2px solid var(--mg-borda); }
 .mg-segmento input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: var(--mg-cursor-mao); }
-.mg-segmento span { display: block; text-align: center; padding: 12px 2px; font-size: 14px; font-weight: 600; color: var(--mg-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mg-segmento span { display: grid; place-content: center; height: 100%; text-align: center; padding: 12px 4px; font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--mg-suave); }
 .mg-segmento input:checked + span { background: var(--mg-destaque); color: var(--mg-botao-texto); font-weight: 800; }
 
 /* ---------- Botões ---------- */
@@ -207,11 +215,12 @@ legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 800; }
   background: transparent; color: var(--mg-texto); border: 2px solid var(--mg-linha);
   font-family: var(--mg-fonte-texto); font-size: 15px; font-weight: 800; padding: 10px 20px; border-radius: 99px; cursor: var(--mg-cursor-mao);
 }
-.mg-mini-botao { padding: 6px 14px; font-size: 14px; }
+.mg-mini-botao { min-height: 40px; padding: 6px 14px; font-size: 14px; }
+@media (pointer: coarse) { .mg-mini-botao, .ga-botao, .ca-botao { min-height: 44px; } }
 .mg-botao:focus-visible, .mg-botao-sec:focus-visible, .mg-x:focus-visible { outline: 2px solid var(--mg-texto); outline-offset: 2px; }
 .mg-pilula {
   display: inline-block; background: var(--mg-destaque); color: var(--mg-botao-texto);
-  font-family: var(--mg-fonte-mono); font-size: 11px; letter-spacing: .06em; padding: 4px 12px; border-radius: 99px; text-decoration: none;
+  font-family: var(--mg-fonte-mono); font-size: 13px; padding: 4px 12px; border-radius: 99px; text-decoration: none;
 }
 
 /* ---------- Resultado ---------- */
@@ -219,7 +228,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 800; }
 .mg-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; font-size: 15px; }
 .mg-linha > :first-child { min-width: 0; }
 .mg-linha > :last-child { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
-.mg-linha small { display: block; font-size: 12px; color: var(--mg-suave); }
+.mg-linha small { display: block; font-size: 13px; color: var(--mg-suave); }
 .mg-linha-total { font-weight: 800; border-top: 2px dashed var(--mg-borda); margin-top: 4px; padding-top: 10px; }
 .mg-recebe { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0 4px; flex-wrap: wrap; }
 .mg-recebe > span:first-child { font-weight: 800; font-size: 15px; }
@@ -231,10 +240,10 @@ legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 800; }
 
 .mg-rotulo-resultado { border: 2px solid var(--mg-linha); border-radius: 6px; background: var(--mg-campo); padding: 20px 18px; display: flex; flex-direction: column; gap: 4px; }
 .mg-rotulo-resultado.mg-fora { border-color: var(--mg-negativo); }
-.mg-mini-titulo { font-family: var(--mg-fonte-mono); font-size: 11px; letter-spacing: .2em; color: var(--mg-verde); text-transform: uppercase; }
-.mg-sub-titulo { margin: 14px 0 2px; font-family: var(--mg-fonte-mono); font-weight: 400; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--mg-suave); }
+.mg-mini-titulo { font-size: 14px; font-weight: 800; color: var(--mg-verde); }
+.mg-sub-titulo { margin: 14px 0 2px; font-weight: 800; font-size: 14px; color: var(--mg-suave); }
 
-/* ---------- Bom saber, avisos e alertas ---------- */
+/* ---------- Observações, avisos e alertas ---------- */
 .mg-nota, .mg-aviso, .mg-alerta, .mg-boa {
   padding: 14px 18px; font-size: 14px; line-height: 1.5; display: flex; flex-direction: column; gap: 4px;
   border-radius: 6px; background: var(--mg-nota);
@@ -243,7 +252,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 800; }
 .mg-aviso { border: 2px dashed var(--mg-atencao); }
 .mg-alerta { border: 2px solid var(--mg-negativo); }
 .mg-boa { border: 2px dashed var(--mg-positivo); }
-.mg-nota > b, .mg-aviso > b, .mg-alerta > b, .mg-boa > b { font-family: var(--mg-fonte-mono); font-weight: 400; font-size: 11px; letter-spacing: .2em; color: var(--mg-verde); }
+.mg-nota > b, .mg-aviso > b, .mg-alerta > b, .mg-boa > b { font-weight: 800; font-size: 14px; color: var(--mg-verde); }
 .mg-aviso > b { color: var(--mg-atencao); }
 .mg-alerta > b { color: var(--mg-negativo); }
 .mg-boa > b { color: var(--mg-positivo); }
@@ -272,7 +281,7 @@ details.mg-sanfona > summary::after {
 }
 details.mg-sanfona[open] > summary::after { content: "−"; }
 details.mg-sanfona > summary:focus-visible { outline: 2px solid var(--mg-destaque); outline-offset: 2px; }
-details.mg-sanfona > summary small { display: block; font-weight: 400; font-size: 12px; color: var(--mg-suave); }
+details.mg-sanfona > summary small { display: block; font-weight: 400; font-size: 13px; color: var(--mg-suave); }
 .mg-sanfona-corpo { padding: 2px 16px 18px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 /* Variante discreta para textos longos (regras, fontes, explicações) */
 details.mg-letrinha { border-color: var(--mg-borda); }
@@ -294,9 +303,9 @@ details.mg-letrinha .mg-sanfona-corpo { padding: 0 14px 14px; gap: 0; }
 .mg-cartao .mg-valor { font-size: 36px; }
 .mg-cartao-cabeca { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
 .mg-cartao-cabeca h3 { margin: 0; font-family: var(--mg-fonte-marca); font-weight: 400; font-size: 22px; line-height: 1.15; color: var(--mg-texto); }
-.mg-selo { font-family: var(--mg-fonte-mono); font-size: 10px; letter-spacing: .1em; color: var(--mg-superficie); background: var(--mg-verde); padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.mg-selo { font-size: 13px; font-weight: 700; color: var(--mg-superficie); background: var(--mg-verde); padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
 .mg-selo-neg { background: var(--mg-negativo); }
-.mg-quando { font-family: var(--mg-fonte-mono); font-size: 11px; letter-spacing: .06em; color: var(--mg-suave); text-transform: uppercase; }
+.mg-quando { font-size: 13px; color: var(--mg-suave); }
 .mg-frase { font-family: var(--mg-fonte-mao); font-size: 22px; line-height: 1.35; margin: 0; }
 .mg-fora-lista { margin: 0; padding-left: 18px; font-size: 14px; color: var(--mg-suave); }
 .mg-fora-lista li + li { margin-top: 4px; }
@@ -327,7 +336,7 @@ details.mg-letrinha .mg-sanfona-corpo { padding: 0 14px 14px; gap: 0; }
 
 .mg-desenho { margin: 0; border: 2px dashed var(--mg-borda); border-radius: 6px; padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 6px; }
 .mg-desenho svg { width: 100%; height: auto; display: block; }
-.mg-desenho figcaption { font-size: 12px; color: var(--mg-suave); text-align: center; }
+.mg-desenho figcaption { font-size: 13px; color: var(--mg-suave); text-align: center; }
 .sv-ext { fill: var(--mg-nota); fill-opacity: .7; stroke: none; }
 .sv-aresta { fill: none; stroke: var(--mg-linha); stroke-width: 1.6; stroke-linejoin: round; }
 .sv-aba { fill: var(--mg-nota); stroke: var(--mg-linha); stroke-width: 1.2; stroke-dasharray: 4 3; }
@@ -341,13 +350,13 @@ details.mg-letrinha .mg-sanfona-corpo { padding: 0 14px 14px; gap: 0; }
 .mg-cat { display: flex; flex-direction: column; gap: 22px; }
 .mg-cat-bloco { display: flex; flex-direction: column; gap: 8px; }
 .mg-cat-titulo { margin: 0; font-size: 15px; font-weight: 800; }
-.mg-cat-titulo small { font-weight: 400; font-size: 12px; color: var(--mg-suave); }
+.mg-cat-titulo small { font-weight: 400; font-size: 13px; color: var(--mg-suave); }
 .mg-cat-linha, .mg-cat-cab { display: grid; gap: 6px; align-items: center; }
 .mg-cat-caixa { grid-template-columns: repeat(3, minmax(0, 1fr)) 40px; }
 .mg-cat-caixa > :first-child { grid-column: 1 / -1; }
 @media (min-width: 520px) { .mg-cat-caixa { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) 40px; } .mg-cat-caixa > :first-child { grid-column: auto; } }
 .mg-cat-env { grid-template-columns: repeat(3, minmax(0, 1fr)) 40px; }
-.mg-cat-cab { font-family: var(--mg-fonte-mono); font-size: 11px; letter-spacing: .06em; color: var(--mg-suave); }
+.mg-cat-cab { font-size: 13px; color: var(--mg-suave); }
 .mg-cat-linha { padding-bottom: 8px; border-bottom: 2px dashed var(--mg-borda); }
 .mg-cat input { height: 40px; width: 100%; min-width: 0; padding: 0 8px; border: 2px solid var(--mg-borda); border-radius: 6px; background: var(--mg-campo); color: var(--mg-texto); font-family: var(--mg-fonte-texto); font-size: 16px; }
 .mg-x { height: 40px; width: 40px; border: 2px solid var(--mg-borda); border-radius: 50%; background: transparent; color: var(--mg-suave); font-size: 16px; cursor: var(--mg-cursor-mao); }
@@ -355,34 +364,89 @@ details.mg-letrinha .mg-sanfona-corpo { padding: 0 14px 14px; gap: 0; }
 .mg-cat-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .mg-confirmar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; border: 2px solid var(--mg-negativo); border-radius: 6px; padding: 10px 12px; }
 
-/* ---------- Canteiro (página inicial) ---------- */
-.mg-vitrine-cabeca { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 0 32px; text-align: center; }
-.mg-vitrine-cabeca .mg-numero { letter-spacing: .3em; font-size: 12px; }
-.mg-vitrine-cabeca .mg-titulo { font-size: clamp(48px, 13vw, 88px); line-height: 1; }
-.mg-vitrine-cabeca .mg-sub { font-size: 22px; }
-.mg-sementes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-@media (min-width: 560px) { .mg-sementes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 960px) { .mg-sementes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* ---------- Página inicial: expositor de pacotes de sementes ----------
+   Toldo xadrez no topo; cada grupo é uma tábua; cada variedade é um pacote pendurado,
+   com aba serrilhada, furo, desenho da planta (assets/sementes/) e a ficha no verso. */
+.mg-toldo {
+  height: 56px; background-color: var(--mg-superficie);
+  background-image: linear-gradient(90deg, var(--mg-xadrez) 50%, transparent 50%), linear-gradient(var(--mg-xadrez) 50%, transparent 50%);
+  background-size: 32px 32px;
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 15px) no-repeat, radial-gradient(circle at 50% 0, #000 15.5px, transparent 16px) bottom / 32px 16px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 15px) no-repeat, radial-gradient(circle at 50% 0, #000 15.5px, transparent 16px) bottom / 32px 16px repeat-x;
+}
+.mg-topo-inicio { align-items: flex-end; padding: 4px 0 0; margin-bottom: 32px; border-bottom: 0; }
+.mg-topo-inicio .mg-numero { font-size: 16px; }
+.mg-topo-inicio .mg-titulo { margin: 2px 0 6px; font-size: clamp(40px, 10vw, 64px); line-height: 1; }
+.mg-topo-inicio .mg-sub { font-size: 20px; }
+.mg-prateleira { margin-bottom: 40px; }
+.mg-tabua {
+  position: relative; z-index: 1; margin: 0; padding: 10px 22px 14px; border-radius: 4px;
+  background: var(--mg-madeira); box-shadow: inset 0 -5px 0 var(--mg-madeira-escura);
+  font-size: 24px; color: var(--mg-superficie);
+}
+.mg-sementes { list-style: none; margin: 0; padding: 12px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.mg-sementes > li { position: relative; display: flex; }
 .mg-semente {
-  background: var(--mg-superficie); border: 2px solid var(--mg-linha);
-  display: flex; flex-direction: column; color: var(--mg-texto); text-decoration: none;
-  transition: transform .15s ease;
+  display: flex; flex: 1; min-width: 0; color: var(--mg-texto); text-decoration: none;
+  filter: drop-shadow(0 4px 0 rgba(74, 50, 32, .16)); transition: transform .15s ease;
 }
-.mg-semente:hover { transform: rotate(-1deg); color: var(--mg-texto); }
-.mg-semente:focus-visible { outline: 3px solid var(--mg-destaque); outline-offset: 3px; }
-.mg-semente-topo { height: 44px; border-bottom: 2px solid var(--mg-linha); background-size: 16px 16px; }
-.mg-semente-corpo { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; flex: 1; }
-.mg-semente-titulo { font-family: var(--mg-fonte-marca); font-size: 26px; line-height: 1.1; color: var(--mg-destaque); }
-.mg-semente-sub { font-family: var(--mg-fonte-mao); font-size: 19px; line-height: 1.3; color: var(--mg-suave); }
-.mg-semente .mg-pilula { margin-top: auto; }
-.mg-semente-vazia {
-  border: 2px dashed var(--mg-linha); min-height: 220px; padding: 24px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
+.mg-semente:hover { color: var(--mg-texto); transform: translateY(-3px); }
+.mg-semente:hover .mg-semente-titulo { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.mg-semente:focus-visible { outline: 3px solid var(--mg-destaque); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .mg-semente { transition: none; } .mg-semente:hover { transform: none; } }
+.mg-semente-aba { flex: 0 0 22px; background-color: var(--mg-superficie);
+  background-image: linear-gradient(90deg, var(--mg-xadrez) 50%, transparent 50%), linear-gradient(var(--mg-xadrez) 50%, transparent 50%);
+  background-size: 11px 11px; clip-path: polygon(100% 0, 0px 0%, 5px 5.56%, 0px 11.11%, 5px 16.67%, 0px 22.22%, 5px 27.78%, 0px 33.33%, 5px 38.89%, 0px 44.44%, 5px 50%, 0px 55.56%, 5px 61.11%, 0px 66.67%, 5px 72.22%, 0px 77.78%, 5px 83.33%, 0px 88.89%, 5px 94.44%, 0px 100%, 100% 100%); }
+.mg-semente-frente { display: flex; flex: 1; min-width: 0; background: var(--mg-superficie); }
+.mg-semente-imagem {
+  display: flex; justify-content: center; flex: 0 0 104px; min-height: 116px;
+  border-left: 2px solid var(--mg-linha); border-right: 2px solid var(--mg-linha);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 18' preserveAspectRatio='none'%3E%3Cpath d='M0 4C20 0 40 3 60 2S100 0 120 4V18H0Z' fill='%237b4d2c'/%3E%3Cpath d='M0 4C20 0 40 3 60 2S100 0 120 4' fill='none' stroke='%2394603a' stroke-width='3'/%3E%3Cellipse cx='24' cy='12' rx='3.5' ry='2' fill='%235e3a1f'/%3E%3Cellipse cx='86' cy='14' rx='3' ry='1.8' fill='%235e3a1f'/%3E%3C/svg%3E") bottom / 64px 9px repeat-x, var(--mg-campo-cor, #cfe3d3);
 }
-.mg-semente-vazia .mg-numero { color: var(--mg-suave); }
-.mg-semente-vazia span:last-child { font-family: var(--mg-fonte-mao); font-size: 21px; color: var(--mg-suave); }
+.mg-semente-imagem img { display: block; width: auto; max-width: 100%; height: 116px; align-self: flex-end; object-fit: contain; object-position: bottom; }
+.mg-campo-verde { --mg-campo-cor: #cfe3d3; }
+.mg-campo-rosa { --mg-campo-cor: #f3d3cf; }
+.mg-campo-amarelo { --mg-campo-cor: #f6e0a6; }
+.mg-campo-azul { --mg-campo-cor: #cde1ea; }
+.mg-semente-corpo { display: flex; flex-direction: column; justify-content: center; gap: 4px; flex: 1; min-width: 0; padding: 10px 14px; }
+.mg-semente-titulo { font-family: var(--mg-fonte-marca); font-size: 20px; line-height: 1.1; color: var(--mg-destaque); }
+.mg-semente-sub { display: none; font-size: 15px; line-height: 1.45; }
+.mg-semente-ficha { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; margin: 0; font-size: 14px; line-height: 1.4; }
+.mg-semente-ficha dt { color: var(--mg-suave); }
+.mg-semente-ficha dd { margin: 0; }
+.mg-semente-ficha dd:first-of-type { font-weight: 800; color: var(--mg-verde); }
+@media (min-width: 560px) {
+  .mg-toldo { height: 64px; }
+  .mg-sementes { padding: 14px 16px 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 22px; }
+  .mg-sementes > li::before {
+    content: ""; position: absolute; left: 50%; top: -14px; z-index: 2; width: 6px; height: 40px; margin-left: -3px;
+    border-radius: 0 0 6px 6px; background: #b9b1a3;
+  }
+  .mg-semente { flex-direction: column; filter: drop-shadow(0 5px 0 rgba(74, 50, 32, .16)); }
+  .mg-semente-aba {
+    display: flex; align-items: center; justify-content: center; flex: 0 0 46px; background-size: 16px 16px;
+    clip-path: polygon(0% 6px, 2.27% 0px, 4.55% 6px, 6.82% 0px, 9.09% 6px, 11.36% 0px, 13.64% 6px, 15.91% 0px, 18.18% 6px, 20.45% 0px, 22.73% 6px, 25% 0px, 27.27% 6px, 29.55% 0px, 31.82% 6px, 34.09% 0px, 36.36% 6px, 38.64% 0px, 40.91% 6px, 43.18% 0px, 45.45% 6px, 47.73% 0px, 50% 6px, 52.27% 0px, 54.55% 6px, 56.82% 0px, 59.09% 6px, 61.36% 0px, 63.64% 6px, 65.91% 0px, 68.18% 6px, 70.45% 0px, 72.73% 6px, 75% 0px, 77.27% 6px, 79.55% 0px, 81.82% 6px, 84.09% 0px, 86.36% 6px, 88.64% 0px, 90.91% 6px, 93.18% 0px, 95.45% 6px, 97.73% 0px, 100% 6px, 100% 100%, 0 100%);
+  }
+  .mg-semente-aba::after { content: ""; width: 44px; height: 11px; border-radius: 99px; background: var(--mg-madeira-escura); }
+  .mg-semente-frente { flex-direction: column; border-top: 2px solid var(--mg-linha); }
+  .mg-semente-imagem { flex: 0 0 auto; height: 220px; border: 0; border-bottom: 2px solid var(--mg-linha); background-size: 120px 17px, auto; }
+  .mg-semente-imagem img { height: 100%; }
+  .mg-semente-corpo { justify-content: flex-start; gap: 6px; padding: 14px 18px 18px; }
+  .mg-semente-titulo { font-size: 23px; }
+  .mg-semente-sub { display: block; }
+  .mg-semente-ficha { margin-top: auto; padding-top: 10px; border-top: 2px dashed var(--mg-borda); }
+  .mg-semente-sub + .mg-semente-ficha { margin-top: auto; }
+}
+@media (min-width: 1000px) {
+  .mg-sementes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mg-sementes-largas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mg-sementes-largas .mg-semente-aba { clip-path: polygon(0% 6px, 1.09% 0px, 2.17% 6px, 3.26% 0px, 4.35% 6px, 5.43% 0px, 6.52% 6px, 7.61% 0px, 8.7% 6px, 9.78% 0px, 10.87% 6px, 11.96% 0px, 13.04% 6px, 14.13% 0px, 15.22% 6px, 16.3% 0px, 17.39% 6px, 18.48% 0px, 19.57% 6px, 20.65% 0px, 21.74% 6px, 22.83% 0px, 23.91% 6px, 25% 0px, 26.09% 6px, 27.17% 0px, 28.26% 6px, 29.35% 0px, 30.43% 6px, 31.52% 0px, 32.61% 6px, 33.7% 0px, 34.78% 6px, 35.87% 0px, 36.96% 6px, 38.04% 0px, 39.13% 6px, 40.22% 0px, 41.3% 6px, 42.39% 0px, 43.48% 6px, 44.57% 0px, 45.65% 6px, 46.74% 0px, 47.83% 6px, 48.91% 0px, 50% 6px, 51.09% 0px, 52.17% 6px, 53.26% 0px, 54.35% 6px, 55.43% 0px, 56.52% 6px, 57.61% 0px, 58.7% 6px, 59.78% 0px, 60.87% 6px, 61.96% 0px, 63.04% 6px, 64.13% 0px, 65.22% 6px, 66.3% 0px, 67.39% 6px, 68.48% 0px, 69.57% 6px, 70.65% 0px, 71.74% 6px, 72.83% 0px, 73.91% 6px, 75% 0px, 76.09% 6px, 77.17% 0px, 78.26% 6px, 79.35% 0px, 80.43% 6px, 81.52% 0px, 82.61% 6px, 83.7% 0px, 84.78% 6px, 85.87% 0px, 86.96% 6px, 88.04% 0px, 89.13% 6px, 90.22% 0px, 91.3% 6px, 92.39% 0px, 93.48% 6px, 94.57% 0px, 95.65% 6px, 96.74% 0px, 97.83% 6px, 98.91% 0px, 100% 6px, 100% 100%, 0 100%); }
+  .mg-sementes-largas .mg-semente-frente { flex-direction: row; }
+  .mg-sementes-largas .mg-semente-imagem { flex: 0 0 216px; height: auto; border-bottom: 0; border-right: 2px solid var(--mg-linha); background-size: 114px 16px, auto; }
+  .mg-sementes-largas .mg-semente-imagem img { height: 206px; }
+}
 
-/* ---------- Cursor de morango, brilhinhos e configurações (assets/cursor.js) ----------
+/* ---------- Cursor, brilhos e configurações (assets/cursor.js) ----------
    Arte: Strawberry Macro e Micro, de Karenza Sparks (https://toumeya.itch.io/), uso não comercial com crédito. */
 :root {
   --mg-cursor-seta: default; --mg-cursor-mao: pointer; --mg-cursor-texto: text; --mg-cursor-nao: not-allowed;
@@ -436,11 +500,9 @@ html[data-cursor="pequeno"] {
 .mg-previa-grande { background-image: var(--mg-img-grande); }
 .mg-previa-pequeno { background-image: var(--mg-img-pequeno); }
 .mg-previa-cursor svg { width: 34px; fill: #fff; stroke: var(--mg-texto); stroke-width: 1.4; stroke-linejoin: round; }
-
-@media (prefers-reduced-motion: reduce) { .mg-semente { transition: none; } .mg-semente:hover { transform: none; } }
 </style>
 <script>
-/* Cursor de morango, brilhinhos e a caixa Configurações, em todas as páginas.
+/* Cursor, brilhos e a caixa de configurações, em todas as páginas.
    As imagens do cursor ficam no magamalabares.css. Arte: Strawberry Macro e Micro, de Karenza Sparks
    (https://toumeya.itch.io/strawberry-macromicro-cursor-pack), uso não comercial com crédito.
    As páginas em vendas/ têm uma cópia deste arquivo embutida, que funciona sozinha e por isso não abre pacote. */
@@ -448,7 +510,7 @@ html[data-cursor="pequeno"] {
   "use strict";
   const html = document.documentElement;
   const ASSETS = document.currentScript.src && new URL(".", document.currentScript.src).href;   // vazio na cópia embutida
-  const CURSORES = [["grande", "Morango grande"], ["pequeno", "Morango pequeno"], ["sistema", "Do sistema"]];
+  const CURSORES = [["grande", "morango grande"], ["pequeno", "morango pequeno"], ["sistema", "padrão do sistema"]];
   const ler = chave => { try { return localStorage.getItem(chave); } catch { return null; } };
   const guardar = (chave, valor) => { try { localStorage.setItem(chave, valor); } catch {} };
 
@@ -461,7 +523,7 @@ html[data-cursor="pequeno"] {
   };
   aplicarCursor();   // antes de a página aparecer
 
-  /* ---------- Brilhinhos caindo atrás do mouse ---------- */
+  /* ---------- Brilhos que seguem o cursor ---------- */
   const CORES = ["#d81e20", "#eaac25", "#e6df68", "#86c92e", "#419e2f"];
   const INTERVALO = 45, MAXIMO = 28;
   const semMovimento = matchMedia("(prefers-reduced-motion: reduce)");
@@ -498,11 +560,11 @@ html[data-cursor="pequeno"] {
       arquivo.value = "";
       if (!zip) return;
       abrir.disabled = true;
-      recado.replaceChildren(linha("Abrindo o pacote…"));
+      recado.replaceChildren(linha("abrindo o pacote…"));
       try {
         if (!window.MgPacote) await new Promise((ok, nao) => {
           const s = document.createElement("script");
-          s.src = ASSETS + "pacote.js"; s.onload = ok; s.onerror = () => nao(Error("A página não carregou inteira. Tente de novo."));
+          s.src = ASSETS + "pacote.js"; s.onload = ok; s.onerror = () => nao(Error("A página não foi carregada por completo. Recarregar e tentar novamente."));
           document.head.append(s);
         });
         const { entrou, avisos } = await MgPacote.abrir(zip, raiz);
@@ -526,7 +588,7 @@ html[data-cursor="pequeno"] {
     const botao = document.createElement("button");
     botao.type = "button";
     botao.className = "mg-botao-sec mg-mini-botao mg-config-botao" + (ASSETS ? "" : " mg-so-mouse");
-    botao.textContent = "Configurações";
+    botao.textContent = "configurações";
     topo.append(botao);
 
     const caixa = document.createElement("dialog");
@@ -535,23 +597,24 @@ html[data-cursor="pequeno"] {
     caixa.innerHTML = `
       <div class="mg-dialogo-topo" aria-hidden="true"></div>
       <div class="mg-dialogo-corpo">
-        <h2 id="mg-config-titulo">Configurações</h2>
-        <fieldset class="mg-so-mouse"><legend>Cursor</legend>
+        <h2 id="mg-config-titulo">configurações</h2>
+        <fieldset class="mg-so-mouse"><legend>cursor</legend>
           <div class="mg-cursores">${CURSORES.map(([valor, nome]) => `
             <label><input type="radio" name="mg-cursor" value="${valor}"${valor === cursor ? " checked" : ""}>
               <span><i class="mg-previa-cursor mg-previa-${valor}" aria-hidden="true">${valor === "sistema"
                 ? '<svg viewBox="0 0 24 24"><path d="M5 2v17l4.4-4.2 2.9 6.4 2.7-1.2-2.8-6.3h6z"/></svg>' : ""}</i>${nome}</span></label>`).join("")}
           </div>
         </fieldset>
-        <label class="mg-check mg-so-mouse"><input type="checkbox" name="mg-brilhinhos"${brilhinhos ? " checked" : ""}><span>Brilhinhos caindo</span></label>
-        <p class="mg-dica mg-so-mouse">Cursores de <a href="https://toumeya.itch.io/" target="_blank" rel="noopener">Karenza Sparks</a></p>${ASSETS ? `
-        <fieldset class="mg-config-dados"><legend>Meus dados</legend>
-          <button class="mg-botao-sec mg-mini-botao" type="button">Abrir pacote .zip</button>
+        <label class="mg-check mg-so-mouse"><input type="checkbox" name="mg-brilhinhos"${brilhinhos ? " checked" : ""}><span>brilhos ao mover o cursor</span></label>
+        <p class="mg-dica mg-so-mouse">cursores: <a href="https://toumeya.itch.io/" target="_blank" rel="noopener">Karenza Sparks</a></p>${ASSETS ? `
+        <fieldset class="mg-config-dados"><legend>dados das ferramentas</legend>
+          <p class="mg-dica">O pacote .zip contém as receitas e os modelos dos editores de crochê. Os dados ficam salvos somente neste navegador.</p>
+          <button class="mg-botao-sec mg-mini-botao" type="button">importar pacote .zip</button>
           <input type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
           <div class="mg-config-recado" role="status"></div>
         </fieldset>` : ""}
       </div>
-      <div class="mg-dialogo-acoes"><button class="mg-botao" type="button">Fechar</button></div>`;
+      <div class="mg-dialogo-acoes"><button class="mg-botao" type="button">fechar</button></div>`;
     document.body.append(caixa);
 
     botao.addEventListener("click", () => caixa.showModal());
@@ -575,18 +638,20 @@ html[data-cursor="pequeno"] {
 </script>
 </head>
 <body>
+<a class="mg-pular" href="#conteudo">ir para o conteúdo</a>
 <div class="mg-pagina">
   <header class="mg-topo">
     <a class="mg-marca" href="../">magamalabares</a>
+    <a class="mg-voltar" href="../">todas as ferramentas</a>
   </header>
 
-  <main class="mg-rotulo">
+  <main class="mg-rotulo" id="conteudo" tabindex="-1">
     <div class="mg-cabeca">
-      <p class="mg-numero">Variedade Nº 2</p>
-      <h1>Qual embalagem eu cadastro?</h1>
-      <p class="mg-sub">peso e medidas do pacote para o anúncio, antes de ter a caixa · regras de nov/2026</p>
-      <nav class="mg-outras" aria-label="Outras utilidades">
-        <span>Também:</span><a href="index.html">Nº 1 · Quanto eu ganho vendendo? →</a>
+      <p class="mg-numero">variedade nº 2</p>
+      <h1>estimador de embalagem</h1>
+      <p class="mg-sub">medidas e peso do pacote para o cadastro do anúncio, a partir das medidas do produto, com as regras de nov/2026</p>
+      <nav class="mg-outras" aria-label="ferramenta relacionada">
+        <span>ferramenta relacionada:</span><a href="index.html">calculadora de taxas de venda</a>
       </nav>
     </div>
 
@@ -594,87 +659,87 @@ html[data-cursor="pequeno"] {
       <!-- ===================== ENTRADAS ===================== -->
       <div class="mg-campos">
         <div class="mg-exemplo" id="e-exemplo" hidden>
-          <span><span class="mg-selo">EXEMPLO</span>Troque pelos dados do seu produto.</span>
-          <button type="button" class="mg-botao-sec mg-mini-botao" id="e-limpar">Limpar campos</button>
+          <span><span class="mg-selo">exemplo</span>substituir pelos dados do produto</span>
+          <button type="button" class="mg-botao-sec mg-mini-botao" id="e-limpar">limpar campos</button>
         </div>
 
         <fieldset>
-          <legend>Medidas de uma unidade do produto (cm)</legend>
+          <legend>medidas de uma unidade do produto (cm)</legend>
           <div class="mg-grade-3">
-            <label class="mg-campo">Compr.<input id="e-c" data-salvar data-produto inputmode="decimal" autocomplete="off" placeholder="15"></label>
-            <label class="mg-campo">Largura<input id="e-l" data-salvar data-produto inputmode="decimal" autocomplete="off" placeholder="10"></label>
-            <label class="mg-campo">Altura<input id="e-a" data-salvar data-produto inputmode="decimal" autocomplete="off" placeholder="5"></label>
+            <label class="mg-campo">comprimento<input id="e-c" data-salvar data-produto inputmode="decimal" autocomplete="off" placeholder="15"></label>
+            <label class="mg-campo">largura<input id="e-l" data-salvar data-produto inputmode="decimal" autocomplete="off" placeholder="10"></label>
+            <label class="mg-campo">altura<input id="e-a" data-salvar data-produto inputmode="decimal" autocomplete="off" placeholder="5"></label>
           </div>
-          <p class="mg-dica">Em qualquer ordem: o programa testa as posições.</p>
+          <p class="mg-dica">as medidas podem ser informadas em qualquer ordem</p>
         </fieldset>
 
         <div class="mg-par">
-          <label class="mg-campo">Peso de uma unidade (g)
+          <label class="mg-campo">peso de uma unidade (g)
             <input id="e-peso" data-salvar data-produto inputmode="decimal" autocomplete="off" placeholder="300">
           </label>
-          <label class="mg-campo">Unidades no pacote
+          <label class="mg-campo">unidades no pacote
             <input id="e-qtd" data-salvar data-produto inputmode="numeric" autocomplete="off" placeholder="1" value="1">
           </label>
         </div>
 
         <fieldset>
-          <legend>Tipo de produto</legend>
+          <legend>tipo de produto</legend>
           <div class="mg-segmento">
-            <label><input type="radio" name="e-tipo" value="rigido" data-salvar data-produto checked><span>Rígido</span></label>
-            <label><input type="radio" name="e-tipo" value="flexivel" data-salvar data-produto><span>Flexível</span></label>
-            <label><input type="radio" name="e-tipo" value="plano" data-salvar data-produto><span>Plano/fino</span></label>
+            <label><input type="radio" name="e-tipo" value="rigido" data-salvar data-produto checked><span>rígido</span></label>
+            <label><input type="radio" name="e-tipo" value="flexivel" data-salvar data-produto><span>flexível</span></label>
+            <label><input type="radio" name="e-tipo" value="plano" data-salvar data-produto><span>plano ou fino</span></label>
           </div>
           <p class="mg-dica" id="e-tipo-dica"></p>
         </fieldset>
 
         <fieldset>
-          <legend>Proteção necessária</legend>
+          <legend>proteção necessária</legend>
           <div class="mg-segmento">
-            <label><input type="radio" name="e-protecao" value="nenhuma" data-salvar data-produto><span>Nenhuma</span></label>
-            <label><input type="radio" name="e-protecao" value="leve" data-salvar data-produto><span>Leve</span></label>
-            <label><input type="radio" name="e-protecao" value="media" data-salvar data-produto checked><span>Média</span></label>
-            <label><input type="radio" name="e-protecao" value="alta" data-salvar data-produto><span>Alta</span></label>
+            <label><input type="radio" name="e-protecao" value="nenhuma" data-salvar data-produto><span>nenhuma</span></label>
+            <label><input type="radio" name="e-protecao" value="leve" data-salvar data-produto><span>leve</span></label>
+            <label><input type="radio" name="e-protecao" value="media" data-salvar data-produto checked><span>média</span></label>
+            <label><input type="radio" name="e-protecao" value="alta" data-salvar data-produto><span>alta</span></label>
           </div>
           <p class="mg-dica" id="e-protecao-dica"></p>
         </fieldset>
 
         <label class="mg-check">
           <input type="checkbox" id="e-fabricante" data-salvar data-produto>
-          <span>O produto já vem na caixa do fabricante <span class="mg-dica">(as medidas acima são as dessa caixa; proteção mínima: leve)</span></span>
+          <span>o produto está na caixa do fabricante <span class="mg-dica">(informar acima as medidas dessa caixa; proteção mínima: leve)</span></span>
         </label>
 
         <details class="mg-sanfona" id="e-pref-sanfona">
-          <summary><span>Preferências <small id="e-pref-resumo"></small></span></summary>
+          <summary><span>preferências <small id="e-pref-resumo"></small></span></summary>
           <div class="mg-sanfona-corpo">
-            <label class="mg-campo">Tipo de embalagem
+            <label class="mg-campo">tipo de embalagem
               <select id="e-embalagem" data-salvar>
-                <option value="auto">Automático (recomendado)</option>
-                <option value="plastico">Envelope plástico</option>
-                <option value="bolha">Envelope com bolha</option>
-                <option value="caixa">Caixa sob medida</option>
-                <option value="catalogo">Caixa do meu catálogo</option>
+                <option value="auto">automático (recomendado)</option>
+                <option value="plastico">envelope plástico</option>
+                <option value="bolha">envelope com plástico bolha</option>
+                <option value="caixa">caixa sob medida</option>
+                <option value="catalogo">caixa do catálogo</option>
               </select>
             </label>
-            <label class="mg-campo">Onda do papelão
+            <label class="mg-campo">onda do papelão
               <select id="e-onda" data-salvar>
-                <option value="auto">Automático</option>
+                <option value="auto">automático</option>
                 <option value="B">B (0,3 cm)</option>
                 <option value="C">C (0,4 cm)</option>
                 <option value="BC">BC (0,7 cm, dupla)</option>
               </select>
             </label>
             <fieldset>
-              <legend>Margem de segurança no peso</legend>
+              <legend>margem de segurança no peso</legend>
               <div class="mg-par">
-                <label class="mg-campo">Percentual (%)<input id="e-margem-pct" data-salvar inputmode="decimal" autocomplete="off" placeholder="10"></label>
-                <label class="mg-campo">Mínimo (g)<input id="e-margem-min" data-salvar inputmode="decimal" autocomplete="off" placeholder="50"></label>
+                <label class="mg-campo">percentual (%)<input id="e-margem-pct" data-salvar inputmode="decimal" autocomplete="off" placeholder="10"></label>
+                <label class="mg-campo">mínimo (g)<input id="e-margem-min" data-salvar inputmode="decimal" autocomplete="off" placeholder="50"></label>
               </div>
-              <p class="mg-dica">Vale o maior dos dois. Em branco: 10% ou 50 g.</p>
+              <p class="mg-dica">é usado o maior dos dois valores; campos em branco: 10% ou 50 g</p>
             </fieldset>
-            <label class="mg-campo">Modalidade de envio <small>(para conferir os limites)</small>
+            <label class="mg-campo">modalidade de envio <small>(define os limites de tamanho e peso)</small>
               <select id="e-modalidade" data-salvar>
                 <option value="correios">Correios (Shopee)</option>
-                <option value="agencia">Agência Shopee</option>
+                <option value="agencia">agência Shopee</option>
                 <option value="mini">Mini Envios (Correios)</option>
               </select>
             </label>
@@ -682,9 +747,9 @@ html[data-cursor="pequeno"] {
         </details>
 
         <details class="mg-sanfona" id="e-cat-sanfona">
-          <summary><span>Minhas embalagens <small>catálogo de caixas e envelopes</small></span></summary>
+          <summary><span>catálogo de embalagens <small>caixas e envelopes disponíveis</small></span></summary>
           <div class="mg-sanfona-corpo">
-            <p class="mg-dica">Coloque as embalagens que você realmente comprar. Fica salvo neste navegador.</p>
+            <p class="mg-dica">Cadastrar as embalagens disponíveis. O catálogo fica salvo neste navegador.</p>
             <div id="cat" class="mg-cat"></div>
           </div>
         </details>
@@ -696,41 +761,41 @@ html[data-cursor="pequeno"] {
         <div id="r-avisos" class="mg-avisos"></div>
         <figure class="mg-desenho" id="r-desenho-caixa" hidden>
           <div id="r-desenho"></div>
-          <figcaption>Desenho aproximado: o conteúdo (destacado) dentro da embalagem.</figcaption>
+          <figcaption>representação aproximada do conteúdo (destacado) dentro da embalagem</figcaption>
         </figure>
         <details class="mg-sanfona" id="r-detalhe-sanfona">
-          <summary>Detalhamento da conta</summary>
+          <summary>detalhamento do cálculo</summary>
           <div class="mg-sanfona-corpo" id="r-detalhe"></div>
         </details>
       </div>
     </div>
 
     <details class="mg-sanfona" id="r-opcoes-secao">
-      <summary><span>Comparar outras embalagens <small>envelope, caixa sob medida e catálogo lado a lado</small></span></summary>
+      <summary><span>comparar embalagens <small>envelope, caixa sob medida e catálogo</small></span></summary>
       <div class="mg-sanfona-corpo">
         <div id="r-opcoes"></div>
       </div>
     </details>
 
     <aside class="mg-nota">
-      <b>BOM SABER</b>
-      <span>São <strong>estimativas</strong>. Com a embalagem em mãos, monte um pacote de teste, meça por fora (já fechado), pese com tudo e corrija o anúncio antes da primeira venda.</span>
+      <b>valores estimados</b>
+      <span>Antes da primeira venda, montar um pacote de teste, medir por fora com a embalagem fechada, pesar o conjunto e corrigir o anúncio.</span>
     </aside>
 
     <details class="mg-sanfona mg-letrinha">
-      <summary>Por que acertar antes e como a conta é feita</summary>
+      <summary>efeitos de cadastro incorreto e método de cálculo</summary>
       <div class="mg-sanfona-corpo mg-letra-miuda">
-      <b>Por que acertar antes</b>
+      <b>efeitos de cadastro incorreto</b>
       <ul>
-        <li>Desde 02/02/2026 a Shopee confere peso e medidas eletronicamente. Pacote maior ou mais pesado que o cadastrado: a diferença de frete sai do seu saldo.</li>
-        <li>Pacote acima do limite da modalidade: R$ 50,00 por pedido. Se repetir: remoção do anúncio, código de violação, cancelamento e até congelamento da conta.</li>
-        <li>Pacote menor que o cadastrado: sem multa conhecida, mas o frete fica mais caro do que precisava.</li>
+        <li>Desde 02/02/2026, a Shopee confere peso e medidas eletronicamente. Pacote maior ou mais pesado que o cadastrado: a diferença de frete é descontada do saldo da loja.</li>
+        <li>Pacote acima do limite da modalidade: R$ 50,00 por pedido. Em caso de repetição: remoção do anúncio, código de violação, cancelamento e congelamento da conta.</li>
+        <li>Pacote menor que o cadastrado: não há multa conhecida, mas o frete cobrado é maior que o necessário.</li>
         <li>O pedido usa os dados do anúncio no momento da compra.</li>
       </ul>
-      <b>Como a conta é feita</b>
+      <b>método de cálculo</b>
       <p>Conteúdo → folga de proteção (0,5 / 1 / 2 / 4 cm por lado) → parede do papelão (onda B 0,3 cm, C 0,4 cm, BC 0,7 cm) → medidas externas → arredonda para cima → mínimo de 16 × 11 × 2 cm → peso da embalagem (área da caixa de abas × gramatura de 520 / 620 / 1000 g/m², plástico bolha de 45 g/m² por camada, fita e etiqueta 15 g na caixa e 5 g no envelope) → margem (10% ou 50 g, o maior, em múltiplos de 10 g) → peso cúbico (C × L × A ÷ 6000) → vale o maior → limites da modalidade.</p>
-      <p>Todos os números são estimativas e ficam no começo do bloco <code>&lt;script id="regras"&gt;</code> deste arquivo. As fontes divergem sobre o tamanho mínimo do pacote (13 × 8 × 1, 15 × 10 × 1 ou 16 × 11 × 2 cm); usei 16 × 11 × 2, o mais conservador.</p>
-      <p>Não sei se a Shopee deixa corrigir o peso de um pedido já feito. Confirme na Central do Vendedor.</p>
+      <p>Todos os números são estimativas e ficam no começo do bloco <code>&lt;script id="regras"&gt;</code> deste arquivo. As fontes divergem sobre o tamanho mínimo do pacote (13 × 8 × 1, 15 × 10 × 1 ou 16 × 11 × 2 cm); foi usado 16 × 11 × 2, o mais conservador.</p>
+      <p>Não há confirmação de que a Shopee permita corrigir o peso de um pedido já feito. Consultar a Central do Vendedor.</p>
       </div>
     </details>
 
@@ -822,13 +887,13 @@ var MINIMOS = [16, 11, 2];
 /* Limites por modalidade de envio. pesoMaxG em gramas. Mini Envios: o pacote precisa caber em caixaMax. */
 var LIMITES = {
   correios: { nome: "Correios (Shopee)",      maiorLado: 100, soma: 200, pesoMaxG: 30000, minimos: MINIMOS },
-  agencia:  { nome: "Agência Shopee",         maiorLado: 120, soma: 200, pesoMaxG: 30000, minimos: MINIMOS },
+  agencia:  { nome: "agência Shopee",         maiorLado: 120, soma: 200, pesoMaxG: 30000, minimos: MINIMOS },
   mini:     { nome: "Mini Envios (Correios)", caixaMax: [24, 16, 4],    pesoMaxG: 300,   minimos: MINIMOS }
 };
 var PERTO_DO_LIMITE = 0.9;      // aviso amarelo a partir de 90% de qualquer limite (soma 180 cm, peso 27 kg…)
 var MULTA_FORA_PADRAO = 50;     // R$ por pedido fora do padrão (Shopee)
 
-/* Margem de segurança no peso: max(pct × total, minG), arredondado para cima em múltiplos de multiploG. */
+/* margem de segurança no peso: max(pct × total, minG), arredondado para cima em múltiplos de multiploG. */
 var MARGEM = { pct: 0.10, minG: 50, multiploG: 10 };
 
 /* Peso cúbico (g) = C × L × A (cm) ÷ FATOR_CUBAGEM × 1000. 6000 é o padrão dos Correios e da Shopee. */
@@ -1017,7 +1082,7 @@ function estimarCaixa(e, op) {
     var ext = comFolga.map(function (x) { return x + 2 * parede; });
     var min = aplicarMinimos(ext);
     var o = {
-      tipo: "caixa", ordem: 3, rotulo: "Caixa sob medida", nome: "Caixa sob medida",
+      tipo: "caixa", ordem: 3, rotulo: "caixa sob medida", nome: "caixa sob medida",
       onda: onda, parede: parede, folga: folga, folgaNivel: nivel, camadas: camadas,
       arranjo: arr, conteudo: arr.bloco, comFolga: comFolga, externas: ext,
       externasFinais: min.medidas, minimoAplicado: min.aplicado,
@@ -1037,7 +1102,7 @@ function estimarCaixa(e, op) {
     ? function (a, b) { return a.considerado - b.considerado || a.volume - b.volume; }
     : function (a, b) { return Math.abs(a.volume - b.volume) > 1e-6 ? a.volume - b.volume : a.soma - b.soma; });
   var o = cands[0];
-  o.descricao = juntar(["Caixa sob medida", "papelão onda " + onda, textoProtecao(camadas, n.protecao)]);
+  o.descricao = juntar(["caixa sob medida", "papelão onda " + onda, textoProtecao(camadas, n.protecao)]);
   return o;
 }
 
@@ -1049,15 +1114,15 @@ function estimarEnvelope(e, tipo) {
   tipo = tipo === "bolha" ? "bolha" : "plastico";
   var base = {
     tipo: tipo, ordem: tipo === "plastico" ? 0 : 1,
-    rotulo: tipo === "bolha" ? "Envelope com bolha" : "Envelope plástico",
-    nome: tipo === "bolha" ? "Envelope com bolha" : "Envelope plástico"
+    rotulo: tipo === "bolha" ? "envelope com plástico bolha" : "envelope plástico",
+    nome: tipo === "bolha" ? "envelope com plástico bolha" : "envelope plástico"
   };
-  if (n.protecao === "alta") return naoServe(base, "Produto frágil (proteção alta) nunca vai em envelope.");
-  if (tipo === "plastico" && n.protecao !== "nenhuma") return naoServe(base, "Envelope plástico só para o que não quebra nem amassa (proteção nenhuma).");
-  if (tipo === "bolha" && n.protecao === "nenhuma") return naoServe(base, "Sem necessidade de proteção, o envelope plástico simples basta.");
+  if (n.protecao === "alta") return naoServe(base, "Produto que exige proteção alta não deve ser enviado em envelope.");
+  if (tipo === "plastico" && n.protecao !== "nenhuma") return naoServe(base, "O envelope plástico serve somente para produtos que não quebram nem amassam (proteção nenhuma).");
+  if (tipo === "bolha" && n.protecao === "nenhuma") return naoServe(base, "Sem necessidade de proteção, o envelope plástico simples é suficiente.");
 
   var lista = n.envelopes[tipo].slice().sort(function (a, b) { return a.l * a.c - b.l * b.c || a.peso - b.peso; });
-  if (!lista.length) return naoServe(base, "O catálogo de " + base.rotulo.toLowerCase() + " está vazio.");
+  if (!lista.length) return naoServe(base, "O catálogo de " + base.rotulo + " está vazio.");
   var camadas = FOLGA[n.protecao].camadas, esp = ENVELOPE.espessura[tipo];
   var melhor = null, candidatos = [], algumBaixo = false, algumAlto = false, algumRigidoOk = false;
 
@@ -1090,15 +1155,15 @@ function estimarEnvelope(e, tipo) {
   if (melhor) {
     melhor.candidatos = candidatos;
     melhor.descricao = juntar([
-      (tipo === "bolha" ? "Envelope com plástico bolha " : "Envelope plástico de segurança ") + fmtNum(melhor.envelope.l) + " × " + fmtNum(melhor.envelope.c) + " cm",
+      (tipo === "bolha" ? "envelope com plástico bolha " : "envelope plástico de segurança ") + fmtNum(melhor.envelope.l) + " × " + fmtNum(melhor.envelope.c) + " cm",
       camadas > 0 ? "mais " + textoProtecao(camadas, n.protecao) + " no produto" : ""
     ]);
     return melhor;
   }
-  if (!algumBaixo) return naoServe(base, "O conteúdo passa de " + ENVELOPE.alturaMax + " cm de altura em qualquer arrumação. Use caixa.");
-  if (!algumRigidoOk) return naoServe(base, "Produto rígido com mais de " + ENVELOPE.alturaMaxRigidoBolha + " cm de altura não vai em envelope com bolha. Use caixa.");
+  if (!algumBaixo) return naoServe(base, "O conteúdo passa de " + ENVELOPE.alturaMax + " cm de altura em qualquer posição. Usar caixa.");
+  if (!algumRigidoOk) return naoServe(base, "Produto rígido com mais de " + ENVELOPE.alturaMaxRigidoBolha + " cm de altura não deve ser enviado em envelope com plástico bolha. Usar caixa.");
   return naoServe(base, "Nenhum envelope do catálogo serve" +
-    (n.qtd > 1 && algumAlto ? " (empilhado passa de " + ENVELOPE.alturaMax + " cm e lado a lado não cabe)" : " (o conteúdo é grande demais)") + ". Use caixa.");
+    (n.qtd > 1 && algumAlto ? " (empilhado passa de " + ENVELOPE.alturaMax + " cm e lado a lado não cabe)" : " (o conteúdo é grande demais)") + ". Usar caixa.");
 }
 
 /* Melhor caixa do catálogo (medidas externas). Medida interna = externa − 2 × parede da onda escolhida.
@@ -1106,7 +1171,7 @@ function estimarEnvelope(e, tipo) {
    Fica a de menor peso considerado (empate: menor volume). */
 function escolherCaixaPadrao(e) {
   var n = normalizar(e);
-  var base = { tipo: "catalogo", ordem: 2, rotulo: "Caixa do catálogo", nome: "Caixa do catálogo" };
+  var base = { tipo: "catalogo", ordem: 2, rotulo: "caixa do catálogo", nome: "caixa do catálogo" };
   if (!n.caixas.length) return naoServe(base, "O catálogo de caixas está vazio.");
   var onda = ondaDe(n), parede = PAREDE[onda], folga = FOLGA[n.protecao].cm, camadas = FOLGA[n.protecao].camadas;
   var arrs = arranjos(n.dims, n.qtd).map(function (arr) {
@@ -1125,7 +1190,7 @@ function escolherCaixaPadrao(e) {
     if (!fit) return;
     var min = aplicarMinimos(ext);
     var o = mesclar(base, {
-      caixa: cx, nome: "Caixa " + cx.nome, onda: onda, parede: parede, folga: folga, camadas: camadas,
+      caixa: cx, nome: "caixa " + cx.nome, onda: onda, parede: parede, folga: folga, camadas: camadas,
       arranjo: fit.arr, conteudo: fit.arr.bloco, comFolga: fit.precisa, internas: interna,
       externas: ext, externasFinais: min.medidas, minimoAplicado: min.aplicado,
       cadastrar: min.medidas.map(cima), volume: produto3(ext),
@@ -1134,8 +1199,8 @@ function escolherCaixaPadrao(e) {
     completar(o, n);
     if (!melhor || o.considerado < melhor.considerado || (o.considerado === melhor.considerado && o.volume < melhor.volume)) melhor = o;
   });
-  if (!melhor) return naoServe(base, "Nenhuma caixa do catálogo é grande o bastante por dentro (medida interna = externa − 2 × " + fmtNum(parede) + " cm de parede).");
-  melhor.descricao = juntar(["Caixa " + melhor.caixa.nome + " do catálogo (" + fmtMed(ordenar([+melhor.caixa.c, +melhor.caixa.l, +melhor.caixa.a])) + ")", "papelão onda " + onda, textoProtecao(camadas, n.protecao)]);
+  if (!melhor) return naoServe(base, "Nenhuma caixa do catálogo tem espaço interno suficiente (medida interna = externa − 2 × " + fmtNum(parede) + " cm de parede).");
+  melhor.descricao = juntar(["caixa " + melhor.caixa.nome + " do catálogo (" + fmtMed(ordenar([+melhor.caixa.c, +melhor.caixa.l, +melhor.caixa.a])) + ")", "papelão onda " + onda, textoProtecao(camadas, n.protecao)]);
   return melhor;
 }
 
@@ -1152,12 +1217,12 @@ function validarLimites(medidas, pesoG, modalidade) {
     for (var i = 0; i < 3; i++) s = pior(s, st(m[i], cm[i]));
     itens.push({ id: "tamanho", rotulo: "Tamanho", valor: m, limite: cm, unidade: "cm", status: s });
   } else {
-    itens.push({ id: "maiorLado", rotulo: "Maior lado", valor: m[0], limite: lim.maiorLado, unidade: "cm", status: st(m[0], lim.maiorLado) });
-    if (lim.soma) itens.push({ id: "soma", rotulo: "Soma C + L + A", valor: soma3(m), limite: lim.soma, unidade: "cm", status: st(soma3(m), lim.soma) });
+    itens.push({ id: "maiorLado", rotulo: "maior lado", valor: m[0], limite: lim.maiorLado, unidade: "cm", status: st(m[0], lim.maiorLado) });
+    if (lim.soma) itens.push({ id: "soma", rotulo: "soma C + L + A", valor: soma3(m), limite: lim.soma, unidade: "cm", status: st(soma3(m), lim.soma) });
   }
   itens.push({ id: "peso", rotulo: "Peso", valor: pesoG, limite: lim.pesoMaxG, unidade: "g", status: st(pesoG, lim.pesoMaxG) });
   var mins = ordenar(lim.minimos), abaixo = m.some(function (x, i) { return x < mins[i] - EPS; });
-  itens.push({ id: "minimo", rotulo: "Tamanho mínimo", valor: m, limite: mins, unidade: "cm", status: abaixo ? "excede" : "ok", minimo: true });
+  itens.push({ id: "minimo", rotulo: "tamanho mínimo", valor: m, limite: mins, unidade: "cm", status: abaixo ? "excede" : "ok", minimo: true });
   var status = itens.reduce(function (s, it) { return pior(s, it.status); }, "ok");
   return { modalidade: LIMITES[modalidade] ? modalidade : "correios", nome: lim.nome, status: status, itens: itens };
 }
@@ -1185,7 +1250,7 @@ function recomendar(e) {
   todas.forEach(function (o) {
     o.permitida = n.embalagem === "auto" || n.embalagem === o.tipo;
     o.viavel = !!o.serve && o.limites.status !== "excede";
-    if (o.serve && !o.viavel) o.motivo = "Passa do limite da modalidade " + lim.nome + ".";
+    if (o.serve && !o.viavel) o.motivo = "Ultrapassa o limite da modalidade " + lim.nome + ".";
   });
   function ordem(a, b) { return a.considerado - b.considerado || a.ordem - b.ordem; }
   var viaveis = todas.filter(function (o) { return o.viavel; }).sort(ordem);
@@ -1209,53 +1274,53 @@ function recomendar(e) {
 function montarDicas(r, n) {
   var d = [], m = r.mostrar, lim = LIMITES[n.modalidade];
   if (m.limites.status === "excede") {
-    d.push({ id: "limite", nivel: "alerta", texto: "Este pacote passa do limite desta modalidade (" + lim.nome + "). A Shopee cobra R$ " + MULTA_FORA_PADRAO + " por pedido fora do padrão e pode remover o anúncio." });
+    d.push({ id: "limite", nivel: "alerta", texto: "O pacote ultrapassa o limite da modalidade (" + lim.nome + "). A Shopee cobra R$ " + MULTA_FORA_PADRAO + " por pedido fora do padrão e pode remover o anúncio." });
   } else if (m.limites.status === "perto") {
-    d.push({ id: "perto", nivel: "aviso", texto: "O pacote está perto do limite da modalidade " + lim.nome + ". Meça o pacote de verdade antes de vender: se passar, a Shopee cobra R$ " + MULTA_FORA_PADRAO + " por pedido." });
+    d.push({ id: "perto", nivel: "aviso", texto: "O pacote está perto do limite da modalidade " + lim.nome + ". Medir o pacote montado antes de vender. Se o limite for ultrapassado, a Shopee cobra R$ " + MULTA_FORA_PADRAO + " por pedido." });
   }
   if (r.preferidaFalhou) {
-    d.push({ id: "preferida", nivel: "aviso", texto: r.preferida.rotulo + " não serve: " + r.preferida.motivo + (r.viaveis.length ? " Mostrando a melhor opção automática." : "") });
+    d.push({ id: "preferida", nivel: "aviso", texto: "Opção escolhida (" + r.preferida.rotulo + ") descartada. " + r.preferida.motivo + (r.viaveis.length ? " O resultado mostra a melhor opção automática." : "") });
   }
   if (r.cabeMini && n.modalidade !== "mini") {
-    d.push({ id: "mini", nivel: "positivo", texto: "Pode caber no Mini Envios dos Correios, se a modalidade estiver disponível para você." });
+    d.push({ id: "mini", nivel: "positivo", texto: "O pacote está dentro dos limites do Mini Envios dos Correios. Verificar se a modalidade está disponível para a loja." });
   }
   if (m.manda === "tamanho") {
-    var t = "O tamanho do pacote está pesando mais que o produto (peso cúbico de " + fmtG(m.cubico) + " contra " + fmtG(m.pesos.cadastrar) + " de peso).";
+    var t = "O frete é definido pelo tamanho do pacote (peso cúbico de " + fmtG(m.cubico) + " contra " + fmtG(m.pesos.cadastrar) + " de peso).";
     var alt = reducao(n, m);
-    if (alt) t += " Se reduzir a embalagem para " + fmtMed(alt.opcao.cadastrar) + " (" + alt.como + "), o peso considerado cai de " + fmtG(m.considerado) + " para " + fmtG(alt.opcao.considerado) + ".";
+    if (alt) t += " Com a embalagem reduzida para " + fmtMed(alt.opcao.cadastrar) + " (" + alt.como + "), o peso considerado cai de " + fmtG(m.considerado) + " para " + fmtG(alt.opcao.considerado) + ".";
     d.push({ id: "tamanho", nivel: "dica", texto: t, alternativa: alt ? alt.opcao : null });
   }
   if (n.qtd > 1) {
     var um = recomendar(mesclar(n.bruto, { qtd: 1 })).mostrar;
     d.push({
       id: "kit", nivel: "dica", unidade: um,
-      texto: "Kit de " + n.qtd + " unidades: " + descreverArranjo(m.arranjo) + ". No kit, o frete considera " + fmtG(m.considerado / n.qtd) +
-        " por unidade (" + fmtG(m.considerado) + " ÷ " + n.qtd + "). Em " + n.qtd + " pacotes separados seriam " + fmtG(um.considerado) +
+      texto: "Kit de " + n.qtd + " unidades: " + descreverArranjo(m.arranjo) + ". O frete considera " + fmtG(m.considerado / n.qtd) +
+        " por unidade (" + fmtG(m.considerado) + " ÷ " + n.qtd + "). Em " + n.qtd + " pacotes separados, seriam " + fmtG(um.considerado) +
         " cada (" + fmtG(um.considerado * n.qtd) + " no total)."
     });
   }
   if (r.catalogo.serve && r.caixa.serve && r.catalogo.cubico > r.caixa.cubico * (1 + CAIXA_PADRAO_EXCESSO)) {
     d.push({
       id: "caixaPadrao", nivel: "aviso",
-      texto: "A caixa do catálogo que serve (" + r.catalogo.caixa.nome + ") gera " + fmtG(r.catalogo.cubico) + " de peso cúbico, " +
-        fmtG(r.catalogo.cubico - r.caixa.cubico) + " a mais que a caixa sob medida (" + fmtG(r.caixa.cubico) + "). Vale comprar uma caixa mais perto de " + fmtMed(r.caixa.cadastrar) + "."
+      texto: "A caixa do catálogo compatível (" + r.catalogo.caixa.nome + ") gera " + fmtG(r.catalogo.cubico) + " de peso cúbico, " +
+        fmtG(r.catalogo.cubico - r.caixa.cubico) + " a mais que a caixa sob medida (" + fmtG(r.caixa.cubico) + "). Uma caixa próxima de " + fmtMed(r.caixa.cadastrar) + " reduz o frete."
     });
   }
   if (r.caixa.minimoAplicado) {
-    var leve = n.protecao === "nenhuma" ? " Envelope plástico costuma ser a opção mais leve." : (n.protecao === "alta" ? "" : " Envelope com bolha costuma ser a opção mais leve.");
-    d.push({ id: "minimo", nivel: "dica", texto: "Seu pacote vai ser cadastrado no tamanho mínimo aceito (" + fmtMed(MINIMOS) + ")." + leve });
+    var leve = n.protecao === "nenhuma" ? " O envelope plástico costuma ser a opção mais leve." : (n.protecao === "alta" ? "" : " O envelope com plástico bolha costuma ser a opção mais leve.");
+    d.push({ id: "minimo", nivel: "dica", texto: "O pacote deve ser cadastrado com o tamanho mínimo aceito (" + fmtMed(MINIMOS) + ")." + leve });
   }
   if (n.fabricante && n.protecaoInformada !== n.protecao) {
-    d.push({ id: "fabricante", nivel: "nota", texto: "Produto na caixa do fabricante: usei proteção leve, a mínima nesse caso." });
+    d.push({ id: "fabricante", nivel: "nota", texto: "Produto na caixa do fabricante: foi aplicada a proteção leve, mínima neste caso." });
   }
   if (n.onda !== "auto") {
     var auto = ondaAutomatica(n.pesoProdutos, n.protecao);
     if (ORDEM_ONDA.indexOf(n.onda) < ORDEM_ONDA.indexOf(auto)) {
-      d.push({ id: "onda", nivel: "aviso", texto: "Você escolheu papelão onda " + n.onda + ", mais fino que o recomendado (" + auto + ") para este peso e proteção." });
+      d.push({ id: "onda", nivel: "aviso", texto: "A onda escolhida (" + n.onda + ") é mais fina que a recomendada (" + auto + ") para este peso e proteção." });
     }
   }
   if (n.protecao === "alta") {
-    d.push({ id: "fragil", nivel: "aviso", texto: "Produto frágil: escreva FRÁGIL na embalagem e preencha todos os espaços vazios. Nenhuma embalagem garante contra quebra." });
+    d.push({ id: "fragil", nivel: "aviso", texto: "Produto frágil: escrever “FRÁGIL” na embalagem e preencher todos os espaços vazios. Nenhuma embalagem elimina o risco de quebra." });
   }
   return d;
 }
@@ -1267,7 +1332,7 @@ function reducao(n, m) {
   var c1 = estimarCaixa(n, { criterio: "considerado" });
   tentativas.push({
     opcao: c1,
-    como: m.tipo === "caixa" ? "arrumando as unidades assim: " + descreverArranjo(c1.arranjo) : "caixa sob medida"
+    como: m.tipo === "caixa" ? "unidades nesta posição: " + descreverArranjo(c1.arranjo) : "caixa sob medida"
   });
   if (n.protecao === "leve" || n.protecao === "media") {
     var abaixo = NIVEIS[NIVEIS.indexOf(n.protecao) - 1];
@@ -1356,7 +1421,7 @@ function reducao(n, m) {
   function listaDe(nome) { return nome === "caixas" ? catalogos.caixas : catalogos.envelopes[nome]; }
   function numCat(v) { var x = lerNumero(v); return isNaN(x) ? 0 : x; }
   function caixasNum() {
-    return catalogos.caixas.map(function (c) { return { nome: String(c.nome || "Sem nome"), c: numCat(c.c), l: numCat(c.l), a: numCat(c.a) }; });
+    return catalogos.caixas.map(function (c) { return { nome: String(c.nome || "sem nome"), c: numCat(c.c), l: numCat(c.l), a: numCat(c.a) }; });
   }
   function envelopesNum() {
     var r = {};
@@ -1372,39 +1437,39 @@ function reducao(n, m) {
       (texto ? ' autocomplete="off"' : ' inputmode="decimal" autocomplete="off"') + (invalido ? ' aria-invalid="true"' : "") + ' placeholder="' + esc(rotulo.split(" ")[0]) + '">';
   }
   function renderCatalogo() {
-    var h = '<div class="mg-cat-bloco"><h3 class="mg-cat-titulo">Caixas <small>· medidas externas, cm</small></h3>';
-    h += '<div class="mg-cat-cab mg-cat-caixa" aria-hidden="true"><span>Nome</span><span>Compr.</span><span>Largura</span><span>Altura</span><span></span></div>';
+    var h = '<div class="mg-cat-bloco"><h3 class="mg-cat-titulo">caixas <small>· medidas externas, em cm</small></h3>';
+    h += '<div class="mg-cat-cab mg-cat-caixa" aria-hidden="true"><span>nome</span><span>compr.</span><span>largura</span><span>altura</span><span></span></div>';
     catalogos.caixas.forEach(function (cx, i) {
       var nome = cx.nome || "caixa " + (i + 1);
       h += '<div class="mg-cat-linha mg-cat-caixa">' +
-        campoCat("caixas", i, "nome", cx.nome, "Nome da caixa " + (i + 1), true) +
-        campoCat("caixas", i, "c", cx.c, "Comprimento externo de " + nome) +
-        campoCat("caixas", i, "l", cx.l, "Largura externa de " + nome) +
-        campoCat("caixas", i, "a", cx.a, "Altura externa de " + nome) +
-        '<button type="button" class="mg-x" data-apagar="caixas" data-i="' + i + '" aria-label="Apagar ' + esc(nome) + '">✕</button></div>';
+        campoCat("caixas", i, "nome", cx.nome, "nome da caixa " + (i + 1), true) +
+        campoCat("caixas", i, "c", cx.c, "comprimento externo de " + nome) +
+        campoCat("caixas", i, "l", cx.l, "largura externa de " + nome) +
+        campoCat("caixas", i, "a", cx.a, "altura externa de " + nome) +
+        '<button type="button" class="mg-x" data-apagar="caixas" data-i="' + i + '" aria-label="excluir ' + esc(nome) + '">✕</button></div>';
     });
-    h += '<div class="mg-cat-acoes"><button type="button" class="mg-botao-sec mg-mini-botao" data-adicionar="caixas">+ Adicionar caixa</button></div></div>';
+    h += '<div class="mg-cat-acoes"><button type="button" class="mg-botao-sec mg-mini-botao" data-adicionar="caixas">adicionar caixa</button></div></div>';
 
-    [["plastico", "Envelopes plásticos de segurança"], ["bolha", "Envelopes com plástico bolha"]].forEach(function (par) {
+    [["plastico", "envelopes plásticos de segurança"], ["bolha", "envelopes com plástico bolha"]].forEach(function (par) {
       var t = par[0];
-      h += '<div class="mg-cat-bloco"><h3 class="mg-cat-titulo">' + par[1] + ' <small>· medidas úteis, cm</small></h3>';
-      h += '<div class="mg-cat-cab mg-cat-env" aria-hidden="true"><span>Largura</span><span>Compr.</span><span>Peso (g)</span><span></span></div>';
+      h += '<div class="mg-cat-bloco"><h3 class="mg-cat-titulo">' + par[1] + ' <small>· medidas úteis, em cm</small></h3>';
+      h += '<div class="mg-cat-cab mg-cat-env" aria-hidden="true"><span>largura</span><span>compr.</span><span>peso (g)</span><span></span></div>';
       catalogos.envelopes[t].forEach(function (v, i) {
         h += '<div class="mg-cat-linha mg-cat-env">' +
-          campoCat(t, i, "l", v.l, "Largura útil do envelope " + (i + 1)) +
-          campoCat(t, i, "c", v.c, "Comprimento útil do envelope " + (i + 1)) +
-          campoCat(t, i, "peso", v.peso, "Peso em gramas do envelope " + (i + 1)) +
-          '<button type="button" class="mg-x" data-apagar="' + t + '" data-i="' + i + '" aria-label="Apagar envelope ' + (i + 1) + '">✕</button></div>';
+          campoCat(t, i, "l", v.l, "largura útil do envelope " + (i + 1)) +
+          campoCat(t, i, "c", v.c, "comprimento útil do envelope " + (i + 1)) +
+          campoCat(t, i, "peso", v.peso, "peso em gramas do envelope " + (i + 1)) +
+          '<button type="button" class="mg-x" data-apagar="' + t + '" data-i="' + i + '" aria-label="excluir envelope ' + (i + 1) + '">✕</button></div>';
       });
-      h += '<div class="mg-cat-acoes"><button type="button" class="mg-botao-sec mg-mini-botao" data-adicionar="' + t + '">+ Adicionar envelope</button></div></div>';
+      h += '<div class="mg-cat-acoes"><button type="button" class="mg-botao-sec mg-mini-botao" data-adicionar="' + t + '">adicionar envelope</button></div></div>';
     });
 
     if (estado.confirmando) {
-      h += '<div class="mg-confirmar" role="alert"><span>Apagar suas mudanças e voltar ao catálogo inicial?</span>' +
-        '<button type="button" class="mg-botao mg-mini-botao" data-restaurar="sim">Sim, restaurar</button>' +
-        '<button type="button" class="mg-botao-sec mg-mini-botao" data-restaurar="nao">Cancelar</button></div>';
+      h += '<div class="mg-confirmar" role="alert"><span>Restaurar o catálogo inicial? As alterações serão excluídas.</span>' +
+        '<button type="button" class="mg-botao mg-mini-botao" data-restaurar="sim">restaurar</button>' +
+        '<button type="button" class="mg-botao-sec mg-mini-botao" data-restaurar="nao">cancelar</button></div>';
     } else {
-      h += '<div class="mg-cat-acoes"><button type="button" class="mg-botao-sec mg-mini-botao" data-restaurar="pedir">Restaurar padrão</button></div>';
+      h += '<div class="mg-cat-acoes"><button type="button" class="mg-botao-sec mg-mini-botao" data-restaurar="pedir">restaurar catálogo inicial</button></div>';
     }
     $("cat").innerHTML = h;
   }
@@ -1462,21 +1527,21 @@ function reducao(n, m) {
   }
 
   var TEXTO_TIPO = {
-    rigido: "Caixinha, eletrônico, pote.",
-    flexivel: "Roupa, tecido. Informe as medidas <strong>já dobrado</strong>.",
-    plano: "Adesivo, papel, capinha."
+    rigido: "exemplos: eletrônico, pote, objeto em caixa",
+    flexivel: "exemplos: roupa, tecido; medir o produto <strong>já dobrado</strong>",
+    plano: "exemplos: adesivo, papel, capa de celular"
   };
   var TEXTO_PROTECAO = {
-    nenhuma: "Não quebra nem amassa (roupa, pelúcia).",
-    leve: "Pode arranhar ou amassar.",
-    media: "Pode quebrar com impacto moderado (eletrônico, cosmético).",
-    alta: "Frágil (vidro, cerâmica, líquido em vidro)."
+    nenhuma: "não quebra nem amassa (roupa, pelúcia)",
+    leve: "pode arranhar ou amassar",
+    media: "pode quebrar com impacto moderado (eletrônico, cosmético)",
+    alta: "frágil (vidro, cerâmica, líquido em vidro)"
   };
   function textosAuxiliares() {
     var t = radio("e-tipo") || "rigido", p = radio("e-protecao") || "media";
     $("e-tipo-dica").innerHTML = TEXTO_TIPO[t];
     var f = FOLGA[p], cam = f.camadas ? " e " + f.camadas + (f.camadas > 1 ? " camadas" : " camada") + " de plástico bolha" : (p === "leve" ? ", papel ou preenchimento simples" : "");
-    $("e-protecao-dica").innerHTML = TEXTO_PROTECAO[p] + " Folga de " + n1(f.cm) + " cm por lado" + cam + ".";
+    $("e-protecao-dica").innerHTML = TEXTO_PROTECAO[p] + "; folga de " + n1(f.cm) + " cm por lado" + cam;
     var emb = $("e-embalagem"), mod = $("e-modalidade");
     $("e-pref-resumo").textContent = emb.options[emb.selectedIndex].text.replace(" (recomendado)", "") + " · " + mod.options[mod.selectedIndex].text;
     $("e-exemplo").hidden = !estado.exemplo;
@@ -1491,18 +1556,18 @@ function reducao(n, m) {
   function renderPrincipal(r) {
     var o = r.mostrar, fora = r.foraDoLimite;
     var h = '<div class="mg-rotulo-resultado' + (fora ? " mg-fora" : "") + '">';
-    h += '<div class="mg-cad-cabeca"><span class="mg-mini-titulo">Cadastre assim no anúncio</span>' +
-      (fora ? '<span class="mg-selo mg-selo-neg">FORA DO LIMITE</span>' : "") + "</div>";
-    h += '<div class="mg-cad-linha"><span>Peso</span><span class="mg-valor">' + fmtG(o.pesos.cadastrar) + "</span></div>";
-    h += '<div class="mg-cad-linha"><span>Compr. × Larg. × Alt.</span><span class="mg-valor mg-valor-medidas">' + medInt(o.cadastrar) + "</span></div>";
-    h += '<div class="mg-copiar"><input id="r-copia" readonly aria-label="Texto para copiar" value="' + esc(textoCopia(o)) + '">' +
-      '<button type="button" class="mg-botao" id="r-copiar">Copiar</button></div>';
+    h += '<div class="mg-cad-cabeca"><span class="mg-mini-titulo">dados para cadastrar no anúncio</span>' +
+      (fora ? '<span class="mg-selo mg-selo-neg">fora do limite</span>' : "") + "</div>";
+    h += '<div class="mg-cad-linha"><span>peso</span><span class="mg-valor">' + fmtG(o.pesos.cadastrar) + "</span></div>";
+    h += '<div class="mg-cad-linha"><span>comprimento × largura × altura</span><span class="mg-valor mg-valor-medidas">' + medInt(o.cadastrar) + "</span></div>";
+    h += '<div class="mg-copiar"><input id="r-copia" readonly aria-label="texto para copiar" value="' + esc(textoCopia(o)) + '">' +
+      '<button type="button" class="mg-botao" id="r-copiar">copiar</button></div>';
     h += '<div class="mg-copiado" id="r-copiado" role="status"></div>';
     h += '<p class="mg-embalagem-txt">' + esc(o.descricao) + "</p>";
-    h += '<div class="mg-manda">Peso considerado no frete: <b>' + fmtG(o.considerado) + "</b>, pelo " + o.manda + ". ";
+    h += '<div class="mg-manda">Peso considerado no frete: <b>' + fmtG(o.considerado) + "</b>. ";
     h += o.manda === "tamanho"
-      ? "O frete vai ser calculado pelo <b>tamanho</b>, não pelo peso (peso cúbico " + fmtG(o.cubico) + ")."
-      : "O frete vai ser calculado pelo <b>peso</b> (o peso cúbico, " + fmtG(o.cubico) + ", é menor" + (o.cubicoConta ? "" : " e fica abaixo do limiar de cubagem") + ").";
+      ? "O frete é calculado pelo <b>tamanho</b> (peso cúbico de " + fmtG(o.cubico) + ")."
+      : "O frete é calculado pelo <b>peso</b> (o peso cúbico, de " + fmtG(o.cubico) + ", é menor" + (o.cubicoConta ? "" : " e fica abaixo do limiar de cubagem") + ").";
     h += "</div></div>";
     $("r-principal").innerHTML = h;
   }
@@ -1515,18 +1580,18 @@ function reducao(n, m) {
       try { campo.setSelectionRange(0, texto.length); } catch (e) {}
       var ok = false;
       try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-      aviso.textContent = ok ? "Copiado." : "Texto selecionado. Use Ctrl+C (ou toque e segure para copiar).";
+      aviso.textContent = ok ? "texto copiado" : "texto selecionado: copiar com Ctrl+C ou com um toque longo";
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(texto).then(function () { aviso.textContent = "Copiado."; }, fallback);
+      navigator.clipboard.writeText(texto).then(function () { aviso.textContent = "texto copiado"; }, fallback);
     } else fallback();
   }
   $("r-principal").addEventListener("click", function (ev) { if (ev.target.closest("#r-copiar")) copiar(); });
 
   /* ---------- avisos e dicas ---------- */
   var CAIXA_NIVEL = {
-    alerta: ["mg-alerta", "ALERTA", "alert"], aviso: ["mg-aviso", "ATENÇÃO", "status"],
-    positivo: ["mg-boa", "BOA NOTÍCIA", "status"], dica: ["mg-nota", "DICA", ""], nota: ["mg-nota", "BOM SABER", ""]
+    alerta: ["mg-alerta", "alerta", "alert"], aviso: ["mg-aviso", "atenção", "status"],
+    positivo: ["mg-boa", "Mini Envios", "status"], dica: ["mg-nota", "informação", ""], nota: ["mg-nota", "informação", ""]
   };
   var ORDEM_NIVEL = { alerta: 0, aviso: 1, positivo: 2, dica: 3, nota: 4 };
   function renderAvisos(r) {
@@ -1605,7 +1670,7 @@ function reducao(n, m) {
     h += '<rect class="sv-aresta" x="' + x0.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + (Ce * s).toFixed(1) + '" height="' + (Le * s).toFixed(1) + '"/>';
     h += txt(x0 + Ce * s / 2, y0 + Le * s + 18, "C " + o.cadastrar[0] + " cm");
     h += txt(x0 + Ce * s + 8, y0 + Le * s / 2 + 4, "L " + o.cadastrar[1] + " cm", "start");
-    h += txt(x0 + Ce * s / 2, y0 + Le * s + 33, "altura cheio: " + o.cadastrar[2] + " cm" + (g[2] > 1 ? " · " + g[2] + " empilhados" : ""), "middle", "sv-txt-suave");
+    h += txt(x0 + Ce * s / 2, y0 + Le * s + 33, "altura com o conteúdo: " + o.cadastrar[2] + " cm" + (g[2] > 1 ? " · " + g[2] + " empilhados" : ""), "middle", "sv-txt-suave");
     return h + "</svg>";
   }
   function renderDesenho(o) {
@@ -1614,7 +1679,7 @@ function reducao(n, m) {
   }
 
   /* ---------- detalhamento ---------- */
-  var NOME_STATUS = { ok: "dentro", perto: "perto do limite", excede: "passa" };
+  var NOME_STATUS = { ok: "dentro", perto: "perto do limite", excede: "acima do limite" };
   function valorLimite(it) {
     if (Array.isArray(it.valor)) return medInt(it.valor) + (it.minimo ? " · mínimo " : " · até ") + medInt(it.limite);
     if (it.unidade === "g") return gLim(it.valor) + " · até " + gLim(it.limite);
@@ -1629,45 +1694,45 @@ function reducao(n, m) {
   }
   function renderDetalhe(o, r) {
     var n = r.entrada, p = o.pesos, h = "";
-    h += sub("Arranjo das unidades");
+    h += sub("posição das unidades");
     h += '<p class="mg-dica">' + esc(descreverArranjo(o.arranjo)) + (n.qtd > 1 ? " · bloco de " + med(o.conteudo) : "") + "</p>";
 
-    h += sub("Medidas") + '<div class="mg-resultado">';
-    h += linha("Conteúdo", med(o.conteudo));
+    h += sub("medidas") + '<div class="mg-resultado">';
+    h += linha("conteúdo", med(o.conteudo));
     if (o.tipo === "caixa") {
-      h += linha("Com folga (" + n1(o.folga) + " cm por lado)", med(o.comFolga));
-      h += linha("Externas (parede " + n1(o.parede) + " cm, onda " + o.onda + ")", med(o.externas));
-      if (o.minimoAplicado) h += linha("Mínimo aplicado (" + medInt(MINIMOS) + ")", med(o.externasFinais));
+      h += linha("com folga (" + n1(o.folga) + " cm por lado)", med(o.comFolga));
+      h += linha("externas (parede de " + n1(o.parede) + " cm, onda " + o.onda + ")", med(o.externas));
+      if (o.minimoAplicado) h += linha("mínimo aplicado (" + medInt(MINIMOS) + ")", med(o.externasFinais));
     } else if (o.tipo === "catalogo") {
-      h += linha("Precisa por dentro (folga " + n1(o.folga) + " cm por lado)", med(o.comFolga));
-      h += linha("Caixa " + esc(o.caixa.nome) + " por dentro<small>externa − 2 × " + n1(o.parede) + " cm (onda " + o.onda + ")</small>", med(o.internas));
-      h += linha("Caixa " + esc(o.caixa.nome) + " por fora", med(o.externas));
-      if (o.minimoAplicado) h += linha("Mínimo aplicado (" + medInt(MINIMOS) + ")", med(o.externasFinais));
+      h += linha("espaço interno necessário (folga de " + n1(o.folga) + " cm por lado)", med(o.comFolga));
+      h += linha("caixa " + esc(o.caixa.nome) + " por dentro<small>externa − 2 × " + n1(o.parede) + " cm (onda " + o.onda + ")</small>", med(o.internas));
+      h += linha("caixa " + esc(o.caixa.nome) + " por fora", med(o.externas));
+      if (o.minimoAplicado) h += linha("mínimo aplicado (" + medInt(MINIMOS) + ")", med(o.externasFinais));
     } else {
-      h += linha("Envelope precisa de<small>largura ≥ L + A + 1 · comprimento ≥ C + A + 1</small>", n1(o.precisa.l) + " × " + n1(o.precisa.c) + " cm");
-      h += linha("Envelope escolhido (larg. × compr.)", n1(o.envelope.l) + " × " + n1(o.envelope.c) + " cm");
-      h += linha("Altura cheio<small>conteúdo + " + n1(o.espessura) + " cm do envelope, mínimo " + ENVELOPE.alturaMin + " cm</small>", n1(o.conteudo[2] + o.espessura) + " cm");
+      h += linha("envelope necessário<small>largura ≥ L + A + 1 · comprimento ≥ C + A + 1</small>", n1(o.precisa.l) + " × " + n1(o.precisa.c) + " cm");
+      h += linha("envelope escolhido (largura × comprimento)", n1(o.envelope.l) + " × " + n1(o.envelope.c) + " cm");
+      h += linha("altura com o conteúdo<small>conteúdo + " + n1(o.espessura) + " cm do envelope, mínimo " + ENVELOPE.alturaMin + " cm</small>", n1(o.conteudo[2] + o.espessura) + " cm");
     }
-    h += linha("Para cadastrar (arredondado para cima)", medInt(o.cadastrar), " mg-linha-total") + "</div>";
+    h += linha("medidas para cadastrar (arredondadas para cima)", medInt(o.cadastrar), " mg-linha-total") + "</div>";
 
-    h += sub("Peso") + '<div class="mg-resultado">';
-    h += linha("Produtos" + (n.qtd > 1 ? " (" + n.qtd + " × " + g1(n.pesoUn) + ")" : ""), g1(p.produtos));
+    h += sub("peso") + '<div class="mg-resultado">';
+    h += linha("produtos" + (n.qtd > 1 ? " (" + n.qtd + " × " + g1(n.pesoUn) + ")" : ""), g1(p.produtos));
     if (o.envelope) h += linha(o.rotulo + " (catálogo)", g1(p.embalagem));
-    else h += linha((o.tipo === "catalogo" ? "Caixa " + esc(o.caixa.nome) : "Caixa") + "<small>papelão onda " + o.onda + ", " + GRAMATURA[o.onda] + " g/m²</small>", g1(p.embalagem));
-    if (p.bolha > 0) h += linha("Plástico bolha<small>" + o.camadas + (o.camadas > 1 ? " camadas" : " camada") + ", " + BOLHA_G_M2 + " g/m²</small>", g1(p.bolha));
-    h += linha("Fita e etiqueta", g1(p.fita));
-    h += linha("Total estimado", g1(p.total), " mg-linha-total");
-    h += linha("Margem de segurança<small>" + n1(n.margem.pct * 100) + "% ou " + n1(n.margem.minG) + " g, o maior</small>", "+ " + g1(p.margem));
-    h += linha("<b>Peso para cadastrar</b><small>arredondado para cima, de " + n.margem.multiploG + " em " + n.margem.multiploG + " g</small>", "<b>" + fmtG(p.cadastrar) + "</b>", " mg-linha-total") + "</div>";
+    else h += linha((o.tipo === "catalogo" ? "caixa " + esc(o.caixa.nome) : "caixa") + "<small>papelão onda " + o.onda + ", " + GRAMATURA[o.onda] + " g/m²</small>", g1(p.embalagem));
+    if (p.bolha > 0) h += linha("plástico bolha<small>" + o.camadas + (o.camadas > 1 ? " camadas" : " camada") + ", " + BOLHA_G_M2 + " g/m²</small>", g1(p.bolha));
+    h += linha("fita e etiqueta", g1(p.fita));
+    h += linha("total estimado", g1(p.total), " mg-linha-total");
+    h += linha("margem de segurança<small>" + n1(n.margem.pct * 100) + "% ou " + n1(n.margem.minG) + " g, o maior</small>", "+ " + g1(p.margem));
+    h += linha("<b>peso para cadastrar</b><small>arredondado para cima, de " + n.margem.multiploG + " em " + n.margem.multiploG + " g</small>", "<b>" + fmtG(p.cadastrar) + "</b>", " mg-linha-total") + "</div>";
 
-    h += sub("Frete") + '<div class="mg-resultado">';
-    h += linha("Peso cúbico<small>" + o.cadastrar.join(" × ") + " ÷ " + n.fator + " × 1000</small>", fmtG(o.cubico));
-    h += linha("Peso para cadastrar", fmtG(p.cadastrar));
-    h += linha("Peso considerado (o maior)", fmtG(o.considerado), " mg-linha-total") + "</div>";
-    h += '<p class="mg-dica">Quem manda no frete: <strong>' + (o.manda === "tamanho" ? "o tamanho" : "o peso") + "</strong>." +
+    h += sub("frete") + '<div class="mg-resultado">';
+    h += linha("peso cúbico<small>" + o.cadastrar.join(" × ") + " ÷ " + n.fator + " × 1000</small>", fmtG(o.cubico));
+    h += linha("peso para cadastrar", fmtG(p.cadastrar));
+    h += linha("peso considerado (o maior)", fmtG(o.considerado), " mg-linha-total") + "</div>";
+    h += '<p class="mg-dica">O frete é calculado pelo critério: <strong>' + (o.manda === "tamanho" ? "tamanho" : "peso") + "</strong>." +
       (!o.cubicoConta ? " O peso cúbico ficou abaixo do limiar de cubagem e foi ignorado." : "") + "</p>";
 
-    h += sub("Limites · " + o.limites.nome) + '<div class="mg-resultado">' + renderLimites(o.limites) + "</div>";
+    h += sub("limites · " + o.limites.nome) + '<div class="mg-resultado">' + renderLimites(o.limites) + "</div>";
     $("r-detalhe").innerHTML = h;
   }
 
@@ -1676,33 +1741,33 @@ function reducao(n, m) {
     var lista = r.opcoes.length ? r.opcoes : r.viaveis;
     var h = "";
     if (!lista.length) {
-      h += '<div class="mg-vazio">Nenhuma opção fica dentro dos limites desta modalidade.</div>';
+      h += '<div class="mg-vazio">nenhuma opção atende aos limites desta modalidade</div>';
     } else {
-      if (!r.opcoes.length) h += '<p class="mg-dica">A embalagem escolhida nas preferências não serve. Estas são as opções automáticas:</p>';
+      if (!r.opcoes.length) h += '<p class="mg-dica">A embalagem escolhida nas preferências não é adequada. As opções automáticas são:</p>';
       h += '<div class="mg-cartoes' + (lista.length >= 4 ? " mg-4" : lista.length === 3 ? " mg-3" : "") + '">';
       lista.forEach(function (o) {
         var melhor = o === r.mostrar;
         h += '<article class="mg-cartao' + (melhor ? " mg-melhor" : "") + '">';
-        h += '<div class="mg-cartao-cabeca"><h3>' + esc(o.tipo === "catalogo" ? o.nome : o.rotulo) + "</h3>" + (melhor ? '<span class="mg-selo">RECOMENDADA</span>' : "") + "</div>";
+        h += '<div class="mg-cartao-cabeca"><h3>' + esc(o.tipo === "catalogo" ? o.nome : o.rotulo) + "</h3>" + (melhor ? '<span class="mg-selo">recomendada</span>' : "") + "</div>";
         var sub2 = o.envelope ? n1(o.envelope.l) + " × " + n1(o.envelope.c) + " cm" : "onda " + o.onda;
-        if (o.camadas) sub2 += " · " + o.camadas + " de bolha";
+        if (o.camadas) sub2 += " · " + o.camadas + " de plástico bolha";
         h += '<div class="mg-quando">' + sub2 + "</div>";
         h += '<div class="mg-resultado">';
-        h += linha("Medidas", medInt(o.cadastrar));
-        h += linha("Peso para cadastrar", fmtG(o.pesos.cadastrar));
-        h += linha("Peso cúbico", fmtG(o.cubico));
-        h += linha("Peso considerado", fmtG(o.considerado), " mg-linha-total");
+        h += linha("medidas", medInt(o.cadastrar));
+        h += linha("peso para cadastrar", fmtG(o.pesos.cadastrar));
+        h += linha("peso cúbico", fmtG(o.cubico));
+        h += linha("peso considerado", fmtG(o.considerado), " mg-linha-total");
         h += "</div>";
-        h += '<div class="mg-quando">manda o ' + o.manda + (o.limites.status === "perto" ? ' · <span class="mg-st-perto">perto do limite</span>' : "") + "</div>";
+        h += '<div class="mg-quando">frete calculado pelo ' + o.manda + (o.limites.status === "perto" ? ' · <span class="mg-st-perto">perto do limite</span>' : "") + "</div>";
         h += "</article>";
       });
       h += "</div>";
     }
     var fora = r.todas.filter(function (o) { return lista.indexOf(o) < 0; });
     if (fora.length) {
-      h += '<p class="mg-dica" style="margin-top:14px">Fora da comparação:</p><ul class="mg-fora-lista">';
+      h += '<p class="mg-dica" style="margin-top:14px">embalagens fora da comparação:</p><ul class="mg-fora-lista">';
       fora.forEach(function (o) {
-        var motivo = !o.viavel ? o.motivo : "Você escolheu outra embalagem nas preferências.";
+        var motivo = !o.viavel ? o.motivo : "Há outra embalagem selecionada nas preferências.";
         h += "<li><b>" + esc(o.rotulo) + ":</b> " + esc(motivo) + "</li>";
       });
       h += "</ul>";
@@ -1720,7 +1785,7 @@ function reducao(n, m) {
       $(id).setAttribute("aria-invalid", String(!vazio && !(v > 0)));
     });
     if (!ok) {
-      $("r-principal").innerHTML = '<div class="mg-rotulo-resultado"><span class="mg-mini-titulo">Cadastre assim no anúncio</span><div class="mg-vazio">Preencha comprimento, largura, altura e peso do produto.</div></div>';
+      $("r-principal").innerHTML = '<div class="mg-rotulo-resultado"><span class="mg-mini-titulo">dados para cadastrar no anúncio</span><div class="mg-vazio">informar comprimento, largura, altura e peso do produto</div></div>';
       $("r-avisos").innerHTML = ""; $("r-detalhe").innerHTML = ""; $("r-opcoes").innerHTML = "";
       $("r-desenho-caixa").hidden = true;
       salvar();

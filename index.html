@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>magamalabares</title>
-<meta name="description" content="Sementes de magamalabares: utilitários pessoais, calculadoras e pequenas ferramentas do dia a dia.">
+<meta name="description" content="Ferramentas para amigurumi, crochê e vendas: receitas em PDF, peças para impressão 3D e cálculo de taxas e de embalagem.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpattern id='x' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Crect width='16' height='16' fill='%23fff8ec'/%3E%3Crect width='8' height='16' fill='%23419e2f' fill-opacity='.4'/%3E%3Crect width='16' height='8' fill='%23419e2f' fill-opacity='.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23x)' stroke='%23176a4e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='24.5' fill='%23fff8ec'/%3E%3Cpath d='M18 44V25M18 31a7 7 0 0 1 14 0V44M32 31a7 7 0 0 1 14 0V44' fill='none' stroke='%23c4161c' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Patrick+Hand&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -12,108 +12,155 @@
 <script src="assets/cursor.js"></script>
 </head>
 <body>
+<a class="mg-pular" href="#conteudo">ir para o conteúdo</a>
+<div class="mg-toldo" aria-hidden="true"></div>
 <div class="mg-pagina">
-  <header class="mg-topo">
-    <a class="mg-marca" href="./">magamalabares</a>
+  <header class="mg-topo mg-topo-inicio">
+    <div>
+      <p class="mg-numero">sementes de</p>
+      <h1 class="mg-titulo">magamalabares</h1>
+      <p class="mg-sub">ferramentas para amigurumi, crochê e vendas</p>
+    </div>
   </header>
 
-  <main>
-    <div class="mg-vitrine-cabeca">
-      <h1 class="mg-titulo">magamalabares</h1>
-    </div>
+  <main id="conteudo" tabindex="-1">
+    <section class="mg-prateleira" aria-labelledby="grupo-1">
+      <h2 class="mg-tabua" id="grupo-1">receitas de crochê</h2>
+      <ul class="mg-sementes">
+        <li><a class="mg-semente" href="gatinhos/">
+          <span class="mg-semente-aba" aria-hidden="true"></span>
+          <span class="mg-semente-frente">
+            <span class="mg-semente-imagem mg-campo-verde"><img src="assets/sementes/07-abobora.svg" alt="" width="200" height="214"></span>
+            <span class="mg-semente-corpo">
+              <span class="mg-numero">variedade nº 7</span>
+              <span class="mg-semente-titulo">editor de cores: gato</span>
+              <span class="mg-semente-sub">Define as cores de um gato de crochê no modelo 3D ou no mapa de pontos e escreve a receita com as trocas de cor.</span>
+              <dl class="mg-semente-ficha"><dt>entrega</dt><dd>pdf</dd><dt>requer</dt><dd>arquivo de receita; abre com um exemplo</dd></dl>
+            </span>
+          </span>
+        </a></li>
+        <li><a class="mg-semente" href="cachorro/">
+          <span class="mg-semente-aba" aria-hidden="true"></span>
+          <span class="mg-semente-frente">
+            <span class="mg-semente-imagem mg-campo-rosa"><img src="assets/sementes/08-tomate.svg" alt="" width="200" height="214"></span>
+            <span class="mg-semente-corpo">
+              <span class="mg-numero">variedade nº 8</span>
+              <span class="mg-semente-titulo">editor de cores: cachorro</span>
+              <span class="mg-semente-sub">Define as cores de um cachorro de crochê no modelo 3D ou no mapa de cada peça e escreve a receita com as trocas de cor.</span>
+              <dl class="mg-semente-ficha"><dt>entrega</dt><dd>pdf</dd><dt>requer</dt><dd>arquivo de dados; abre com um exemplo</dd></dl>
+            </span>
+          </span>
+        </a></li>
+        <li><a class="mg-semente" href="painel/">
+          <span class="mg-semente-aba" aria-hidden="true"></span>
+          <span class="mg-semente-frente">
+            <span class="mg-semente-imagem mg-campo-amarelo"><img src="assets/sementes/09-morango.svg" alt="" width="200" height="214"></span>
+            <span class="mg-semente-corpo">
+              <span class="mg-numero">variedade nº 9</span>
+              <span class="mg-semente-titulo">gráfico de tapeçaria</span>
+              <span class="mg-semente-sub">Converte uma foto ou um desenho em gráfico de crochê, nas medidas da peça e do ponto.</span>
+              <dl class="mg-semente-ficha"><dt>entrega</dt><dd>pdf, png</dd></dl>
+            </span>
+          </span>
+        </a></li>
+        <li><a class="mg-semente" href="corpinhos/">
+          <span class="mg-semente-aba" aria-hidden="true"></span>
+          <span class="mg-semente-frente">
+            <span class="mg-semente-imagem mg-campo-azul"><img src="assets/sementes/10-cenoura.svg" alt="" width="200" height="214"></span>
+            <span class="mg-semente-corpo">
+              <span class="mg-numero">variedade nº 10</span>
+              <span class="mg-semente-titulo">editor de corpo de amigurumi</span>
+              <span class="mg-semente-sub">Altera, cria e exclui carreiras de um corpo de amigurumi, confere a contagem de pontos e mostra o resultado em 3D.</span>
+              <dl class="mg-semente-ficha"><dt>entrega</dt><dd>pdf, texto</dd><dt>requer</dt><dd>arquivo de receita; abre com um exemplo</dd></dl>
+            </span>
+          </span>
+        </a></li>
+      </ul>
+    </section>
 
-    <div class="mg-sementes">
-      <a class="mg-semente" href="vendas/">
-        <span class="mg-semente-topo mg-xadrez" aria-hidden="true"></span>
-        <span class="mg-semente-corpo">
-          <span class="mg-numero">Variedade Nº 1</span>
-          <span class="mg-semente-titulo">Quanto eu ganho vendendo?</span>
-          <span class="mg-semente-sub">Shopee (CPF) e Nuvemshop · nov/2026</span>
-          <span class="mg-pilula">abrir →</span>
-        </span>
-      </a>
-      <a class="mg-semente" href="vendas/embalagem.html">
-        <span class="mg-semente-topo mg-xadrez" aria-hidden="true"></span>
-        <span class="mg-semente-corpo">
-          <span class="mg-numero">Variedade Nº 2</span>
-          <span class="mg-semente-titulo">Qual embalagem eu cadastro?</span>
-          <span class="mg-semente-sub">peso e medidas do pacote, antes de ter a caixa</span>
-          <span class="mg-pilula">abrir →</span>
-        </span>
-      </a>
-      <a class="mg-semente" href="olhinhos/">
-        <span class="mg-semente-topo mg-xadrez" aria-hidden="true"></span>
-        <span class="mg-semente-corpo">
-          <span class="mg-numero">Variedade Nº 3</span>
-          <span class="mg-semente-titulo">Folha de olhinhos para amigurumi</span>
-          <span class="mg-semente-sub">Sinint amigurumis · PDF A4 em tamanho real</span>
-          <span class="mg-pilula">abrir →</span>
-        </span>
-      </a>
-      <a class="mg-semente" href="palanques/">
-        <span class="mg-semente-topo mg-xadrez" aria-hidden="true"></span>
-        <span class="mg-semente-corpo">
-          <span class="mg-numero">Variedade Nº 4</span>
-          <span class="mg-semente-titulo">Gerador de palanques</span>
-          <span class="mg-semente-sub">Sinint amigurumis · palanque, haste e garra para a A1 mini</span>
-          <span class="mg-pilula">abrir →</span>
-        </span>
-      </a>
-      <a class="mg-semente" href="carinhas/">
-        <span class="mg-semente-topo mg-xadrez" aria-hidden="true"></span>
-        <span class="mg-semente-corpo">
-          <span class="mg-numero">Variedade Nº 5</span>
-          <span class="mg-semente-titulo">Gerador de carinhas</span>
-          <span class="mg-semente-sub">Sinint amigurumis · olhos, bocas e focinhos em STL para a A1 mini</span>
-          <span class="mg-pilula">abrir →</span>
-        </span>
-      </a>
-      <a class="mg-semente" href="cilios/">
-        <span class="mg-semente-topo mg-xadrez" aria-hidden="true"></span>
-        <span class="mg-semente-corpo">
-          <span class="mg-numero">Variedade Nº 6</span>
-          <span class="mg-semente-titulo">Gerador de cílios</span>
-          <span class="mg-semente-sub">Sinint amigurumis · cílios para olho de segurança em STL para a A1 mini</span>
-          <span class="mg-pilula">abrir →</span>
-        </span>
-      </a>
-      <a class="mg-semente" href="gatinhos/">
-        <span class="mg-semente-topo mg-xadrez" aria-hidden="true"></span>
-        <span class="mg-semente-corpo">
-          <span class="mg-numero">Variedade Nº 7</span>
-          <span class="mg-semente-titulo">Gatinhos com manchas</span>
-          <span class="mg-semente-sub">Sinint amigurumis · pinte as manchas e receba as trocas de cor</span>
-          <span class="mg-pilula">abrir →</span>
-        </span>
-      </a>
-      <a class="mg-semente" href="cachorro/">
-        <span class="mg-semente-topo mg-xadrez" aria-hidden="true"></span>
-        <span class="mg-semente-corpo">
-          <span class="mg-numero">Variedade Nº 8</span>
-          <span class="mg-semente-titulo">Cachorro ponto por ponto</span>
-          <span class="mg-semente-sub">Sinint amigurumis · pinte ponto por ponto e receba a receita de cada peça</span>
-          <span class="mg-pilula">abrir →</span>
-        </span>
-      </a>
-      <a class="mg-semente" href="painel/">
-        <span class="mg-semente-topo mg-xadrez" aria-hidden="true"></span>
-        <span class="mg-semente-corpo">
-          <span class="mg-numero">Variedade Nº 9</span>
-          <span class="mg-semente-titulo">Painel de tapeçaria</span>
-          <span class="mg-semente-sub">crochê · transforme uma foto ou um desenho em gráfico, no tamanho da sua peça</span>
-          <span class="mg-pilula">abrir →</span>
-        </span>
-      </a>
-      <a class="mg-semente" href="corpinhos/">
-        <span class="mg-semente-topo mg-xadrez" aria-hidden="true"></span>
-        <span class="mg-semente-corpo">
-          <span class="mg-numero">Variedade Nº 10</span>
-          <span class="mg-semente-titulo">Corpinhos de amigurumi</span>
-          <span class="mg-semente-sub">Sinint amigurumis · mude uma carreira e veja o boneco se refazer</span>
-          <span class="mg-pilula">abrir →</span>
-        </span>
-      </a>
-    </div>
+    <section class="mg-prateleira" aria-labelledby="grupo-2">
+      <h2 class="mg-tabua" id="grupo-2">peças para amigurumi</h2>
+      <ul class="mg-sementes">
+        <li><a class="mg-semente" href="olhinhos/">
+          <span class="mg-semente-aba" aria-hidden="true"></span>
+          <span class="mg-semente-frente">
+            <span class="mg-semente-imagem mg-campo-amarelo"><img src="assets/sementes/03-ervilha.svg" alt="" width="200" height="214"></span>
+            <span class="mg-semente-corpo">
+              <span class="mg-numero">variedade nº 3</span>
+              <span class="mg-semente-titulo">folha de olhos para amigurumi</span>
+              <span class="mg-semente-sub">Monta folhas A4 com olhos de 6 a 14 mm para impressão em papel, em tamanho real.</span>
+              <dl class="mg-semente-ficha"><dt>entrega</dt><dd>pdf, png, jpeg</dd></dl>
+            </span>
+          </span>
+        </a></li>
+        <li><a class="mg-semente" href="palanques/">
+          <span class="mg-semente-aba" aria-hidden="true"></span>
+          <span class="mg-semente-frente">
+            <span class="mg-semente-imagem mg-campo-azul"><img src="assets/sementes/04-feijao.svg" alt="" width="200" height="214"></span>
+            <span class="mg-semente-corpo">
+              <span class="mg-numero">variedade nº 4</span>
+              <span class="mg-semente-titulo">gerador de suportes</span>
+              <span class="mg-semente-sub">Gera base, haste e garra para expor o amigurumi, prontos para o Bambu Studio.</span>
+              <dl class="mg-semente-ficha"><dt>entrega</dt><dd>3mf, stl</dd></dl>
+            </span>
+          </span>
+        </a></li>
+        <li><a class="mg-semente" href="carinhas/">
+          <span class="mg-semente-aba" aria-hidden="true"></span>
+          <span class="mg-semente-frente">
+            <span class="mg-semente-imagem mg-campo-verde"><img src="assets/sementes/05-girassol.svg" alt="" width="200" height="214"></span>
+            <span class="mg-semente-corpo">
+              <span class="mg-numero">variedade nº 5</span>
+              <span class="mg-semente-titulo">gerador de rostos</span>
+              <span class="mg-semente-sub">Gera olhos, bocas e focinhos para impressão 3D, com um arquivo por cor.</span>
+              <dl class="mg-semente-ficha"><dt>entrega</dt><dd>stl</dd></dl>
+            </span>
+          </span>
+        </a></li>
+        <li><a class="mg-semente" href="cilios/">
+          <span class="mg-semente-aba" aria-hidden="true"></span>
+          <span class="mg-semente-frente">
+            <span class="mg-semente-imagem mg-campo-rosa"><img src="assets/sementes/06-trigo.svg" alt="" width="200" height="214"></span>
+            <span class="mg-semente-corpo">
+              <span class="mg-numero">variedade nº 6</span>
+              <span class="mg-semente-titulo">gerador de cílios</span>
+              <span class="mg-semente-sub">Gera cílios para impressão 3D, com furo para a haste do olho de segurança.</span>
+              <dl class="mg-semente-ficha"><dt>entrega</dt><dd>stl</dd></dl>
+            </span>
+          </span>
+        </a></li>
+      </ul>
+    </section>
+
+    <section class="mg-prateleira" aria-labelledby="grupo-3">
+      <h2 class="mg-tabua" id="grupo-3">vendas</h2>
+      <ul class="mg-sementes mg-sementes-largas">
+        <li><a class="mg-semente" href="vendas/">
+          <span class="mg-semente-aba" aria-hidden="true"></span>
+          <span class="mg-semente-frente">
+            <span class="mg-semente-imagem mg-campo-verde"><img src="assets/sementes/01-milho.svg" alt="" width="200" height="214"></span>
+            <span class="mg-semente-corpo">
+              <span class="mg-numero">variedade nº 1</span>
+              <span class="mg-semente-titulo">calculadora de taxas de venda</span>
+              <span class="mg-semente-sub">Calcula as taxas, o valor recebido e o lucro na Shopee (vendedor CPF) e na Nuvemshop. Regras de nov/2026.</span>
+              <dl class="mg-semente-ficha"><dt>entrega</dt><dd>cálculo na página</dd></dl>
+            </span>
+          </span>
+        </a></li>
+        <li><a class="mg-semente" href="vendas/embalagem.html">
+          <span class="mg-semente-aba" aria-hidden="true"></span>
+          <span class="mg-semente-frente">
+            <span class="mg-semente-imagem mg-campo-azul"><img src="assets/sementes/02-beterraba.svg" alt="" width="200" height="214"></span>
+            <span class="mg-semente-corpo">
+              <span class="mg-numero">variedade nº 2</span>
+              <span class="mg-semente-titulo">estimador de embalagem</span>
+              <span class="mg-semente-sub">Estima as medidas e o peso do pacote para o cadastro do anúncio, a partir das medidas do produto.</span>
+              <dl class="mg-semente-ficha"><dt>entrega</dt><dd>cálculo na página</dd></dl>
+            </span>
+          </span>
+        </a></li>
+      </ul>
+    </section>
   </main>
 </div>
 </body>

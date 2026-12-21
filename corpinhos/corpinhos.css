@@ -124,3 +124,8 @@
   .co-palco { height: auto; aspect-ratio: 1; max-height: calc(100vh - 210px); }
   .co-medidas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+.co-receita { align-items: center; }
+.co-receita h2 { margin: 0; flex: 1 1 auto; }
+.co-receita + textarea + .co-barra { margin-top: 12px; }
+.co-dir > .mg-dica { margin-top: 8px; }
+@media (max-width: 480px) { .co-receita h2 { flex-basis: 100%; } }

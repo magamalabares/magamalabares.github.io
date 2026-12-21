@@ -52,10 +52,10 @@ caso("Trama.grafo recusa receita quebrada dizendo a carreira", () => {
 caso("Bicho.confere recusa dados quebrados dizendo o que está errado", () => {
   const quebra = (muda, re) => { const d = JSON.parse(JSON.stringify(D)); muda(d); assert.throws(() => Bicho.confere(d), re); };
   quebra(d => { d.formato = 2; }, /formato 2/);
-  quebra(d => { d.modelos[0].cores = d.modelos[0].cores.slice(1); }, /modelo "Morango": precisa de 270 cores/);
+  quebra(d => { d.modelos[0].cores = d.modelos[0].cores.slice(1); }, /modelo "duas cores": precisa de 270 cores/);
   quebra(d => { d.modelos[1].cores = "X" + d.modelos[1].cores.slice(1); }, /fio "X" não existe/);
   quebra(d => { d.pontos[40][6] = [999]; }, /ponto 40: pais/);
-  quebra(d => { d.vistas[0].pecas = ["nada"]; }, /vista "Bolinha"/);
+  quebra(d => { d.vistas[0].pecas = ["nada"]; }, /vista "esfera"/);
   quebra(d => { delete d.fios; }, /falta "fios"/);
 });
 
@@ -71,7 +71,7 @@ caso("receita com trocas de cor", () => {
   assert.deepStrictEqual(t(carreira(lisa(), 13, "F1 C5"), 13), [["F", "1 dim"], ["C", "5 dim"]]);
   const L = Bicho.linhas(b, D.modelos[0].cores.split(""), "bola");
   assert.deepStrictEqual(L.map(x => x.total), [6, 12, 18, 24, 30, 30, 30, 30, 30, 24, 18, 12, 6]);
-  assert.deepStrictEqual(L.filter(x => x.nota).map(x => x.rotulo + ": " + x.nota), ["12: Encha bem firme.", "13: Feche e arremate."]);
+  assert.deepStrictEqual(L.filter(x => x.nota).map(x => x.rotulo + ": " + x.nota), ["12: Encha a peça.", "13: Feche e arremate."]);
   assert.deepStrictEqual(pares(L[10].trechos), [["F", "(2 pb, 1 dim) × 6"]]);
 });
 

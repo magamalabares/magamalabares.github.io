@@ -39,10 +39,10 @@
       const esq = -FOLGA + 4, dir = m.largura + FOLGA - 4, pe = m.rosto.y + m.rosto.raio;
       const textos = (x, y, l, fim) => l.filter(Boolean).map((t, i) => `<text class="ga-leg${fim ? " ga-fim" : i ? "" : " ga-tit"}" x="${x}" y="${n2(y + i * 13.5)}">${t}</text>`).join("");
       const carr = p => `carr. ${p[0]} a ${p[1]}`;
-      h += textos(esq, 18, ["bumbum", carr(bumbum), "V = diminuição"]);
-      h += textos(dir, 18, ["patinha", "orelha", "rabo"].map(t => tem(t) && `${SINAIS[t]} ${t}`), true);
+      h += textos(esq, 18, ["parte traseira", carr(bumbum), "V = diminuição"]);
+      h += textos(dir, 18, ["patinha", "orelha", "rabo"].map(t => tem(t) && `${SINAIS[t]} ${t === "patinha" ? "pata" : t}`), true);
       h += textos(esq, pe - 32, ["rosto", carr(rosto), "V = aumento"]);
-      svg.innerHTML = `<title>Mapa de pontos do gatinho</title>${h}<path class="ga-anel" visibility="hidden" d="M0 0"/>`;
+      svg.innerHTML = `<title>mapa de pontos do gato</title>${h}<path class="ga-anel" visibility="hidden" d="M0 0"/>`;
       cel = []; svg.querySelectorAll(".ga-cel").forEach(e => { cel[+e.dataset.id] = e; });
       tinta = [...svg.querySelectorAll("[data-de]")].map(e => [e, +e.dataset.de]);
       anel = svg.querySelector(".ga-anel");

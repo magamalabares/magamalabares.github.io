@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nº 3 · Folha de olhinhos · magamalabares</title>
-<meta name="description" content="Monte folhas A4 de olhinhos em degradê para amigurumi (Sinint amigurumis), nos tamanhos exatos, e baixe em PDF, PNG ou JPEG.">
+<title>nº 3 · folha de olhos para amigurumi · magamalabares</title>
+<meta name="description" content="Montagem de folhas A4 com olhos de 6 a 14 mm para amigurumi, em PDF, PNG ou JPEG, para impressão em tamanho real.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpattern id='x' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Crect width='16' height='16' fill='%23fff8ec'/%3E%3Crect width='8' height='16' fill='%23419e2f' fill-opacity='.4'/%3E%3Crect width='16' height='8' fill='%23419e2f' fill-opacity='.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23x)' stroke='%23176a4e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='24.5' fill='%23fff8ec'/%3E%3Cpath d='M18 44V25M18 31a7 7 0 0 1 14 0V44M32 31a7 7 0 0 1 14 0V44' fill='none' stroke='%23c4161c' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Patrick+Hand&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -13,46 +13,48 @@
 <link rel="stylesheet" href="olhinhos.css">
 </head>
 <body>
+<a class="mg-pular" href="#conteudo">ir para o conteúdo</a>
 <div class="mg-pagina">
   <header class="mg-topo">
     <a class="mg-marca" href="../">magamalabares</a>
+    <a class="mg-voltar" href="../">todas as ferramentas</a>
   </header>
 
-  <main class="mg-rotulo">
+  <main class="mg-rotulo" id="conteudo" tabindex="-1">
     <div class="mg-cabeca">
-      <p class="mg-numero">Variedade Nº 3</p>
-      <h1>Folha de olhinhos para amigurumi</h1>
-      <p class="mg-sub">Sinint amigurumis · PDF ou imagem em tamanho real</p>
+      <p class="mg-numero">variedade nº 3</p>
+      <h1>folha de olhos para amigurumi</h1>
+      <p class="mg-sub">folhas A4 com olhos de 6 a 14 mm para imprimir em tamanho real, em PDF, PNG ou JPEG</p>
     </div>
 
     <div class="ol-grade">
       <!-- ===================== PERSONAGENS ===================== -->
       <section class="ol-painel" aria-labelledby="t-pers">
         <div class="ol-painel-cab">
-          <h2 id="t-pers">Personagens</h2>
-          <button class="mg-botao mg-mini-botao" id="btn-novo" type="button">+ Criar</button>
+          <h2 id="t-pers">personagens</h2>
+          <button class="mg-botao mg-mini-botao" id="btn-novo" type="button">criar personagem</button>
         </div>
-        <label class="mg-campo"><span class="ol-oculto">Buscar personagem ou tema</span>
-          <input type="search" id="busca" placeholder="Buscar personagem ou tema" autocomplete="off">
+        <label class="mg-campo"><span class="ol-oculto">buscar por personagem ou tema</span>
+          <input type="search" id="busca" placeholder="buscar por personagem ou tema" autocomplete="off">
         </label>
         <div id="lista" class="lista"></div>
         <div class="meus-acoes">
-          <button class="mg-botao-sec mg-mini-botao" id="btn-exportar" type="button">Exportar meus personagens</button>
-          <label class="mg-botao-sec mg-mini-botao">Importar<input type="file" id="importar" accept="application/json,.json" hidden></label>
+          <button class="mg-botao-sec mg-mini-botao" id="btn-exportar" type="button">exportar personagens criados</button>
+          <label class="mg-botao-sec mg-mini-botao">importar personagens<input type="file" id="importar" accept="application/json,.json" hidden></label>
         </div>
       </section>
 
       <!-- ===================== FOLHA ===================== -->
       <section class="ol-painel" aria-labelledby="t-folha">
         <div class="ol-painel-cab">
-          <h2 id="t-folha">Sua folha</h2>
-          <button class="mg-botao-sec mg-mini-botao" id="btn-limpar" type="button">Limpar</button>
+          <h2 id="t-folha">folha</h2>
+          <button class="mg-botao-sec mg-mini-botao" id="btn-limpar" type="button">limpar a folha</button>
         </div>
 
         <div id="selecionados" class="selecionados" aria-live="polite"></div>
 
         <fieldset class="tamanhos">
-          <legend>Tamanhos</legend>
+          <legend>diâmetro dos olhos</legend>
           <div class="ol-pilulas">
             <label><input type="checkbox" value="14"><span>14 mm</span></label>
             <label><input type="checkbox" value="12" checked><span>12 mm</span></label>
@@ -62,18 +64,18 @@
           </div>
         </fieldset>
 
-        <label class="mg-check"><input type="checkbox" id="pastel-todos"><span>Versão pastel (todos) <small>(em cada personagem dá para escolher normal, pastel ou metade e metade)</small></span></label>
+        <label class="mg-check"><input type="checkbox" id="pastel-todos"><span>usar a versão pastel em todos os personagens <small>(a versão também pode ser definida em cada personagem da folha)</small></span></label>
 
         <details class="mg-sanfona mg-letrinha">
-          <summary>Mais opções</summary>
+          <summary>mais opções</summary>
           <div class="mg-sanfona-corpo ol-opcoes">
-            <label class="mg-campo">Título da folha <small>(opcional)</small>
-              <input type="text" id="titulo" placeholder="Ex.: Meus favoritos" maxlength="40">
+            <label class="mg-campo">título da folha <small>(opcional)</small>
+              <input type="text" id="titulo" placeholder="ex.: encomenda de março" maxlength="40">
             </label>
-            <label class="mg-check"><input type="checkbox" id="por-tema" checked><span>Uma folha por tema</span></label>
-            <label class="mg-check"><input type="checkbox" id="alfabetica" checked><span>Ordem alfabética</span></label>
+            <label class="mg-check"><input type="checkbox" id="por-tema" checked><span>uma folha para cada tema</span></label>
+            <label class="mg-check"><input type="checkbox" id="alfabetica" checked><span>ordenar em ordem alfabética</span></label>
             <fieldset class="ol-visiveis">
-              <legend>Temas na lista <small>(desmarque para ocultar)</small></legend>
+              <legend>temas exibidos na lista <small>(desmarcar para ocultar)</small></legend>
               <div id="temas-visiveis"></div>
             </fieldset>
           </div>
@@ -81,30 +83,31 @@
 
         <div class="previa-wrap">
           <div class="previa-nav">
-            <button class="mg-botao-sec mg-mini-botao" id="prev" type="button" aria-label="Folha anterior">‹</button>
+            <button class="mg-botao-sec mg-mini-botao" id="prev" type="button" aria-label="folha anterior">‹</button>
             <span id="pag-info">—</span>
-            <button class="mg-botao-sec mg-mini-botao" id="next" type="button" aria-label="Próxima folha">›</button>
+            <button class="mg-botao-sec mg-mini-botao" id="next" type="button" aria-label="próxima folha">›</button>
           </div>
-          <canvas id="previa" class="previa" aria-label="Prévia da folha"></canvas>
-          <p class="mg-vazio ol-vazio" id="vazio">Escolha personagens na lista para montar a folha.</p>
+          <canvas id="previa" class="previa" aria-label="prévia da folha"></canvas>
+          <p class="mg-vazio ol-vazio" id="vazio">selecionar personagens na lista para montar a folha</p>
         </div>
 
         <div class="ol-downloads">
-          <button class="mg-botao ol-baixar" id="btn-pdf" type="button" disabled>Baixar PDF</button>
+          <button class="mg-botao ol-baixar" id="btn-pdf" type="button" disabled>baixar pdf</button>
+          <p class="mg-dica" id="motivo">selecionar ao menos um personagem para baixar a folha</p>
           <div class="ol-downloads-img">
-            <button class="mg-botao-sec" id="btn-png" type="button" disabled>Baixar PNG (600 DPI)</button>
-            <button class="mg-botao-sec" id="btn-lab" type="button" disabled>Baixar para laboratório de foto (21×30 cm)</button>
+            <button class="mg-botao-sec" id="btn-png" type="button" disabled>baixar png (600 DPI)</button>
+            <button class="mg-botao-sec" id="btn-lab" type="button" disabled>baixar jpeg para laboratório de foto (21 × 30 cm)</button>
           </div>
         </div>
 
-        <aside class="mg-nota"><b>BOM SABER</b><span>Imprima em <strong>tamanho real (100%)</strong>, sem “ajustar à página”. A régua no rodapé deve medir 5 cm. Para o laboratório de foto, peça a cópia em 21×30 cm sem cortar e sem ajustar. Com mais de uma folha, as imagens vêm num arquivo .zip.</span></aside>
+        <aside class="mg-nota"><b>impressão</b><span>Imprimir em <strong>tamanho real (100%)</strong>, com a opção “ajustar à página” desativada. A régua do rodapé deve medir 5 cm. No laboratório de foto, solicitar a cópia em 21 × 30 cm, sem corte e sem ajuste. Quando há mais de uma folha, as imagens são baixadas em um arquivo .zip.</span></aside>
 
         <details class="mg-sanfona mg-letrinha">
-          <summary>Sobre o gerador</summary>
+          <summary>informações técnicas</summary>
           <div class="mg-sanfona-corpo mg-letra-miuda">
-            <p>Os olhos são desenhados no seu navegador; nada é enviado para servidores. Os personagens que você cria ficam salvos neste navegador e podem ser exportados em JSON.</p>
-            <p>Prefere rodar no computador? <a href="gerador_olhinhos_sinint.zip" download>Baixe o gerador em Python (.zip)</a>.</p>
-            <p>Cada olho é desenhado a 1200 × 1200 px (cerca de 2500 DPI num olho de 12 mm) e entra no PDF sem compressão com perda e sem transparência. O PNG e o JPEG saem a 600 DPI, com a resolução gravada no arquivo.</p>
+            <p>Os olhos são desenhados no navegador e nada é enviado para servidores. Os personagens criados ficam salvos neste navegador e podem ser exportados em JSON.</p>
+            <p>versão para computador: <a href="gerador_olhinhos_sinint.zip" download>gerador em Python (.zip)</a>.</p>
+            <p>Cada olho é gerado a 1200 × 1200 px (cerca de 2500 DPI em um olho de 12 mm) e entra no PDF sem compressão com perda e sem transparência. O PNG e o JPEG saem a 600 DPI, com a resolução gravada no arquivo.</p>
             <p>Fontes Fredoka e Quicksand (SIL OFL) e jsPDF (MIT): licenças na pasta <code>fontes/</code> e <code>vendor/</code>. O .zip com várias folhas usa o JSZip (MIT), carregado do cdnjs.</p>
           </div>
         </details>
@@ -117,99 +120,99 @@
 <dialog id="editor" class="editor" aria-labelledby="ed-titulo">
   <form method="dialog" id="ed-form">
     <div class="ed-cab">
-      <h2 id="ed-titulo">Novo personagem</h2>
-      <button class="mg-x" value="cancel" type="submit" formnovalidate aria-label="Fechar">✕</button>
+      <h2 id="ed-titulo">novo personagem</h2>
+      <button class="mg-x" value="cancel" type="submit" formnovalidate aria-label="fechar">✕</button>
     </div>
     <div class="ed-corpo">
       <div class="ed-previa">
         <div class="ed-versoes">
           <figure class="ed-versao">
-            <figcaption>Normal</figcaption>
+            <figcaption>normal</figcaption>
             <div class="par-grande"><canvas id="ed-o0" width="240" height="240"></canvas><canvas id="ed-o1" width="240" height="240"></canvas></div>
             <div class="faixa-amostra" id="ed-faixa">NOME</div>
           </figure>
           <figure class="ed-versao">
-            <figcaption>Pastel</figcaption>
+            <figcaption>pastel</figcaption>
             <div class="par-grande"><canvas id="ed-p0" width="240" height="240"></canvas><canvas id="ed-p1" width="240" height="240"></canvas></div>
             <div class="faixa-amostra" id="ed-faixa-p">NOME</div>
           </figure>
         </div>
-        <div class="tam-real"><span>Tamanho real (12 mm)</span>
+        <div class="tam-real"><span>tamanho real (12 mm)</span>
           <span class="tam-real-pares"><canvas id="ed-r0" width="96" height="96"></canvas><canvas id="ed-r1" width="96" height="96"></canvas><i aria-hidden="true"></i><canvas id="ed-rp0" width="96" height="96"></canvas><canvas id="ed-rp1" width="96" height="96"></canvas></span>
         </div>
       </div>
 
       <div class="ed-campos">
         <div class="mg-par">
-          <label class="mg-campo">Nome<input type="text" id="ed-nome" required maxlength="24" placeholder="Ex.: ANYA" autocomplete="off"></label>
-          <label class="mg-campo">Tema<input type="text" id="ed-tema" maxlength="40" placeholder="Ex.: Spy x Family" autocomplete="off"></label>
+          <label class="mg-campo">nome<input type="text" id="ed-nome" required maxlength="24" placeholder="Ex.: ANYA" autocomplete="off"></label>
+          <label class="mg-campo">tema<input type="text" id="ed-tema" maxlength="40" placeholder="Ex.: Spy x Family" autocomplete="off"></label>
         </div>
-        <div class="ol-temas" id="temas" aria-label="Temas já usados"></div>
+        <div class="ol-temas" id="temas" aria-label="temas já usados"></div>
 
         <fieldset class="bloco" id="ed-degrade">
-          <legend id="ed-degrade-titulo">Degradê <small>(do topo para a base da íris)</small></legend>
+          <legend id="ed-degrade-titulo">degradê <small>(do topo para a base da íris)</small></legend>
           <div class="barra" id="ed-barra"></div>
           <div id="ed-cores"></div>
           <div class="linha-acoes">
-            <button class="mg-botao-sec mg-mini-botao" type="button" id="ed-add">+ Cor</button>
-            <button class="mg-botao-sec mg-mini-botao" type="button" id="ed-distribuir">Distribuir igualmente</button>
+            <button class="mg-botao-sec mg-mini-botao" type="button" id="ed-add">adicionar cor</button>
+            <button class="mg-botao-sec mg-mini-botao" type="button" id="ed-distribuir">distribuir as cores igualmente</button>
           </div>
-          <label class="mg-check ol-sub"><input type="checkbox" id="ed-faixa-topo"><span>Faixa sólida no topo <small>(a 1ª cor repetida nas duas primeiras paradas, como na Frieren e na Fern)</small></span></label>
-          <label class="param" id="ed-faixa-topo-alt" hidden>Altura da faixa (%)<input type="range" min="0.5" max="15" step="0.5" id="ed-faixa-topo-v"></label>
+          <label class="mg-check ol-sub"><input type="checkbox" id="ed-faixa-topo"><span>faixa sólida no topo <small>(repete a primeira cor nas duas primeiras posições)</small></span></label>
+          <label class="param" id="ed-faixa-topo-alt" hidden>altura da faixa (%)<input type="range" min="0.5" max="15" step="0.5" id="ed-faixa-topo-v"></label>
         </fieldset>
 
         <fieldset class="bloco">
-          <legend>Olhos do par</legend>
-          <label class="mg-check"><input type="checkbox" id="ed-diferentes"><span>Olhos diferentes no par <small>(o direito com degradê e motifs próprios)</small></span></label>
+          <legend>diferença entre os olhos</legend>
+          <label class="mg-check"><input type="checkbox" id="ed-diferentes"><span>usar olhos diferentes <small>(o olho direito recebe degradê e desenhos próprios)</small></span></label>
           <div id="ed-direito" hidden>
-            <p class="ol-rotulo">Degradê do olho direito</p>
+            <p class="ol-rotulo">degradê do olho direito</p>
             <div class="barra" id="ed-barra2"></div>
             <div id="ed-cores2"></div>
-            <div class="linha-acoes"><button class="mg-botao-sec mg-mini-botao" type="button" id="ed-add2">+ Cor</button></div>
+            <div class="linha-acoes"><button class="mg-botao-sec mg-mini-botao" type="button" id="ed-add2">adicionar cor</button></div>
           </div>
-          <label class="mg-check"><input type="checkbox" id="ed-espelhar" checked><span>Espelhar motifs no olho direito <small>(névoa, brilhinhos, lua, pétalas…)</small></span></label>
+          <label class="mg-check"><input type="checkbox" id="ed-espelhar" checked><span>espelhar os desenhos no olho direito</span></label>
         </fieldset>
 
         <fieldset class="bloco">
-          <legend>Faixa do nome</legend>
-          <div class="linha"><input type="color" id="ed-faixa-cor" aria-label="Cor da faixa"><button class="mg-botao-sec mg-mini-botao" type="button" id="ed-faixa-auto">Usar a cor do meio</button></div>
+          <legend>faixa do nome</legend>
+          <div class="linha"><input type="color" id="ed-faixa-cor" aria-label="cor da faixa"><button class="mg-botao-sec mg-mini-botao" type="button" id="ed-faixa-auto">usar a cor central do degradê</button></div>
         </fieldset>
 
         <fieldset class="bloco" id="ed-efeitos">
-          <legend>Efeitos suaves</legend>
+          <legend>efeitos</legend>
         </fieldset>
 
         <fieldset class="bloco" id="ed-motivos">
-          <legend>Motifs</legend>
+          <legend>desenhos</legend>
           <div id="ed-camadas"></div>
-          <p class="ol-rotulo">Adicionar motif <small>(clique na prévia)</small></p>
-          <div class="ol-galeria" id="ed-galeria" role="group" aria-label="Adicionar motif"></div>
-          <p class="ol-rotulo">Intensidade geral dos motifs</p>
+          <p class="ol-rotulo">adicionar desenho <small>(selecionar uma prévia)</small></p>
+          <div class="ol-galeria" id="ed-galeria" role="group" aria-label="adicionar desenho"></div>
+          <p class="ol-rotulo">intensidade geral dos desenhos</p>
           <div class="mg-segmento">
             <label><input type="radio" name="ed-tom" value="1" checked><span>100%</span></label>
-            <label><input type="radio" name="ed-tom" value="0.5"><span>50% · realista</span></label>
+            <label><input type="radio" name="ed-tom" value="0.5"><span>50%</span></label>
           </div>
-          <label class="mg-check"><input type="checkbox" id="ed-estrias"><span>Estrias da íris (estilo anime)</span></label>
+          <label class="mg-check"><input type="checkbox" id="ed-estrias"><span>estrias da íris</span></label>
           <div class="params" id="ed-estrias-params" hidden>
-            <label class="param">Cor<input type="color" id="ed-estrias-cor"></label>
-            <label class="param">Intensidade<input type="range" min="0" max="0.5" step="0.01" id="ed-estrias-pico"></label>
+            <label class="param">cor<input type="color" id="ed-estrias-cor"></label>
+            <label class="param">intensidade<input type="range" min="0" max="0.5" step="0.01" id="ed-estrias-pico"></label>
           </div>
         </fieldset>
 
         <fieldset class="bloco">
-          <legend>Quantidade</legend>
+          <legend>quantidade na folha</legend>
           <div class="mg-segmento">
-            <label><input type="radio" name="ed-qty" value="1" checked><span>Normal · 12 de cada</span></label>
-            <label><input type="radio" name="ed-qty" value="2"><span>Dobro · 24 de cada</span></label>
+            <label><input type="radio" name="ed-qty" value="1" checked><span>normal: 12 olhos por tamanho</span></label>
+            <label><input type="radio" name="ed-qty" value="2"><span>dobro: 24 olhos por tamanho</span></label>
           </div>
         </fieldset>
       </div>
     </div>
     <p class="erro" id="ed-erro" role="alert"></p>
     <div class="ed-rodape">
-      <button class="mg-botao-sec" id="ed-restaurar" type="button" hidden>Restaurar padrão</button>
-      <button class="mg-botao-sec" value="cancel" type="submit" formnovalidate>Cancelar</button>
-      <button class="mg-botao" id="ed-salvar" type="button">Salvar personagem</button>
+      <button class="mg-botao-sec" id="ed-restaurar" type="button" hidden>restaurar o original</button>
+      <button class="mg-botao-sec" value="cancel" type="submit" formnovalidate>cancelar</button>
+      <button class="mg-botao" id="ed-salvar" type="button">salvar personagem</button>
     </div>
   </form>
 </dialog>
@@ -223,8 +226,8 @@
       <p id="caixa-texto"></p>
     </div>
     <div class="mg-dialogo-acoes">
-      <button class="mg-botao-sec" value="nao" id="caixa-nao" formnovalidate>Cancelar</button>
-      <button class="mg-botao" value="sim" id="caixa-sim" formnovalidate>OK</button>
+      <button class="mg-botao-sec" value="nao" id="caixa-nao" formnovalidate>cancelar</button>
+      <button class="mg-botao" value="sim" id="caixa-sim" formnovalidate>ok</button>
     </div>
   </form>
 </dialog>

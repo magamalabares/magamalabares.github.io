@@ -1,4 +1,4 @@
-/* Cursor de morango, brilhinhos e a caixa Configurações, em todas as páginas.
+/* Cursor, brilhos e a caixa de configurações, em todas as páginas.
    As imagens do cursor ficam no magamalabares.css. Arte: Strawberry Macro e Micro, de Karenza Sparks
    (https://toumeya.itch.io/strawberry-macromicro-cursor-pack), uso não comercial com crédito.
    As páginas em vendas/ têm uma cópia deste arquivo embutida, que funciona sozinha e por isso não abre pacote. */
@@ -6,7 +6,7 @@
   "use strict";
   const html = document.documentElement;
   const ASSETS = document.currentScript.src && new URL(".", document.currentScript.src).href;   // vazio na cópia embutida
-  const CURSORES = [["grande", "Morango grande"], ["pequeno", "Morango pequeno"], ["sistema", "Do sistema"]];
+  const CURSORES = [["grande", "morango grande"], ["pequeno", "morango pequeno"], ["sistema", "padrão do sistema"]];
   const ler = chave => { try { return localStorage.getItem(chave); } catch { return null; } };
   const guardar = (chave, valor) => { try { localStorage.setItem(chave, valor); } catch {} };
 
@@ -19,7 +19,7 @@
   };
   aplicarCursor();   // antes de a página aparecer
 
-  /* ---------- Brilhinhos caindo atrás do mouse ---------- */
+  /* ---------- Brilhos que seguem o cursor ---------- */
   const CORES = ["#d81e20", "#eaac25", "#e6df68", "#86c92e", "#419e2f"];
   const INTERVALO = 45, MAXIMO = 28;
   const semMovimento = matchMedia("(prefers-reduced-motion: reduce)");
@@ -56,11 +56,11 @@
       arquivo.value = "";
       if (!zip) return;
       abrir.disabled = true;
-      recado.replaceChildren(linha("Abrindo o pacote…"));
+      recado.replaceChildren(linha("abrindo o pacote…"));
       try {
         if (!window.MgPacote) await new Promise((ok, nao) => {
           const s = document.createElement("script");
-          s.src = ASSETS + "pacote.js"; s.onload = ok; s.onerror = () => nao(Error("A página não carregou inteira. Tente de novo."));
+          s.src = ASSETS + "pacote.js"; s.onload = ok; s.onerror = () => nao(Error("A página não foi carregada por completo. Recarregar e tentar novamente."));
           document.head.append(s);
         });
         const { entrou, avisos } = await MgPacote.abrir(zip, raiz);
@@ -84,7 +84,7 @@
     const botao = document.createElement("button");
     botao.type = "button";
     botao.className = "mg-botao-sec mg-mini-botao mg-config-botao" + (ASSETS ? "" : " mg-so-mouse");
-    botao.textContent = "Configurações";
+    botao.textContent = "configurações";
     topo.append(botao);
 
     const caixa = document.createElement("dialog");
@@ -93,23 +93,24 @@
     caixa.innerHTML = `
       <div class="mg-dialogo-topo" aria-hidden="true"></div>
       <div class="mg-dialogo-corpo">
-        <h2 id="mg-config-titulo">Configurações</h2>
-        <fieldset class="mg-so-mouse"><legend>Cursor</legend>
+        <h2 id="mg-config-titulo">configurações</h2>
+        <fieldset class="mg-so-mouse"><legend>cursor</legend>
           <div class="mg-cursores">${CURSORES.map(([valor, nome]) => `
             <label><input type="radio" name="mg-cursor" value="${valor}"${valor === cursor ? " checked" : ""}>
               <span><i class="mg-previa-cursor mg-previa-${valor}" aria-hidden="true">${valor === "sistema"
                 ? '<svg viewBox="0 0 24 24"><path d="M5 2v17l4.4-4.2 2.9 6.4 2.7-1.2-2.8-6.3h6z"/></svg>' : ""}</i>${nome}</span></label>`).join("")}
           </div>
         </fieldset>
-        <label class="mg-check mg-so-mouse"><input type="checkbox" name="mg-brilhinhos"${brilhinhos ? " checked" : ""}><span>Brilhinhos caindo</span></label>
-        <p class="mg-dica mg-so-mouse">Cursores de <a href="https://toumeya.itch.io/" target="_blank" rel="noopener">Karenza Sparks</a></p>${ASSETS ? `
-        <fieldset class="mg-config-dados"><legend>Meus dados</legend>
-          <button class="mg-botao-sec mg-mini-botao" type="button">Abrir pacote .zip</button>
+        <label class="mg-check mg-so-mouse"><input type="checkbox" name="mg-brilhinhos"${brilhinhos ? " checked" : ""}><span>brilhos ao mover o cursor</span></label>
+        <p class="mg-dica mg-so-mouse">cursores: <a href="https://toumeya.itch.io/" target="_blank" rel="noopener">Karenza Sparks</a></p>${ASSETS ? `
+        <fieldset class="mg-config-dados"><legend>dados das ferramentas</legend>
+          <p class="mg-dica">O pacote .zip contém as receitas e os modelos dos editores de crochê. Os dados ficam salvos somente neste navegador.</p>
+          <button class="mg-botao-sec mg-mini-botao" type="button">importar pacote .zip</button>
           <input type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
           <div class="mg-config-recado" role="status"></div>
         </fieldset>` : ""}
       </div>
-      <div class="mg-dialogo-acoes"><button class="mg-botao" type="button">Fechar</button></div>`;
+      <div class="mg-dialogo-acoes"><button class="mg-botao" type="button">fechar</button></div>`;
     document.body.append(caixa);
 
     botao.addEventListener("click", () => caixa.showModal());

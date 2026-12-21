@@ -280,12 +280,12 @@
   const RDC = { ...comum, redondo: true, red_ini: 135, cilios: [[52, 68, 2.9], [30, 46, 3.3]], cil_curva: -22 };
   const RLQ = { ...comum, redondo: true, red_ini: 160, cil_base: 1.2, cilios: [[120, 116, 1.7], [98, 98, 2.15], [76, 80, 2.6], [54, 62, 2.95], [33, 44, 3.2]], cil_curva: -20 };
   const MODELOS = [
-    { id: "classico-arco", nome: "Clássico · arco", p: E(CL) },
-    { id: "classico-redondo", nome: "Clássico · redondo", p: E(RCL) },
-    { id: "dois-arco", nome: "Dois cílios · arco", p: E(DC) },
-    { id: "dois-redondo", nome: "Dois cílios · redondo", p: E(RDC) },
-    { id: "leque-arco", nome: "Leque · arco", p: E(LQ) },
-    { id: "leque-redondo", nome: "Leque · redondo", p: E(RLQ) },
+    { id: "classico-arco", nome: "clássico, arco", p: E(CL) },
+    { id: "classico-redondo", nome: "clássico, redondo", p: E(RCL) },
+    { id: "dois-arco", nome: "dois cílios, arco", p: E(DC) },
+    { id: "dois-redondo", nome: "dois cílios, redondo", p: E(RDC) },
+    { id: "leque-arco", nome: "leque, arco", p: E(LQ) },
+    { id: "leque-redondo", nome: "leque, redondo", p: E(RLQ) },
   ];
 
   // ---------- Mesa ----------

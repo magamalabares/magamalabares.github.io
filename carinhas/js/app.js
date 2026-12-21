@@ -4,7 +4,7 @@
   const DADOS = globalThis.CARINHAS_DADOS;
   const G = globalThis.CarinhasGeo;
   const CORES = DADOS.regras.cores;
-  const NOME_COR = { preto: "Preto", rosa: "Rosa", branco: "Branco" };
+  const NOME_COR = { preto: "preto", rosa: "rosa", branco: "branco" };
   // Cores que somem no fundo claro ganham contorno na prévia.
   const CLARAS = new Set(["branco"]);
   // Partes que só algumas carinhas têm: o botão some quando nenhuma escolhida tem.
@@ -15,6 +15,7 @@
   const fmt = (x, casas = 1) => x.toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: casas });
   const fmtFixo = (x, casas = 1) => x.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+  const minusc = s => s[0].toLowerCase() + s.slice(1);
   const porId = id => DADOS.carinhas.find(c => c.id === id);
 
   // ---------- Estado ----------
@@ -60,7 +61,7 @@
     const w = cx.l + 2 * m, h = Math.max(cx.a + 2 * m, w * 0.62);
     const meioY = (cx.y0 + cx.y1) / 2;
     const f = (x, y) => [x - cx.x0 + m, h / 2 - (y - meioY)];
-    return `<svg viewBox="0 0 ${w.toFixed(2)} ${h.toFixed(2)}" role="img" aria-label="${esc(c.nome)}">${desenharCarinha(c, 1, f)}</svg>`;
+    return `<svg viewBox="0 0 ${w.toFixed(2)} ${h.toFixed(2)}" role="img" aria-label="${esc(minusc(c.nome))}">${desenharCarinha(c, 1, f)}</svg>`;
   }
 
   // ---------- Carinhas ----------
@@ -69,7 +70,7 @@
       <label class="ca-cartao">
         <input type="checkbox" name="carinha" value="${c.id}"${estado.ids.includes(c.id) ? " checked" : ""}>
         ${miniatura(c)}
-        <span class="ca-nome">${esc(c.nome)}</span>
+        <span class="ca-nome">${esc(minusc(c.nome))}</span>
         <small>base ${fmtFixo(c.largura_base_mm)} mm</small><small>mín. ${fmtFixo(G.minimoMostrado(c))} mm</small>
       </label>`).join("");
   }
@@ -78,16 +79,16 @@
   // Carinhas escolhidas que não aceitam este tamanho.
   const bloqueadas = t => selecionadas().filter(c => !G.tamanhoValido(c, t));
   const motivo = (cs) => {
-    const itens = cs.map(c => `${fmtFixo(G.minimoMostrado(c))} mm para ${c.nome}`);
+    const itens = cs.map(c => `${fmtFixo(G.minimoMostrado(c))} mm para ${minusc(c.nome)}`);
     const lista = itens.length > 1 ? itens.slice(0, -1).join(", ") + " e " + itens[itens.length - 1] : itens[0];
-    return `Largura mínima de ${lista}: abaixo disso o traço fica com menos de ${fmt(DADOS.regras.traco_minimo_mm)} mm e falha na impressão.`;
+    return `largura mínima: ${lista}. Abaixo desse valor, o traço fica com menos de ${fmt(DADOS.regras.traco_minimo_mm)} mm e a impressão falha.`;
   };
 
   function montarTamanhos() {
     $("tamanhos").innerHTML = estado.tamanhos.map(t => {
       const ruim = bloqueadas(t).length > 0;
-      return `<span class="ca-tam${ruim ? " ca-tam-ruim" : ""}">${fmt(t)} mm<button type="button" class="ca-tirar" data-tam="${t}" aria-label="Tirar ${fmt(t)} mm">×</button></span>`;
-    }).join("") || '<span class="ca-linha">Nenhum tamanho. Adicione um abaixo.</span>';
+      return `<span class="ca-tam${ruim ? " ca-tam-ruim" : ""}">${fmt(t)} mm<button type="button" class="ca-tirar" data-tam="${t}" aria-label="remover ${fmt(t)} mm">×</button></span>`;
+    }).join("") || '<span class="ca-linha">nenhum tamanho adicionado</span>';
     const piorMin = Math.max(0, ...selecionadas().map(G.minimoMostrado));
     $("novoTam").min = piorMin ? String(piorMin) : "10";
   }
@@ -104,7 +105,7 @@
     const t = Math.round(parseFloat(String(campo.value).replace(",", ".")) * 10) / 10;
     if (!(t > 0) || t > 170) {
       campo.setAttribute("aria-invalid", "true");
-      avisarTamanhos("Digite uma largura entre 10 e 170 mm.");
+      avisarTamanhos("informar uma largura entre 10 e 170 mm");
       return;
     }
     const ruins = bloqueadas(t);
@@ -129,12 +130,12 @@
   function desenharMesa(cor, mesa) {
     const M = G.MESA_MM, mg = 14;
     const f = (b) => (x, y) => [x + b.desloc[0], M - (y + b.desloc[1])];
-    let s = `<svg viewBox="${-mg} ${-mg} ${M + 2 * mg} ${M + 2 * mg + 4}" role="img" aria-label="Mesa ${NOME_COR[cor] || cor}">`;
+    let s = `<svg viewBox="${-mg} ${-mg} ${M + 2 * mg} ${M + 2 * mg + 4}" role="img" aria-label="mesa: ${NOME_COR[cor] || cor}">`;
     s += `<rect class="ca-mesa" x="0" y="0" width="${M}" height="${M}"/>`;
     for (let g = 30; g < M; g += 30) s += `<line class="ca-grade-l" x1="${g}" y1="0" x2="${g}" y2="${M}"/><line class="ca-grade-l" x1="0" y1="${g}" x2="${M}" y2="${g}"/>`;
     for (const b of mesa.blocos) {
       const sBloco = G.escalaDe(b.carinha, b.largura);
-      s += `<g><title>${esc(b.carinha.nome)} · ${fmt(b.largura)} mm</title>${desenharCarinha(b.carinha, sBloco, f(b), cor)}</g>`;
+      s += `<g><title>${esc(minusc(b.carinha.nome))} · ${fmt(b.largura)} mm</title>${desenharCarinha(b.carinha, sBloco, f(b), cor)}</g>`;
     }
     if (mesa.blocos.length && mesa.cabe) {
       // Cota da área ocupada
@@ -147,7 +148,7 @@
       s += `<line class="ca-cota" x1="${xc}" y1="${yTopo}" x2="${xc}" y2="${yBase}"/><line class="ca-cota" x1="${xc - 2}" y1="${yTopo}" x2="${xc + 2}" y2="${yTopo}"/><line class="ca-cota" x1="${xc - 2}" y1="${yBase}" x2="${xc + 2}" y2="${yBase}"/>`;
       s += `<text class="ca-cota-txt" transform="translate(${xc + 2.2} ${(yTopo + yBase) / 2}) rotate(90)" text-anchor="middle">${fmtFixo(mesa.altura)} mm</text>`;
     }
-    s += `<text class="ca-mesa-txt" x="${M / 2}" y="${M + 9}" text-anchor="middle">mesa 180 × 180 mm · 6 mm entre carinhas</text>`;
+    s += `<text class="ca-mesa-txt" x="${M / 2}" y="${M + 9}" text-anchor="middle">mesa 180 × 180 mm · 6 mm entre os rostos</text>`;
     return s + "</svg>";
   }
 
@@ -156,7 +157,7 @@
     const carinhas = mesa.blocos.length;
     const alturas = [...new Set(mesa.blocos.map(b => b.altura))].sort((a, b) => a - b);
     const alt = alturas.length > 1 ? `${fmt(alturas[0], 2)} a ${fmt(alturas[alturas.length - 1], 2)} mm` : `${fmt(alturas[0], 2)} mm`;
-    return `${carinhas} ${carinhas === 1 ? "carinha" : "carinhas"}, ${pecas} ${pecas === 1 ? "peça" : "peças"} · ${alt} de altura`;
+    return `${carinhas} ${carinhas === 1 ? "rosto" : "rostos"}, ${pecas} ${pecas === 1 ? "peça" : "peças"} · ${alt} de altura`;
   }
 
   function montarMesas() {
@@ -166,9 +167,9 @@
     $("mesas").innerHTML = cores.map(cor => {
       const mesa = ms[cor];
       const lista = mesa.blocos.map(b =>
-        `<li><span>${esc(b.carinha.nome)} · ${fmt(b.largura)} mm</span><span>${fmtFixo(b.caixa.l)} × ${fmtFixo(b.caixa.a)} mm</span></li>`).join("");
+        `<li><span>${esc(minusc(b.carinha.nome))} · ${fmt(b.largura)} mm</span><span>${fmtFixo(b.caixa.l)} × ${fmtFixo(b.caixa.a)} mm</span></li>`).join("");
       return `<figure class="ca-fig">
-        <figcaption><span class="ca-bola${CLARAS.has(cor) ? " ca-bola-clara" : ""}" style="--c:${CORES[cor]}"></span><b>${NOME_COR[cor] || cor}</b> <span>carinhas-${cor}.stl · ${textoMesa(cor, mesa)}</span></figcaption>
+        <figcaption><span class="ca-bola${CLARAS.has(cor) ? " ca-bola-clara" : ""}" style="--c:${CORES[cor]}"></span><b>${NOME_COR[cor] || cor}</b> <span>rostos-${cor}.stl · ${textoMesa(cor, mesa)}</span></figcaption>
         ${mesa.cabe ? "" : '<aside class="mg-alerta"><b>NÃO CABE</b><span>Estas peças passam da área útil de 180 × 180 mm. Tire carinhas ou tamanhos.</span></aside>'}
         ${desenharMesa(cor, mesa)}
         <ul class="ca-lista">${lista}</ul>
@@ -183,9 +184,9 @@
 
   function podeBaixar() {
     const ped = pedidos();
-    if (!ped.length) return "Escolha pelo menos uma carinha e um tamanho.";
-    if (estado.tamanhos.some(t => bloqueadas(t).length)) return "Tire os tamanhos abaixo do mínimo.";
-    if (Object.values(mesasAtuais).some(m => !m.cabe)) return "Não cabe na mesa: tire carinhas ou tamanhos.";
+    if (!ped.length) return "selecionar ao menos um rosto e um tamanho";
+    if (estado.tamanhos.some(t => bloqueadas(t).length)) return "remover os tamanhos abaixo do mínimo";
+    if (Object.values(mesasAtuais).some(m => !m.cabe)) return "as peças não cabem na mesa: remover rostos ou tamanhos";
     return "";
   }
 
@@ -196,7 +197,7 @@
     mesasAtuais = montarMesas();
     const alturas = [...new Set(selecionadas().flatMap(c => c.pecas.flatMap(p => p.niveis.map(n => n.camadas))))].sort((a, b) => a - b);
     $("alturas").textContent = alturas.length
-      ? "Alturas das peças: " + alturas.map(n => `${n} camadas = ${fmt(G.alturaNivel(n, estado.camada), 2)} mm`).join(" · ") + "."
+      ? "altura das peças: " + alturas.map(n => `${n} camadas = ${fmt(G.alturaNivel(n, estado.camada), 2)} mm`).join(" · ")
       : "";
     $("guiaCamada").textContent = `${fmt(estado.camada, 2)} mm`;
     const erro = podeBaixar();
@@ -219,38 +220,38 @@
     const camada = fmt(estado.camada, 2);
     const hoje = new Date().toLocaleDateString("pt-BR");
     const L = [];
-    L.push("CARINHAS PARA AMIGURUMI · magamalabares Nº 5 · Sinint amigurumis");
-    L.push(`Gerado em ${hoje}.`, "");
-    L.push("ARQUIVOS");
+    L.push("rostos para amigurumi · magamalabares · Sinint amigurumis");
+    L.push(`gerado em ${hoje}`, "");
+    L.push("arquivos");
     for (const [cor, { mesa }] of Object.entries(ms)) {
       const pecas = mesa.blocos.reduce((n, b) => n + b.pecas, 0);
-      L.push(`- carinhas-${cor}.stl: filamento ${(NOME_COR[cor] || cor).toLowerCase()}, ${pecas} ${pecas === 1 ? "peça" : "peças"}, ocupa ${fmtFixo(mesa.largura)} × ${fmtFixo(mesa.altura)} mm da mesa.`);
+      L.push(`- rostos-${cor}.stl: filamento ${(NOME_COR[cor] || cor).toLowerCase()}, ${pecas} ${pecas === 1 ? "peça" : "peças"}, ocupa ${fmtFixo(mesa.largura)} × ${fmtFixo(mesa.altura)} mm da mesa.`);
       for (const b of mesa.blocos) L.push(`    ${b.carinha.nome}, ${fmt(b.largura)} mm de largura: ${fmtFixo(b.caixa.l)} × ${fmtFixo(b.caixa.a)} mm, ${fmt(b.altura, 2)} mm de altura`);
     }
-    L.push("Imprima cada arquivo numa mesa, com o filamento da cor do nome.", "");
-    L.push("CONFIGURAÇÕES NO BAMBU STUDIO (A1 mini, PLA)");
+    L.push("Imprimir cada arquivo em uma mesa separada, com o filamento da cor indicada no nome.", "");
+    L.push("configurações no Bambu Studio (A1 mini, PLA)");
     L.push(`- Altura de camada: ${camada} mm, inclusive a primeira.`);
     L.push("- Gerador de parede: Arachne. Loops de parede: 4.");
     L.push("- Preenchimento de lacunas: em todo lugar. Filtrar pequenas lacunas: 0.");
     L.push("- Camadas de topo: 4. Camadas de base: 4. Padrão do topo: linha monotônica.");
     L.push("- Ironing só na superfície superior mais alta, a 20 mm/s, com fluxo de 10 a 15% e espaçamento de 0,1 mm.");
     L.push("- Compensação de pé de elefante: 0,1 a 0,15 mm.");
-    L.push("- Taxa de fluxo: se aparecerem furos no meio do traço, suba para 1,02 a 1,04.");
+    L.push("- Taxa de fluxo: se aparecerem furos no meio do traço, aumentar para 1,02 a 1,04.");
     L.push("- Sem suporte. As peças já estão deitadas na posição de impressão.", "");
-    L.push("TIRAR DA MESA");
-    L.push("- Espere esfriar e flexione a chapa.", "");
-    L.push("COLAR");
-    L.push("- Antes de colar, curve a peça em água quente (uns 70 °C) em volta de um copo.");
-    if (ms.rosa) L.push("- Língua do coelho: use cola instantânea, só uma gota no fundo do encaixe da boca.");
-    if (ms.branco) L.push("- Brilhos: cole no vão com uma gota de cola instantânea no fundo.");
-    L.push("- No amigurumi: use cola de silicone. Passe uma camada fina no verso da peça e prenda com alfinetes por 24 horas.");
+    L.push("remoção da mesa");
+    L.push("- Aguardar o resfriamento e flexionar a chapa.", "");
+    L.push("colagem");
+    L.push("- Antes de colar, curvar a peça em água quente (cerca de 70 °C), em volta de um copo.");
+    if (ms.rosa) L.push("- Língua do coelho: aplicar uma gota de cola instantânea no fundo do encaixe da boca.");
+    if (ms.branco) L.push("- Brilhos: aplicar uma gota de cola instantânea no fundo do encaixe.");
+    L.push("- No amigurumi: aplicar uma camada fina de cola de silicone no verso da peça e prender com alfinetes por 24 horas.");
     return L.join("\r\n") + "\r\n";
   }
 
   function nomeBase() {
     const ids = selecionadas().map(c => c.id).join("-");
     const tams = estado.tamanhos.map(t => String(t).replace(".", "_")).join("-");
-    return `carinhas-${ids}-${tams}mm`.slice(0, 110);
+    return `rostos-${ids}-${tams}mm`.slice(0, 110);
   }
 
   function entregar(dados, nome, tipo) {
@@ -261,7 +262,7 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    $("status").textContent = `${nome} baixado.`;
+    $("status").textContent = `arquivo baixado: ${nome}`;
   }
 
   // parte: undefined para o .zip completo, ou "olhos", "boca", "lingua", "brilhos" para um .stl só daquela parte.
@@ -269,13 +270,13 @@
     if (!pronto || podeBaixar()) return;
     const botoes = [$("baixar"), ...document.querySelectorAll("[data-parte]")];
     botoes.forEach(b => (b.disabled = true));
-    $("status").textContent = "Gerando as peças…";
+    $("status").textContent = "gerando as peças…";
     await new Promise(r => setTimeout(r, 30));
     try {
       const filtro = parte ? (p => G.parteDe(p) === parte) : undefined;
       const r = G.gerarMesas(pronto, pedidos(), estado.camada, filtro);
       const stls = Object.entries(r).map(([cor, { solido }]) => {
-        const nome = parte ? `${nomeBase()}-${parte}.stl` : `carinhas-${cor}.stl`;
+        const nome = parte ? `${nomeBase()}-${parte}.stl` : `rostos-${cor}.stl`;
         const dados = G.stl(solido, `magamalabares carinhas ${parte || cor}`);
         solido.delete();
         return { nome, dados };
@@ -284,7 +285,7 @@
       else entregar(G.zip([...stls, { nome: "LEIA-ME.txt", dados: leiaMe(r) }]), nomeBase() + ".zip", "application/zip");
     } catch (e) {
       console.error(e);
-      $("status").textContent = "Não consegui gerar as peças. Recarregue a página e tente de novo.";
+      $("status").textContent = "Não foi possível gerar as peças. Recarregar a página e tentar novamente.";
     } finally {
       atualizarBotoes();
     }
@@ -326,7 +327,7 @@
       atualizar();
     } catch (e) {
       console.error(e);
-      $("status").textContent = "Não consegui carregar o gerador. Recarregue a página.";
+      $("status").textContent = "Não foi possível carregar o gerador. Recarregar a página.";
     }
   })();
 })();

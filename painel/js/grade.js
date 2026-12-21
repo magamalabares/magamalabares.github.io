@@ -184,30 +184,30 @@ function acharGrade(E, cortou) { // muda cantos, nx, ny e, se for o caso, o tipo
   const im = E.reta, w = im.w, h = im.h, P = E.op, usaPreset = window.Leitura.usaPreset, PRE = window.Leitura.PRE;
   const corta = reto => { if (cortou || !cantosNaImagemToda(E.cantos, E.src)) return false; const c = acharPeca(E.src, reto, E.reduz || window.Imagem.reduz); if (c) poeCantos(E, c); return !!c; };
   E.bloco = false; let b;
-  if (E.tipo == 'imagem' && PRE[E.preset].bloco) { if ((b = blocos(im))) return usaBlocos(E, b); conta(E); return 'Não achei os quadrados do desenho. Ajuste os números à mão.'; }
+  if (E.tipo == 'imagem' && PRE[E.preset].bloco) { if ((b = blocos(im))) return usaBlocos(E, b); conta(E); return 'Não foi possível identificar os quadrados do desenho. Informar os pontos e as carreiras em "ajustes da leitura".'; }
   const g = cinza(im);
   if (E.tipo == 'imagem' && E.preset == 'auto') { // gráfico com linhas aberto como desenho: lê como gráfico
     const L = linhas(g, w, h), { px, py } = L;
-    if (px && py && px.forca > .7 && py.forca > .7 && px.per >= 5 && py.per >= 5 && px.per / py.per < 1.6 && py.per / px.per < 1.6 && !semLinhas(L, w, h, px.per)) { usaPreset(E, 'grafico'); return 'Isso é um gráfico com grade, mudei o tipo. ' + acharGrade(E, cortou); }
+    if (px && py && px.forca > .7 && py.forca > .7 && px.per >= 5 && py.per >= 5 && px.per / py.per < 1.6 && py.per / px.per < 1.6 && !semLinhas(L, w, h, px.per)) { usaPreset(E, 'grafico'); return 'Gráfico com grade identificado: o tipo de imagem foi alterado. ' + acharGrade(E, cortou); }
     if ((b = blocos(im))) return usaBlocos(E, b);
   }
   if (E.tipo != 'grafico' && corta(E.tipo == 'imagem')) return acharGrade(E, true);
   if (E.tipo == 'imagem') { if ((b = blocos(im))) return usaBlocos(E, b); conta(E); return TAM; }
   if (E.tipo == 'peca' || P.simbolos) {
     const px = periodoAC(acTextura(g, w, h, true), w, 4, .04, .6), py = periodoAC(acTextura(g, w, h, false), h, 4, .04, .6);
-    if (!px || !py) return 'Não achei a textura dos pontos. Ajuste os números à mão.';
+    if (!px || !py) return 'Não foi possível identificar os pontos da peça. Informar os pontos e as carreiras em "ajustes da leitura".';
     // o ponto de crochê e o bordado alternam de um ponto para o outro: a textura costuma repetir a cada 2 pontos.
     // escolhe entre o período e a metade: o par mais parecido com o formato do ponto, e na dúvida o mais fino
     const alvo = E.tipo == 'peca' ? Math.log(P.pontoL / P.pontoA) : 0, op = [];
     for (const fx of [1, .5]) for (const fy of [1, .5]) { const a = px.per * fx, b = py.per * fy; if (a < 5 || b < 5) continue; op.push({ a, b, e: Math.abs(Math.log(a / b) - alvo), f: fx * fy }); }
     op.sort((p, q) => Math.abs(p.e - q.e) < .15 ? p.f - q.f : p.e - q.e); const o = op[0] || { a: px.per, b: py.per };
-    if (E.tipo == 'peca') { E.nx = Math.max(2, Math.round(w / o.a)); E.ny = Math.max(2, Math.round(h / o.b)); return 'Confira se as linhas caem em cima dos pontos.'; }
-    const r = gradeDeLinhas(g, w, h, o.a, o.b, linhas(g, w, h)); if (!r) return 'Grade pequena demais.'; usa(E, r); return TAM;
+    if (E.tipo == 'peca') { E.nx = Math.max(2, Math.round(w / o.a)); E.ny = Math.max(2, Math.round(h / o.b)); return 'Conferir, em "ajustes da leitura", se as linhas coincidem com os pontos.'; }
+    const r = gradeDeLinhas(g, w, h, o.a, o.b, linhas(g, w, h)); if (!r) return 'As células do gráfico são pequenas demais. Usar uma imagem com mais resolução.'; usa(E, r); return TAM;
   }
   const L = linhas(g, w, h), { px, py } = L, torta = !px || !py || px.per / py.per > 2.2 || py.per / px.per > 2.2 || px.per < 4 || py.per < 4;
   if ((b = blocos(im)) && (torta || semLinhas(L, w, h, px.per))) return usaBlocos(E, b);
-  if (torta) { const c = corta(false); usaPreset(E, 'peca'); return 'Isso parece foto de peça, não gráfico. Mudei para Peça pronta. ' + acharGrade(E, cortou || c); }
-  const r = gradeDeLinhas(g, w, h, px.per, py.per, L); if (!r) return 'Grade pequena demais.'; usa(E, r); return TAM;
+  if (torta) { const c = corta(false); usaPreset(E, 'peca'); return 'A imagem parece ser a foto de uma peça: o tipo foi alterado para "peça pronta". ' + acharGrade(E, cortou || c); }
+  const r = gradeDeLinhas(g, w, h, px.per, py.per, L); if (!r) return 'As células do gráfico são pequenas demais. Usar uma imagem com mais resolução.'; usa(E, r); return TAM;
 }
 
 window.Grade = { cinza, deriv2, perfil, passaAlta, autocorr, periodoAC, fase, fft, acTextura, linhas, semLinhas, gradeDeLinhas, blocos, gradeDeBlocos, acharPeca, conta, poeCantos, poeImagem, acharGrade };

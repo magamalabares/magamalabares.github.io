@@ -13,11 +13,11 @@
     const fim = new DataView(await zip.slice(Math.max(0, zip.size - 65557)).arrayBuffer());
     let k = fim.byteLength - 22;
     while (k >= 0 && fim.getUint32(k, true) !== 0x06054b50) k--;
-    if (k < 0) cai("Este arquivo não é um .zip.");
+    if (k < 0) cai("o arquivo selecionado não é um .zip.");
     const quantos = fim.getUint16(k + 10, true), tamanho = fim.getUint32(k + 12, true), comeco = fim.getUint32(k + 16, true);
     const d = new DataView(await zip.slice(comeco, comeco + tamanho).arrayBuffer()), lista = [], letras = new TextDecoder();
     for (let i = 0, p = 0; i < quantos; i++) {
-      if (p + 46 > d.byteLength || d.getUint32(p, true) !== 0x02014b50) cai("Este .zip está incompleto ou estragado.");
+      if (p + 46 > d.byteLength || d.getUint32(p, true) !== 0x02014b50) cai("o arquivo .zip está incompleto ou corrompido.");
       const nome = d.getUint16(p + 28, true);
       lista.push({
         nome: letras.decode(new Uint8Array(d.buffer, p + 46, nome)), senha: !!(d.getUint16(p + 8, true) & 1), metodo: d.getUint16(p + 10, true),
@@ -28,12 +28,12 @@
     return lista;
   }
   async function texto(zip, a) {
-    if (a.senha) cai("Este .zip tem senha.");
+    if (a.senha) cai("O arquivo .zip tem senha. Selecionar um pacote sem senha.");
     const c = new DataView(await zip.slice(a.onde, a.onde + 30).arrayBuffer());
-    if (c.byteLength < 30 || c.getUint32(0, true) !== 0x04034b50) cai("Este .zip está incompleto ou estragado.");
+    if (c.byteLength < 30 || c.getUint32(0, true) !== 0x04034b50) cai("o arquivo .zip está incompleto ou corrompido.");
     const de = a.onde + 30 + c.getUint16(26, true) + c.getUint16(28, true), dados = zip.slice(de, de + a.guardado);
     if (a.metodo === 0) return dados.text();
-    if (a.metodo !== 8) cai("Este .zip usa uma compactação que o navegador não abre.");
+    if (a.metodo !== 8) cai("o arquivo .zip usa uma compactação que o navegador não abre.");
     return new Response(dados.stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
   }
 
@@ -56,7 +56,7 @@
 
   /* ---------- onde cada página guarda ---------- */
   const pega = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-  const poe = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { cai("este navegador não deixou guardar os dados."); } };
+  const poe = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { cai("o navegador não permitiu salvar os dados."); } };
   const noBanco = dados => new Promise((ok, nao) => {   // o mesmo banco do cachorro/js/editor.js
     const r = indexedDB.open("mg-cachorro", 1);
     setTimeout(() => nao(Error("sem resposta")), 5000);
@@ -73,11 +73,11 @@
   function gatinhos(s, avisos) {
     const R = G.GatinhosReceita, antes = pega("mg-gatinhos-receita");
     const receita = s.gatinhos.length ? R.validar(s.gatinhos[0]) : antes && antes.receita;
-    if (!receita) cai("os modelos vieram sem a receita.");
+    if (!receita) cai("o pacote contém os modelos, mas não contém a receita.");
     const modelos = [];
     for (const m of s.modelos) {
-      if (!m || m.receita !== receita.id) { avisos.push(`Gatinhos com manchas: “${m && m.nome || "sem nome"}” é de outra receita.`); continue; }
-      try { const x = R.conferirModelo(receita, m); if (!modelos.some(y => igual(x, y))) modelos.push(x); } catch (e) { avisos.push(`Gatinhos com manchas: ${e.message}`); }
+      if (!m || m.receita !== receita.id) { avisos.push(`editor de cores: gato: “${m && m.nome || "sem nome"}” pertence a outra receita.`); continue; }
+      try { const x = R.conferirModelo(receita, m); if (!modelos.some(y => igual(x, y))) modelos.push(x); } catch (e) { avisos.push(`editor de cores: gato: ${e.message}`); }
     }
     const prontos = modelos.length || !antes || !antes.receita || antes.receita.id !== receita.id ? modelos : antes.modelos || [];
     poe("mg-gatinhos-receita", { receita, modelos: prontos });
@@ -94,7 +94,7 @@
   function corpinhos(s, avisos) {
     const A = G.Arquivos, CH = "mg-corpinhos-", chega = { receitas: [], versoes: [] };
     for (const t of [...s.receitas, ...s.versoes]) {
-      const d = A.le(t); chega.receitas.push(...d.receitas); chega.versoes.push(...d.versoes); avisos.push(...d.recusas.map(x => "Corpinhos de amigurumi: " + x));
+      const d = A.le(t); chega.receitas.push(...d.receitas); chega.versoes.push(...d.versoes); avisos.push(...d.recusas.map(x => "editor de corpo de amigurumi: " + x));
     }
     const lista = k => { const l = pega(CH + k); return Array.isArray(l) ? l : []; };
     const R = lista("receitas"), V = lista("versoes"), r = A.compara(R, chega.receitas), v = A.compara(V, chega.versoes);
@@ -105,25 +105,25 @@
     let n = 0; const id = () => "v" + Date.now().toString(36) + n++;
     if (r.novas.length || r.duvidas.length) poe(CH + "receitas", [...A.troca(R, r.duvidas), ...r.novas]);
     if (v.novas.length || v.duvidas.length) poe(CH + "versoes", [...V, ...v.novas, ...A.copias(v.duvidas, id)]);
-    if (v.duvidas.length) avisos.push(`Corpinhos de amigurumi: ${v.duvidas.map(x => `“${x.nome}”`).join(", ")} já ${v.duvidas.length > 1 ? "estavam aqui com mudanças, e as do pacote entraram como cópias" : "estava aqui com mudanças, e a do pacote entrou como cópia"}.`);
+    if (v.duvidas.length) avisos.push(`editor de corpo de amigurumi: ${v.duvidas.map(x => `“${x.nome}”`).join(", ")} ${v.duvidas.length > 1 ? "já existiam com alterações. As versões do pacote foram salvas como cópias" : "já existia com alterações. A versão do pacote foi salva como cópia"}.`);
     const partes = [chega.receitas.length && conta(chega.receitas.length, "receita", "receitas"), chega.versoes.length && conta(chega.versoes.length, "versão", "versões")].filter(Boolean);
-    if (!partes.length) cai("nenhuma receita pôde ser aberta.");
+    if (!partes.length) cai("nenhuma receita pôde ser importada.");
     return partes.join(" e ");
   }
 
   const UTILIDADES = [
-    { pasta: "gatinhos", nome: "Gatinhos com manchas", tem: s => s.gatinhos.length || s.modelos.length, guardar: gatinhos, usa: [["GatinhosReceita", "gatinhos/js/receita.js"]] },
-    { pasta: "cachorro", nome: "Cachorro ponto por ponto", tem: s => s.cachorro.length, guardar: cachorro, usa: [["Trama", "cachorro/js/trama.js"], ["Bicho", "cachorro/js/bicho.js"]] },
-    { pasta: "corpinhos", nome: "Corpinhos de amigurumi", tem: s => s.receitas.length || s.versoes.length, guardar: corpinhos, usa: [["Motor", "corpinhos/js/motor.js"], ["Arquivos", "corpinhos/js/arquivos.js"]] }
+    { pasta: "gatinhos", nome: "editor de cores: gato", tem: s => s.gatinhos.length || s.modelos.length, guardar: gatinhos, usa: [["GatinhosReceita", "gatinhos/js/receita.js"]] },
+    { pasta: "cachorro", nome: "editor de cores: cachorro", tem: s => s.cachorro.length, guardar: cachorro, usa: [["Trama", "cachorro/js/trama.js"], ["Bicho", "cachorro/js/bicho.js"]] },
+    { pasta: "corpinhos", nome: "editor de corpo de amigurumi", tem: s => s.receitas.length || s.versoes.length, guardar: corpinhos, usa: [["Motor", "corpinhos/js/motor.js"], ["Arquivos", "corpinhos/js/arquivos.js"]] }
   ];
   const script = url => new Promise((ok, nao) => {
-    const e = document.createElement("script"); e.src = url; e.onload = ok; e.onerror = () => nao(Error("a página não carregou inteira. Tente de novo.")); document.head.append(e);
+    const e = document.createElement("script"); e.src = url; e.onload = ok; e.onerror = () => nao(Error("a página não foi carregada por completo. Recarregar e tentar novamente.")); document.head.append(e);
   });
 
   /* raiz: endereço do site. Devolve o que entrou, [{pasta, nome, texto}], e os avisos. */
   async function abrir(zip, raiz) {
     const s = await separar(zip), entrou = [], avisos = [], achou = UTILIDADES.filter(u => u.tem(s));
-    if (!achou.length) cai("Este .zip não tem dados de nenhuma utilidade.");
+    if (!achou.length) cai("o arquivo .zip não tem dados das ferramentas deste site.");
     for (const u of achou) try {
       for (const [nome, arquivo] of u.usa) if (!G[nome]) await script(raiz + arquivo);
       entrou.push({ pasta: u.pasta, nome: u.nome, texto: await u.guardar(s, avisos) });

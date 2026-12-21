@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-label="Sementes de magamalabares · utilitários pessoais">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-label="sementes de magamalabares · ferramentas para amigurumi, crochê e vendas">
   <defs>
     <pattern id="xadrez" width="24" height="24" patternUnits="userSpaceOnUse">
       <rect width="24" height="24" fill="#fff8ec"/>
@@ -13,7 +13,7 @@
     <line x1="236" y1="150" x2="444" y2="150" stroke="#176a4e" stroke-width="4"/>
     <text x="340" y="272" text-anchor="middle" font-family="'Cherry Bomb One', 'Arial Rounded MT Bold', 'Arial Black', sans-serif" font-size="96" fill="#d81e20">m</text>
   </g>
-  <text x="510" y="150" font-family="'DM Mono', Consolas, monospace" font-size="22" letter-spacing="6" fill="#176a4e">SEMENTES DE</text>
-  <text x="504" y="236" font-family="'Cherry Bomb One', 'Arial Rounded MT Bold', 'Arial Black', sans-serif" font-size="92" fill="#d81e20">magamalabares</text>
-  <text x="510" y="290" font-family="'Patrick Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="38" fill="#6b4a2e">utilitários pessoais</text>
+  <text x="510" y="128" font-family="'DM Mono', Consolas, monospace" font-size="24" letter-spacing="3" fill="#176a4e">sementes de</text>
+  <text x="504" y="206" font-family="'Cherry Bomb One', 'Arial Rounded MT Bold', 'Arial Black', sans-serif" font-size="92" fill="#d81e20">magamalabares</text>
+  <text x="510" y="264" font-family="'Patrick Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="36" fill="#6b4a2e">ferramentas para amigurumi, crochê e vendas</text>
 </svg>

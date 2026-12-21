@@ -1,4 +1,4 @@
-// Nº 7 · Gatinhos com manchas · página: estado, pintura, controles, receita inteira, PDF e arquivos.
+// Editor de cores: gato · página: estado, pintura, controles, receita inteira, PDF e arquivos.
 (function () {
   "use strict";
   const R = globalThis.GatinhosReceita, F = globalThis.GatinhosForma, EXEMPLO = globalThis.GATINHOS_EXEMPLO;
@@ -6,8 +6,8 @@
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
   const lum = R.lum;
   const escura = h => lum(h) <= 140 ? " ga-escura" : "";
-  const NOME_ORELHA = { direita_do_gato: "Orelha direita", esquerda_do_gato: "Orelha esquerda" };
-  const DICA = "Toque para pintar, arraste para girar.";
+  const NOME_ORELHA = { direita_do_gato: "orelha direita", esquerda_do_gato: "orelha esquerda" };
+  const DICA = "tocar em um ponto para pintar; arrastar o modelo para girar";
   const MAX_PASSOS = 200, LIMITE_PADRAO = 40;
   const GUARDA = { ajustes: "mg-gatinhos-ajustes", receita: "mg-gatinhos-receita", meus: "mg-gatinhos-meus", aberto: "mg-gatinhos-aberto" };
 
@@ -16,7 +16,7 @@
   const gravar = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 
   // ---------- caixa do app no lugar de alert(), confirm() e prompt() ----------
-  function caixa({ titulo, texto = "", ok = "OK", cancelar = null, campo = null, pergunta = "" }) {
+  function caixa({ titulo, texto = "", ok = "fechar", cancelar = null, campo = null, pergunta = "" }) {
     const d = $("caixa"), c = $("caixa-campo");
     $("caixa-titulo").textContent = titulo; $("caixa-texto").textContent = texto; $("caixa-texto").hidden = !texto; $("caixa-sim").textContent = ok;
     $("caixa-nao").hidden = !cancelar; if (cancelar) $("caixa-nao").textContent = cancelar;
@@ -30,7 +30,7 @@
   $("caixa-campo").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("caixa").close("sim"); } });
   const avisar = (titulo, texto) => caixa({ titulo, texto });
   async function perguntarNome(titulo, atual, ok) {
-    const n = await caixa({ titulo, campo: atual, pergunta: "Nome", ok, cancelar: "Cancelar" });
+    const n = await caixa({ titulo, campo: atual, pergunta: "nome", ok, cancelar: "cancelar" });
     return n == null ? null : n.slice(0, 60) || atual;
   }
 
@@ -121,8 +121,8 @@
 
   // ---------- onde está o dedo ou o mouse, nos dois desenhos ----------
   function nomeDe(alvo) {
-    if (typeof alvo === "number") { const p = pts[alvo]; return `Carreira ${p.r}, ponto ${p.i + 1} de ${p.n} (${p.op})`; }
-    return alvo.startsWith("rabo") ? `Rabo, carreira ${+alvo.slice(4) + 1} de ${m.rabo.length}` : `${NOME_ORELHA[alvo.slice(7)]} do gatinho`;
+    if (typeof alvo === "number") { const p = pts[alvo]; return `carreira ${p.r}, ponto ${p.i + 1} de ${p.n} (${p.op})`; }
+    return alvo.startsWith("rabo") ? `rabo, carreira ${+alvo.slice(4) + 1} de ${m.rabo.length}` : `${NOME_ORELHA[alvo.slice(7)]} do gato`;
   }
   function apontar(alvo) {
     $("onde").textContent = alvo == null ? DICA : nomeDe(alvo);
@@ -160,7 +160,7 @@
     $("cores").innerHTML = m.paleta.map(c => `<button class="ga-cor${escura(c.cor)}" type="button" data-cor="${c.letra}" style="background:${c.cor}" aria-pressed="${c.letra === sel}" aria-label="${c.letra}, ${esc(c.nome)}" title="${esc(c.nome)}">${c.letra}</button>`).join("");
     paleta(); pecas(); campos();
     const n = R.arredondar(pts, viz, cores).length;
-    $("cortados").hidden = !n; $("cortadosTexto").textContent = n === 1 ? "1 aumento está com duas cores." : `${n} aumentos estão com duas cores.`;
+    $("cortados").hidden = !n; $("cortadosTexto").textContent = n === 1 ? "1 aumento tem duas cores" : `${n} aumentos têm duas cores`;
     todos("[name=carinha]").forEach(e => { e.checked = e.value === m.carinha; }); todos("[name=nariz]").forEach(e => { e.checked = e.value === m.nariz; });
     $("olhoLinha").hidden = m.carinha !== "olhinho"; $("olho").value = m.olho;
     todos("[data-modelo]").forEach(b => b.setAttribute("aria-pressed", m._de === "p" + b.dataset.modelo));
@@ -174,12 +174,12 @@
     // só recria as linhas quando muda a lista: assim o campo em edição não perde o foco
     if (caixa.dataset.letras !== letras) {
       caixa.dataset.letras = letras;
-      caixa.innerHTML = m.paleta.map(c => `<div class="ga-tinta" data-letra="${c.letra}"><b>${c.letra}</b><input type="color" aria-label="Cor ${c.letra}"><input type="text" maxlength="40" aria-label="Nome da cor ${c.letra}"><button class="mg-x" type="button" aria-label="Tirar a cor ${c.letra}">✕</button></div>`).join("");
+      caixa.innerHTML = m.paleta.map(c => `<div class="ga-tinta" data-letra="${c.letra}"><b>${c.letra}</b><input type="color" aria-label="cor ${c.letra}"><input type="text" maxlength="40" aria-label="nome da cor ${c.letra}"><button class="mg-x" type="button" aria-label="excluir a cor ${c.letra}">✕</button></div>`).join("");
     }
     for (const c of m.paleta) {
       const [tinta, nome, tirar] = caixa.querySelector(`[data-letra="${c.letra}"]`).querySelectorAll("input, button");
       tinta.value = c.cor; if (document.activeElement !== nome) nome.value = c.nome;
-      tirar.disabled = m.paleta.length < 2 || usada(c.letra); tirar.title = tirar.disabled ? "Esta cor está em uso" : "Tirar esta cor";
+      tirar.disabled = m.paleta.length < 2 || usada(c.letra); tirar.title = tirar.disabled ? "cor em uso: não pode ser excluída" : "excluir esta cor";
     }
     $("maisCor").hidden = m.paleta.length >= R.LETRAS.length;
   }
@@ -204,7 +204,7 @@
   function pecas() {
     const lados = Object.keys(m.orelhas); $("pecasCaixa").hidden = !lados.length && !m.rabo;
     $("orelhas").innerHTML = lados.map(l => `<button class="ga-botao ga-peca" type="button" data-alvo="orelha_${l}"><span class="ga-bola${escura(hex(m.orelhas[l]))}" style="background:${hex(m.orelhas[l])}">${m.orelhas[l]}</span>${NOME_ORELHA[l]}</button>`).join("");
-    $("rabo").innerHTML = [...m.rabo].map((l, k) => `<button class="ga-volta${escura(hex(l))}" type="button" data-alvo="rabo${k}" style="background:${hex(l)}" aria-label="Rabo, carreira ${k + 1}">${k + 1}</button>`).join("");
+    $("rabo").innerHTML = [...m.rabo].map((l, k) => `<button class="ga-volta${escura(hex(l))}" type="button" data-alvo="rabo${k}" style="background:${hex(l)}" aria-label="rabo, carreira ${k + 1}">${k + 1}</button>`).join("");
   }
   const alvoDoBotao = e => { const b = e.target.closest("[data-alvo]"); return b && b.dataset.alvo; };
   for (const id of ["orelhas", "rabo"]) {
@@ -227,7 +227,7 @@
     $(id).addEventListener("input", e => { comeco(); fn(e.target.value); listarMeus(); pedirReceita(); });
     $(id).addEventListener("change", () => { campos(); fim(); });
   };
-  editar("nome", v => { m.nome = v.trim().slice(0, 60) || "Gatinho sem nome"; });
+  editar("nome", v => { m.nome = v.trim().slice(0, 60) || "modelo sem nome"; });
   editar("olhoNome", v => { m.olho_nome = v.trim(); });
   editar("materiais", v => { const l = emLinhas(v); m.materiais = l.join("\n") === (receita.materiais || []).join("\n") ? null : l; });
   editar("bordados", v => { m.bordados = emLinhas(v); });
@@ -288,16 +288,16 @@
 
   function mostrarReceita() {
     const modelo = modeloAtual(), rc = R.comCarinha(R.comMateriais(receita, modelo), modelo), f = R.fio(modelo, ajustes.limite);
-    $("resumo").innerHTML = `<p class="ga-trocas"><b>${f.trocas}</b> ${f.trocas === 1 ? "troca" : "trocas"} de cor</p><table class="ga-tabela"><thead><tr><th scope="col">Cor</th><th scope="col">Pontos no corpo</th><th scope="col">Recomeça</th></tr></thead><tbody>${
-      Object.keys(f.resumo).sort().map(l => `<tr><td>${chip(l)} ${esc(nomeCor(l))}</td><td>${f.resumo[l].pontos}</td><td>${f.resumo[l].recomecos ? vezes(f.resumo[l].recomecos) : "não"}</td></tr>`).join("")}</tbody></table>`;
+    $("resumo").innerHTML = `<p class="ga-trocas"><b>${f.trocas}</b> ${f.trocas === 1 ? "troca" : "trocas"} de cor</p><table class="ga-tabela"><thead><tr><th scope="col">cor</th><th scope="col">pontos no corpo</th><th scope="col">recomeços do fio</th></tr></thead><tbody>${
+      Object.keys(f.resumo).sort().map(l => `<tr><td>${chip(l)} ${esc(nomeCor(l))}</td><td>${f.resumo[l].pontos}</td><td>${f.resumo[l].recomecos ? vezes(f.resumo[l].recomecos) : "nenhum"}</td></tr>`).join("")}</tbody></table>`;
     const av = R.alertas(receita, modelo, ajustes.limite);
-    $("alertas").innerHTML = av.length ? `<div class="mg-aviso"><b>VALE CONFERIR</b><ul>${av.map(a => `<li>${esc(a.texto)}</li>`).join("")}</ul></div>` : "";
-    let h = tituloHtml("Materiais") + `<ul class="ga-lista">${(rc.materiais || []).map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
+    $("alertas").innerHTML = av.length ? `<div class="mg-aviso"><b>pontos a conferir</b><ul>${av.map(a => `<li>${esc(a.texto)}</li>`).join("")}</ul></div>` : "";
+    let h = tituloHtml("materiais") + `<ul class="ga-lista">${(rc.materiais || []).map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
     if (rc.rabo) {
-      h += tituloHtml("Rabo", "faça 1") + R.raboLinhas(rc, modelo).map(l => linhaHtml(l.rotulo, trecho(l.cor, l.texto), l.total)).join("");
+      h += tituloHtml("rabo", "faça 1") + R.raboLinhas(rc, modelo).map(l => linhaHtml(l.rotulo, trecho(l.cor, l.texto), l.total)).join("");
       if (rc.rabo.notas && rc.rabo.notas.length) h += notaHtml(rc.rabo.notas.join(" "));
     }
-    h += tituloHtml("Corpo e cabeça", "começa pelo rosto");
+    h += tituloHtml("corpo e cabeça", "começa pelo rosto");
     const leva = R.levadas(f, nomeCor); if (leva) h += notaHtml(leva);
     for (const l of R.linhas(rc, modelo)) {
       const grupo = l.ate > l.de ? ` (${l.ate - l.de + 1} carreiras)` : "";
@@ -305,10 +305,10 @@
       (rc.montagem || []).filter(x => x.depois_da_carreira >= l.de && x.depois_da_carreira <= l.ate).forEach(x => { h += notaHtml(x.texto); });
     }
     if (rc.orelhas) {
-      h += tituloHtml("Orelhas", "faça 2") + (rc.orelhas.intro ? `<p class="ga-intro">${esc(rc.orelhas.intro)}</p>` : "") + (rc.orelhas.passos || []).map((p, i) => linhaHtml(String(i + 1), esc(p), "")).join("");
-      h += `<p class="ga-orelhas">${[["direita_do_gato", "orelha direita do gatinho"], ["esquerda_do_gato", "orelha esquerda"]].map(([k, n]) => `<span>${chip(modelo.orelhas[k])} ${n}: ${esc(nomeCor(modelo.orelhas[k]))}</span>`).join("")}</p>`;
+      h += tituloHtml("orelhas", "faça 2") + (rc.orelhas.intro ? `<p class="ga-intro">${esc(rc.orelhas.intro)}</p>` : "") + (rc.orelhas.passos || []).map((p, i) => linhaHtml(String(i + 1), esc(p), "")).join("");
+      h += `<p class="ga-orelhas">${[["direita_do_gato", "orelha direita do gato"], ["esquerda_do_gato", "orelha esquerda"]].map(([k, n]) => `<span>${chip(modelo.orelhas[k])} ${n}: ${esc(nomeCor(modelo.orelhas[k]))}</span>`).join("")}</p>`;
     }
-    h += tituloHtml("Acabamento") + `<ul class="ga-lista">${[...(rc.rosto || []), ...(modelo.bordados || [])].map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
+    h += tituloHtml("acabamento") + `<ul class="ga-lista">${[...(rc.rosto || []), ...(modelo.bordados || [])].map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
     $("rec").innerHTML = h;
   }
   let receitaPedida = 0;
@@ -323,13 +323,12 @@
   });
   async function baixarPdf() {
     const b = $("pdf"); if (b.disabled) return;
-    if (!gato) { await avisar("O PDF precisa do 3D", "Este navegador não abriu o 3D, e as fotos do gatinho no PDF saem dele."); return; }
-    const rotulo = b.textContent; b.disabled = true; b.textContent = "Montando o PDF…";
+    const rotulo = b.textContent; b.disabled = true; b.textContent = "gerando o pdf…";
     try {
-      for (const s of ["../olhinhos/vendor/jspdf.umd.min.js", "../olhinhos/assets.js", "js/marca.js", "js/fontes-nunito.js", "js/receita-pdf.js"]) await script(s);
-      await new Promise(r => setTimeout(r, 30));                           // deixa o botão mudar antes das fotos
+      await script("../assets/pdf-sinint.js"); await globalThis.PdfSinint.carregar("../"); await script("js/receita-pdf.js");
+      await new Promise(r => setTimeout(r, 30));                           // deixa o botão mudar antes das imagens
       const G = globalThis.GatinhosVistas.foto, q = 1000;
-      const vistas = {
+      const vistas = gato && {
         capa: G(.2, -.5, 1400, 1400, 42, 2.9),
         frente: G(.05, 0, q, q, 41, 2.8),
         costas: G(.22, Math.PI + .35, q, q, 41, 2.8),
@@ -339,9 +338,9 @@
       };
       const modelo = limpo(modeloAtual());
       const doc = await globalThis.GatinhosPDF.gerar({ receita: R.comMateriais(receita, modelo), modelo, vistas, mapa: globalThis.GatinhosVistas.mapa(), limiteFio: ajustes.limite });
-      doc.save(`${modelo.nome} - Receita Sinint.pdf`);
+      doc.save(`${modelo.nome} - receita.pdf`);
     } catch (e) {
-      console.error(e); await avisar("O PDF não saiu", "Algo deu errado ao montar o PDF. Tente de novo e, se continuar, recarregue a página.");
+      console.error(e); await avisar("não foi possível gerar o pdf", "Tentar novamente. Se o erro continuar, recarregar a página.");
     } finally { b.disabled = false; b.textContent = rotulo; }
   }
   $("pdf").addEventListener("click", baixarPdf);
@@ -350,7 +349,7 @@
   function carregar(nova, prontos) {
     R.validar(nova); receita = nova; modelos = prontos.length ? prontos : [R.modeloLiso(nova)];
     viz = R.vizinhos(R.expandir(receita)); feitos = []; desfeitos = []; antes = null;
-    $("receitaNome").textContent = receita.nome || receita.id; $("esquecer").hidden = ehExemplo();
+    $("receitaNome").textContent = receita.nome || receita.id; $("esquecer").hidden = ehExemplo(); $("receitaDica").hidden = !ehExemplo();
     $("modelos").innerHTML = modelos.map((x, k) => `<button class="ga-botao" type="button" data-modelo="${k}">${esc(x.nome)}</button>`).join("");
     mostrarInclinacao(); remontar(); abrirModelo(0); apontar(null);
   }
@@ -361,16 +360,16 @@
 
   async function lerArquivos(arquivos) {
     const lidos = [], erros = [];
-    for (const a of arquivos) { try { lidos.push(JSON.parse(await a.text())); } catch { erros.push(`“${a.name}” não é um arquivo JSON válido.`); } }
+    for (const a of arquivos) { try { lidos.push(JSON.parse(await a.text())); } catch { erros.push(`O arquivo “${a.name}” não é um JSON válido.`); } }
     return { lidos, erros };
   }
   const ehReceita = j => j && /^gatinhos-receita\//.test(j.formato || ""), ehModelos = j => j && j.formato === "gatinhos-modelos/1" && Array.isArray(j.modelos);
-  const deOutra = l => l.length === 1 ? `“${l[0].nome}” é de outra receita (${l[0].receita || "sem nome"}) e não foi aberto.` : `${l.length} gatinhos são de outra receita (${l[0].receita || "sem nome"}) e não foram abertos.`;
+  const deOutra = l => l.length === 1 ? `“${l[0].nome}” é de outra receita (${l[0].receita || "sem nome"}) e não foi aberto.` : `${l.length} modelos são de outra receita (${l[0].receita || "sem nome"}) e não foram abertos.`;
   // Aceita a receita e os modelos, juntos ou separados e em qualquer ordem. A receita aberta fica neste navegador.
   async function abrir(arquivos) {
     const { lidos, erros } = await lerArquivos(arquivos);
     const novas = lidos.filter(ehReceita), listas = lidos.filter(ehModelos);
-    if (lidos.length > novas.length + listas.length) erros.push("Há um arquivo que não é receita nem modelos de gatinho.");
+    if (lidos.length > novas.length + listas.length) erros.push("Um dos arquivos não contém receita nem modelos do editor de gato.");
     let nova = null;
     if (novas.length) { try { nova = R.validar(novas[0]); } catch (e) { erros.push(e.message); } }
     const alvo = nova || receita, prontos = [];
@@ -379,9 +378,9 @@
     if (nova || !novas.length) for (const x of todosModelos.filter(x => !deFora.includes(x))) { try { prontos.push(R.conferirModelo(alvo, x)); } catch (e) { erros.push(e.message); } }
     if (nova || prontos.length) {
       guardarAgora(); carregar(alvo, prontos);
-      if (!ehExemplo() && !gravar(GUARDA.receita, { receita, modelos: prontos })) erros.push("A receita abriu, mas este navegador não deixou guardar. Da próxima vez, abra o arquivo de novo.");
+      if (!ehExemplo() && !gravar(GUARDA.receita, { receita, modelos: prontos })) erros.push("A receita foi aberta, mas o navegador não permitiu salvá-la. Na próxima visita, será necessário abrir o arquivo novamente.");
     }
-    if (erros.length) await avisar(nova || prontos.length ? "Parte não foi aberta" : "Não deu para abrir", erros.slice(0, 4).join(" "));
+    if (erros.length) await avisar(nova || prontos.length ? "parte do conteúdo não foi aberta" : "não foi possível abrir o arquivo", erros.slice(0, 4).join(" "));
   }
   $("abrir").addEventListener("click", () => $("arquivo").click());
   $("arquivo").addEventListener("change", async e => { const l = [...e.target.files]; e.target.value = ""; if (l.length) await abrir(l); });
@@ -391,7 +390,7 @@
   addEventListener("drop", e => { if (!temArquivo(e)) return; e.preventDefault(); solta(false); abrir([...e.dataTransfer.files]); });
 
   $("esquecer").addEventListener("click", async () => {
-    const sim = await caixa({ titulo: "Esquecer a receita?", texto: `A receita “${receita.nome || receita.id}” e os modelos dela saem deste navegador. Os seus gatinhos salvos continuam aqui.`, ok: "Esquecer", cancelar: "Cancelar" });
+    const sim = await caixa({ titulo: "remover a receita deste navegador?", texto: `A receita “${receita.nome || receita.id}” e os modelos dela serão removidos. Os modelos salvos não serão alterados.`, ok: "remover", cancelar: "cancelar" });
     if (!sim) return;
     guardarAgora(); gravar(GUARDA.receita, null); gravar(GUARDA.aberto, null);
     carregar(EXEMPLO.receita, conferirTodos(EXEMPLO.receita, EXEMPLO.modelos));
@@ -403,26 +402,26 @@
   const meuAberto = () => m && meus.find(x => "m" + x.id === m._de);
   function listarMeus() {
     const l = daReceita(), aberto = meuAberto();
-    $("meus").innerHTML = l.length ? l.map(x => `<button class="ga-botao" type="button" data-meu="${esc(x.id)}" aria-pressed="${x === aberto}">${esc(x === aberto ? m.nome : x.modelo.nome)}</button>`).join("") : `<p class="ga-vazio">Nenhum gatinho salvo.</p>`;
+    $("meus").innerHTML = l.length ? l.map(x => `<button class="ga-botao" type="button" data-meu="${esc(x.id)}" aria-pressed="${x === aberto}">${esc(x === aberto ? m.nome : x.modelo.nome)}</button>`).join("") : `<p class="ga-vazio">nenhum modelo salvo</p>`;
     $("salvar").hidden = !!aberto; $("duplicar").hidden = $("renomear").hidden = $("apagar").hidden = !aberto; $("exportar").disabled = !l.length;
   }
-  const guardarMeus = () => { if (!gravar(GUARDA.meus, meus)) avisar("Não deu para salvar", "Este navegador não deixou guardar os gatinhos. Exporte para não perder."); };
+  const guardarMeus = () => { if (!gravar(GUARDA.meus, meus)) avisar("não foi possível salvar", "O navegador não permitiu salvar os modelos. Exportar o arquivo para não perder as alterações."); };
   function guardarComo(nome) {
     const id = novoId(); m = { ...m, nome, _de: "m" + id };
     meus.push({ id, salvo: Date.now(), modelo: limpo(modeloAtual()) }); guardarMeus(); tudo();
   }
-  $("salvar").addEventListener("click", async () => { const n = await perguntarNome("Salvar gatinho", m.nome, "Salvar"); if (n != null) guardarComo(n); });
-  $("duplicar").addEventListener("click", async () => { const n = await perguntarNome("Duplicar gatinho", `${m.nome} (cópia)`, "Duplicar"); if (n != null) { guardarAgora(); guardarComo(n); } });
-  $("renomear").addEventListener("click", async () => { const n = await perguntarNome("Renomear gatinho", m.nome, "Renomear"); if (n != null) gesto(() => { m.nome = n; tudo(); }); });
+  $("salvar").addEventListener("click", async () => { const n = await perguntarNome("salvar modelo", m.nome, "salvar"); if (n != null) guardarComo(n); });
+  $("duplicar").addEventListener("click", async () => { const n = await perguntarNome("duplicar modelo", `${m.nome} (cópia)`, "duplicar"); if (n != null) { guardarAgora(); guardarComo(n); } });
+  $("renomear").addEventListener("click", async () => { const n = await perguntarNome("renomear modelo", m.nome, "renomear"); if (n != null) gesto(() => { m.nome = n; tudo(); }); });
   $("apagar").addEventListener("click", async () => {
     const x = meuAberto(); if (!x) return;
-    if (!await caixa({ titulo: `Apagar “${m.nome}”?`, texto: "Ele sai de Meus gatinhos neste navegador. O desenho continua na tela até você abrir outro.", ok: "Apagar", cancelar: "Cancelar" })) return;
+    if (!await caixa({ titulo: `excluir “${m.nome}”?`, texto: "O modelo será excluído dos modelos salvos. As cores continuam na tela até a abertura de outro modelo.", ok: "excluir", cancelar: "cancelar" })) return;
     meus = meus.filter(y => y !== x); guardarMeus(); m = { ...m, _de: undefined }; tudo();
   });
   $("meus").addEventListener("click", e => {
     const b = e.target.closest("[data-meu]"), x = b && meus.find(y => y.id === b.dataset.meu); if (!x || x === meuAberto()) return;
     try { const novo = R.conferirModelo(receita, x.modelo); guardarAgora(); gesto(() => { sel = (novo.paleta[1] || novo.paleta[0]).letra; aplicar({ ...novo, _de: "m" + x.id }); }); }
-    catch (err) { avisar("Não deu para abrir", err.message); }
+    catch (err) { avisar("não foi possível abrir o modelo", err.message); }
   });
   function entregar(dados, nome) {
     const a = document.createElement("a");
@@ -431,13 +430,13 @@
   }
   $("exportar").addEventListener("click", () => {
     guardarAgora();
-    entregar(JSON.stringify({ formato: "gatinhos-modelos/1", modelos: daReceita().map(x => x.modelo) }, null, 1), `meus-gatinhos-${receita.id}.json`);
+    entregar(JSON.stringify({ formato: "gatinhos-modelos/1", modelos: daReceita().map(x => x.modelo) }, null, 1), `modelos-gato-${receita.id}.json`);
   });
   $("importar").addEventListener("click", () => $("arquivoMeus").click());
   $("arquivoMeus").addEventListener("change", async e => {
     const l = [...e.target.files]; e.target.value = ""; if (!l.length) return;
     const { lidos, erros } = await lerArquivos(l), listas = lidos.filter(ehModelos);
-    if (lidos.length > listas.length) erros.push("Há um arquivo que não é de gatinhos.");
+    if (lidos.length > listas.length) erros.push("Um dos arquivos não contém modelos do editor de gato.");
     const todosModelos = listas.flatMap(j => j.modelos).filter(x => x && typeof x === "object"), deFora = todosModelos.filter(x => x.receita !== receita.id);
     if (deFora.length) erros.push(deOutra(deFora));
     let entraram = 0;

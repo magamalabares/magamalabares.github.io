@@ -124,7 +124,7 @@ async function contas() {
 
   await caso("a florzinha de exemplo lê 22 × 22 com 6 cores, ponto por ponto", () => {
     const E = abre(Imagem.florzinha(), "auto", { medida: "n" }), aviso = Grade.acharGrade(E), g = Leitura.ler(E);
-    assert.strictEqual(E.preset, "grafico"); assert.strictEqual(aviso, "Isso é um gráfico com grade, mudei o tipo. {tam}");
+    assert.strictEqual(E.preset, "grafico"); assert.strictEqual(aviso, "Gráfico com grade identificado: o tipo de imagem foi alterado. {tam}");
     assert.deepStrictEqual([g.w, g.h, g.pal.length], [22, 22, 6]);
     const par = {}; Imagem.FLOR.join("").split("").forEach((l, k) => { if (l in par) assert.strictEqual(g.c[k], par[l]); par[l] = g.c[k]; });
   });

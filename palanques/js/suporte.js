@@ -76,10 +76,10 @@
 
   function erro(p) {
     const ok = (v, a, b) => Number.isFinite(v) && v >= a && v <= b;
-    if (!ok(p.vao, 15, 150)) return 'A distância entre as patas vai de 15 a 150 mm.';
-    if (!ok(p.dist, 15, 150)) return 'A distância do corpo às patas vai de 15 a 150 mm.';
-    if (![p.pata, p.corpo].every(h => ok(h, 12, 150))) return 'Os pinos vão de 1,2 a 15 cm.';
-    if (2 * lugares(p.vao, p.dist).R > MESA) return 'Com essas distâncias, a base não cabe na mesa da A1 mini.';
+    if (!ok(p.vao, 15, 150)) return 'distância entre as patas: informar de 15 a 150 mm';
+    if (!ok(p.dist, 15, 150)) return 'distância do corpo às patas: informar de 15 a 150 mm';
+    if (![p.pata, p.corpo].every(h => ok(h, 12, 150))) return 'altura dos pinos: informar de 1,2 a 15 cm';
+    if (2 * lugares(p.vao, p.dist).R > MESA) return 'com essas distâncias, a base não cabe na mesa da A1 mini';
     return '';
   }
 

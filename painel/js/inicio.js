@@ -21,7 +21,7 @@ function poeSrc(im) { versao++; fonteCv = deDados(im); Grade.poeImagem(E, im); $
 function abrirArquivo(f) {
   if (!f || !/^image\//.test(f.type)) return; const u = URL.createObjectURL(f), im = new Image();
   im.onload = () => { const c = tela(im.naturalWidth || 1000, im.naturalHeight || 1000); ctx(c).drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); if (!escolhido && E.preset != 'auto') Leitura.escolhePreset(E, 'auto'); vaiPara('prep'); poeFonte(c); };
-  im.onerror = () => { URL.revokeObjectURL(u); diz('Não consegui abrir essa imagem.'); }; im.src = u;
+  im.onerror = () => { URL.revokeObjectURL(u); diz('Não foi possível abrir a imagem. Selecionar um arquivo JPG, PNG ou WEBP.'); }; im.src = u;
 }
 $('escolher').onclick = () => $('arquivo').click();
 $('arquivo').addEventListener('change', e => { abrirArquivo(e.target.files[0]); e.target.value = ''; });
@@ -31,7 +31,7 @@ addEventListener('paste', e => { const it = [...(e.clipboardData ? e.clipboardDa
 $('girar').onclick = () => poeSrc(Imagem.gira(E.src)); $('espelhar').onclick = () => poeSrc(Imagem.espelha(E.src));
 $('cantosTudo').onclick = () => { Grade.poeCantos(E, Imagem.cantosTudo(E.src)); mostra(); };
 
-/* ---------- a imagem com as 4 bolinhas ---------- */
+/* ---------- a imagem com os 4 pontos de corte ---------- */
 let esc = 1;
 function prepara(cv, w, h) { const W = cv.clientWidth || 600, k = W / w, dp = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dp); cv.height = Math.round(h * k * dp); cv.style.height = Math.round(h * k) + 'px'; const x = cv.getContext('2d'); x.setTransform(dp * k, 0, 0, dp * k, 0, 0); return [x, k]; }
 function desenhaFonte() {
@@ -59,7 +59,7 @@ $('mais-opcoes').addEventListener('toggle', desenhaReta);
 /* ---------- estado → página ---------- */
 const tamanho = (w, h) => w + ' × ' + h + ' pontos · ' + Editor.tam(w * E.op.pontoL, h * E.op.pontoA), diz = t => { $('estado').textContent = t; };
 function mostra(aviso = '{tam}') {
-  const op = E.op, im = E.tipo == 'imagem' && !PRE[E.preset].bloco; desenhaFonte(); desenhaReta(); $('nx').value = E.nx; $('ny').value = E.ny; diz(aviso.replace('{tam}', tamanho(E.nx, E.ny)));
+  const op = E.op, im = E.tipo == 'imagem' && !PRE[E.preset].bloco; desenhaFonte(); desenhaReta(); $('nx').value = E.nx; $('ny').value = E.ny; diz(aviso.replace('{tam}', tamanho(...(Leitura.eDesenho(E) ? [E.nx, E.ny] : Leitura.tamanhoFinal(E.nx, E.ny, op)))));
   todos('[data-preset]').forEach(b => b.setAttribute('aria-pressed', b.dataset.preset == E.preset)); $('nCores').value = op.cores; $('contorno').value = op.contorno; $('campoFundo').hidden = $('campoContorno').hidden = !im;
   ['limpar', 'detalhes', 'fundo', 'simbolos'].forEach(k => { $(k).checked = op[k]; }); $('natural').checked = op.medida == 'n';
   todos('input[name=medida]').forEach(r => { r.checked = r.value == (op.medida == 'a' ? 'a' : 'l'); });
@@ -70,7 +70,7 @@ function refaz() { if (Leitura.eDesenho(E)) Grade.conta(E); mostra(); } // a med
 /* ---------- presets e opções ---------- */
 $('presets').innerHTML = Object.entries(PRE).map(([k, p]) => `<button class="pt-botao" type="button" data-preset="${k}" aria-pressed="false">${p.n}</button>`).join('');
 todos('[data-preset]').forEach(b => b.onclick = () => { escolhido = true; Leitura.escolhePreset(E, b.dataset.preset); mostra(); });
-$('nCores').innerHTML = '<option value="auto">Automático</option>' + Array.from({ length: 11 }, (_, i) => `<option value="${i + 2}">${i + 2}</option>`).join('');
+$('nCores').innerHTML = '<option value="auto">automático</option>' + Array.from({ length: 11 }, (_, i) => `<option value="${i + 2}">${i + 2}</option>`).join('');
 $('nCores').onchange = e => { E.op.cores = e.target.value; }; $('contorno').onchange = e => { E.op.contorno = e.target.value; };
 ['limpar', 'detalhes', 'fundo', 'simbolos'].forEach(k => { $(k).onchange = e => { E.op[k] = e.target.checked; }; });
 $('natural').onchange = e => { E.op.medida = e.target.checked ? 'n' : 'l'; refaz(); };
@@ -84,8 +84,8 @@ todos('[data-mexe]').forEach(b => b.onclick = () => { const k = b.dataset.mexe; 
 $('achar').onclick = () => mostra(Grade.acharGrade(E));
 
 /* ---------- gerar ---------- */
-function trabalha(faz) { // deixa o "Gerando…" aparecer antes da conta
-  const b = [$('gerar'), $('ler')]; b.forEach(x => { x.disabled = true; }); $('opcoes').hidden = true; diz('Gerando…');
+function trabalha(faz) { // deixa o "gerando…" aparecer antes da conta
+  const b = [$('gerar'), $('ler')]; b.forEach(x => { x.disabled = true; }); $('opcoes').hidden = true; diz('gerando…');
   setTimeout(async () => { try { await faz(); } finally { b.forEach(x => { x.disabled = false; }); } }, 40);
 }
 async function usa(g) { if (!await Editor.podeTrocar()) return; Editor.troca({ ...g, pontoL: E.op.pontoL, pontoA: E.op.pontoA }); vaiPara('graf'); }
@@ -100,20 +100,19 @@ function miniatura(g) { const a = E.op.pontoA / E.op.pontoL, z = Math.max(2, Mat
 
 /* ---------- abas ---------- */
 function vaiPara(a) {
-  const g = a == 'graf' && !!Editor.G; $('prep').hidden = g; $('graf-sec').hidden = !g;
+  const g = a == 'graf' && !!Editor.G; $('prep').hidden = g; $('graf-sec').hidden = !g; $('abaGraf').disabled = !Editor.G;
   [['abaPrep', !g], ['abaGraf', g]].forEach(([i, sim]) => { $(i).setAttribute('aria-selected', sim); $(i).tabIndex = sim ? 0 : -1; }); if (g) Editor.ajusta(); else { desenhaFonte(); desenhaReta(); }
 }
 $('abaPrep').onclick = () => vaiPara('prep'); $('abaGraf').onclick = () => vaiPara('graf');
-document.querySelector('.mg-abas').addEventListener('keydown', e => { if (e.key != 'ArrowLeft' && e.key != 'ArrowRight') return; const g = $('graf-sec').hidden; vaiPara(g ? 'graf' : 'prep'); $(g ? 'abaGraf' : 'abaPrep').focus(); });
+document.querySelector('.mg-abas').addEventListener('keydown', e => { if ((e.key != 'ArrowLeft' && e.key != 'ArrowRight') || !Editor.G) return; const g = $('graf-sec').hidden; vaiPara(g ? 'graf' : 'prep'); $(g ? 'abaGraf' : 'abaPrep').focus(); });
 Editor.avisa.abriu = () => vaiPara('graf');
 let larg = innerWidth; addEventListener('resize', () => { if (innerWidth == larg) return; larg = innerWidth; if ($('graf-sec').hidden) { desenhaFonte(); desenhaReta(); } else Editor.ajusta(); });
 
-/* ---------- começo: a florzinha, e o gráfico guardado neste navegador, se houver ---------- */
+/* ---------- começo: a imagem de exemplo, e o gráfico guardado neste navegador, se houver ---------- */
 {
   const f = Imagem.florzinha(), c = deDados(f), x = ctx(c); x.fillStyle = '#777'; x.font = '11px sans-serif'; x.textAlign = 'center'; for (let i = 0; i < f.nx; i++) x.fillText(f.nx - i, i * f.s + f.s / 2, f.ny * f.s + 16);
   poeFonte(c); Grade.acharGrade(E);
-  if (!Editor.lembra()) { const { medida, pontoL, pontoA } = E.op; E.op.medida = 'n'; const g = Leitura.ler(E); E.op.medida = medida; Editor.troca({ ...g, pontoL, pontoA }); }
-  mostra(); vaiPara('graf');
+  const ha = Editor.lembra(); mostra(); vaiPara(ha ? 'graf' : 'prep');
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => Editor.mostra());
 window.Painel = { E, get versao() { return versao; }, vaiPara, mostra }; // para os testes e o console

@@ -130,7 +130,7 @@ caso("a carinha só muda materiais, montagem e acabamento", () => {
   const [o, s] = ["olhinho", "soninho"].map(carinha => R.comCarinha(receita, { carinha, olho_nome: "verdes" }));
   const muda = Object.keys(receita).filter(k => JSON.stringify(o[k]) !== JSON.stringify(s[k]));
   assert.deepStrictEqual(muda.sort(), ["materiais", "montagem", "rosto"]);
-  assert.ok(o.materiais.some(m => /Olhinhos Sinint verdes/.test(m)) && !s.materiais.some(m => /Olhinhos/.test(m)));
+  assert.ok(o.materiais.some(m => /Olhos Sinint verdes/.test(m)) && !s.materiais.some(m => /Olhos Sinint/.test(m)));
   assert.ok(s.rosto.some(t => /olhos fechados/.test(t)) && !o.rosto.some(t => /olhos fechados/.test(t)));
   assert.deepStrictEqual(R.linhas(o, bolinha), R.linhas(s, bolinha));
 });
@@ -175,7 +175,7 @@ caso("modelo de outra receita ou com defeito não abre", () => {
   assert.throws(() => R.conferirModelo(receita, { ...bolinha, corpo: { ...bolinha.corpo, 5: "Z".repeat(24) } }), e => e.carreira === 5);
   for (const paleta of [[], [{ letra: "A", cor: "vermelho" }], [{ letra: "AB", cor: "#ffffff" }], [...bolinha.paleta, bolinha.paleta[0]]])
     assert.throws(() => R.conferirModelo(receita, { ...bolinha, paleta }), /cores/);
-  for (const x of [null, {}, { corpo: {} }, "texto"]) assert.throws(() => R.conferirModelo(receita, x), /gatinho/);
+  for (const x of [null, {}, { corpo: {} }, "texto"]) assert.throws(() => R.conferirModelo(receita, x), /modelo/);
   R.linhas(receita, R.modeloLiso(receita));
 });
 
@@ -244,7 +244,7 @@ caso("materiais do gatinho entram no lugar dos da receita, e a carinha continua 
   assert.deepStrictEqual(m.materiais, ["Fio de algodão"]);
   assert.strictEqual(R.conferirModelo(receita, bolinha).materiais, null);
   const rc = R.comCarinha(R.comMateriais(receita, m), m);
-  assert.deepStrictEqual(rc.materiais, ["Fio de algodão", "Olhinhos Sinint castanhos de 8 mm"]);
+  assert.deepStrictEqual(rc.materiais, ["Fio de algodão", "Olhos Sinint castanhos de 8 mm"]);
   assert.strictEqual(R.comMateriais(receita, { materiais: null }), receita);
 });
 caso("avisos do fio", () => {
