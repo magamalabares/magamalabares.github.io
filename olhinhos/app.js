@@ -42,11 +42,19 @@
   };
   const LEQUE = ["esq", "dir", "cima", "baixo", "nariz", "frente"];
   // casal: o boneco da esquerda olha para a direita e o da direita, para a esquerda.
-  // settings.casal.alto: quem é mais alto ("igual", "e" = o da esquerda, "d" = o da direita); dif: diferença de 0 a 1.
-  // O mais alto olha para baixo e o mais baixo olha para cima, com o mesmo ângulo.
-  const CASAIS = { casal: "casal (→ e ←)", "casal-e": "casal: só o da esquerda →", "casal-d": "casal: só o da direita ←" };
-  function ladoCasal(ch, lado) {
-    const { alto, dif } = state.settings.casal, y = alto === "igual" ? 0 : (alto === lado ? -1 : 1) * Math.round(dif * 65) / 100;
+  // sel[].dir: "casal" = os dois bonecos na linha (3 pares cada); "casal-e" / "casal-d" = a linha inteira é de um boneco só,
+  // para formar o par com outro personagem da folha.
+  // sel[].alto: quem é mais alto ("igual", "e" = o da esquerda, "d" = o da direita); sel[].dif: diferença de 0,1 a 1.
+  // Linhas salvas antes da altura por linha usam settings.casal. O mais alto olha para baixo e o mais baixo, para cima.
+  // "casal-linhas": o mesmo casal, com uma linha inteira para cada boneco (vira dois blocos na folha).
+  const CASAIS = { casal: 1, "casal-linhas": 1, "casal-e": 1, "casal-d": 1 };
+  const MODOS_CASAL = [["casal", "os dois na mesma linha"], ["casal-linhas", "uma linha para cada"], ["casal-e", "só o da esquerda"], ["casal-d", "só o da direita"]];
+  const doisBonecos = s => s.dir === "casal" || s.dir === "casal-linhas";
+  // lado em que o boneco aparece: no casal com os dois, o pedido; nos outros, o da própria linha
+  const ladoNoCasal = (s, lado) => doisBonecos(s) ? lado : s.dir.slice(-1);
+  const alturaDe = s => s && s.alto ? { alto: s.alto, dif: s.dif ?? .5 } : state.settings.casal;
+  function ladoCasal(ch, lado, cfg = state.settings.casal) {
+    const { alto, dif } = cfg, y = alto === "igual" ? 0 : (alto === lado ? -1 : 1) * Math.round(dif * 65) / 100;
     const vira = c => c._metades ? { ...c, _metades: c._metades.map(vira) } : { ...c, olhar: { ...O.lerOlhar(c.olhar), x: lado === "e" ? .75 : -.75, y, modo: "juntos" }, _v: (c._v || 0) + "@c" + lado + y };
     return vira(ch);
   }
@@ -63,25 +71,27 @@
       camadas: (ch.camadas || []).map(l => l.t === "brilho" ? { ...l, cor: c.luz } : l), _v: (ch._v || 0) + "#" + id };
   }
   // cores de um item da folha: [boneco da esquerda, boneco da direita]
-  const coresDe = s => { const a = s.cor || "orig"; return [a, s.dir === "casal" ? s.cor2 || a : a]; };
+  const coresDe = s => { const a = s.cor || "orig"; return [a, doisBonecos(s) ? s.cor2 || a : a]; };
   // personagem pronto para a folha: cor, direção, nome e faixa
   function montar(ch, s) {
-    const [c1, c2] = ch.olhar ? coresDe(s) : ["orig", "orig"], A = pintar(ch, c1), B = pintar(ch, c2), pronto = virar(A, s.dir, B);
-    if (c1 === "orig" && c2 === "orig") return pronto;
+    const [c1, c2] = ch.olhar ? coresDe(s) : ["orig", "orig"], A = pintar(ch, c1), B = pintar(ch, c2), pronto = virar(A, s.dir === "casal-linhas" ? "casal" : s.dir, B, alturaDe(s));
     const nome = c => c === "orig" ? ch.cor || "ORIGINAL" : c;
-    return { ...pronto, name: (ch.modelo || ch.name) + " · " + nome(c1) + (c2 !== c1 ? " + " + nome(c2) : ""), band: c2 !== c1 ? A.band.split("|")[0] + "|" + B.band.split("|")[0] : A.band };
+    // estilos de olho de boneca (com "modelo") levam sempre o estilo e a cor no nome; os outros personagens, só com cor trocada
+    const r = c1 === "orig" && c2 === "orig" && !(ch.modelo && ch.cor) ? pronto
+      : { ...pronto, name: (ch.modelo || ch.name) + " · " + nome(c1) + (c2 !== c1 ? " + " + nome(c2) : ""), band: c2 !== c1 ? A.band.split("|")[0] + "|" + B.band.split("|")[0] : A.band };
+    return s.titulo ? { ...r, name: s.titulo } : r;   // sel[].titulo: nome da faixa escrito pela pessoa
   }
-  const rotuloCasal = lado => (lado === "e" ? "olha à direita" : "olha à esquerda") + (state.settings.casal.alto === "igual" ? "" : state.settings.casal.alto === lado ? " · mais alto" : " · mais baixo");
+  const rotuloCasal = (lado, cfg) => (lado === "e" ? "olha à direita" : "olha à esquerda") + (cfg.alto === "igual" ? "" : cfg.alto === lado ? " · mais alto" : " · mais baixo");
   const dirOk = d => d === "leque" || d in CASAIS || Object.prototype.hasOwnProperty.call(DIRECOES, d);
   // personagem olhando para um lado; quem não tem "olhar" ganha o fundo branco padrão
-  function virar(ch, d, outro = ch) {
+  function virar(ch, d, outro = ch, cfg = state.settings.casal) {
     if (!d) return ch;
     if (d === "leque") return { ...ch, _leque: LEQUE.map(k => virar(ch, k)) };
     if (d === "casal") {   // 3 pares para cada boneco
-      const [e, r] = ch._metades || [ch, outro], A = ladoCasal(e, "e"), B = ladoCasal(r, "d");
-      return { ...ch, _casal: [rotuloCasal("e"), rotuloCasal("d")], _leque: [A, A, A, B, B, B] };
+      const [e, r] = ch._metades || [ch, outro], A = ladoCasal(e, "e", cfg), B = ladoCasal(r, "d", cfg);
+      return { ...ch, _casal: [rotuloCasal("e", cfg), rotuloCasal("d", cfg)], _leque: [A, A, A, B, B, B] };
     }
-    if (d in CASAIS) return { ...ladoCasal(ch, d.slice(-1)), _casal: [rotuloCasal(d.slice(-1))] };
+    if (d in CASAIS) return { ...ladoCasal(ch, d.slice(-1), cfg), _casal: [rotuloCasal(d.slice(-1), cfg)] };
     if (ch._metades) return { ...ch, _metades: ch._metades.map(m => virar(m, d)) };
     const { x, y, modo = "juntos" } = DIRECOES[d];
     return { ...ch, olhar: { ...O.lerOlhar(ch.olhar), x, y, modo }, _v: (ch._v || 0) + "@" + d };
@@ -97,7 +107,10 @@
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved && typeof saved === "object") {
       if (Array.isArray(saved.custom)) state.custom = saved.custom.filter(validChar);
-      if (Array.isArray(saved.sel)) state.sel = saved.sel.filter(s => s && typeof s.id === "string").map(s => ({ id: s.id, qty: s.qty, ...(VERSOES.some(([v]) => v === s.versao) ? { versao: s.versao } : {}), ...(dirOk(s.dir) ? { dir: s.dir } : {}), ...(corOk(s.cor) ? { cor: s.cor } : {}), ...(corOk(s.cor2) ? { cor2: s.cor2 } : {}) }));
+      if (Array.isArray(saved.sel)) state.sel = saved.sel.filter(s => s && typeof s.id === "string").map(s => ({ id: s.id, qty: s.qty, ...(VERSOES.some(([v]) => v === s.versao) ? { versao: s.versao } : {}), ...(dirOk(s.dir) ? { dir: s.dir } : {}), ...(corOk(s.cor) ? { cor: s.cor } : {}), ...(corOk(s.cor2) ? { cor2: s.cor2 } : {}),
+        ...(typeof s.titulo === "string" && s.titulo.trim() ? { titulo: s.titulo.trim().slice(0, 40).toUpperCase() } : {}),
+        ...(typeof s.titulo2 === "string" && s.titulo2.trim() ? { titulo2: s.titulo2.trim().slice(0, 40).toUpperCase() } : {}),
+        ...(["igual", "e", "d"].includes(s.alto) ? { alto: s.alto, dif: Number.isFinite(s.dif) ? Math.max(.1, Math.min(1, s.dif)) : .5 } : {}) }));
       if (saved.settings) state.settings = { ...state.settings, ...saved.settings };
       if (saved.editados && typeof saved.editados === "object")
         Object.entries(saved.editados).forEach(([id, c]) => { if (validChar(c) && LIB.some(x => x._id === id)) state.editados[id] = c; });
@@ -308,59 +321,125 @@
 
   // ---------- selecionados ----------
   const versaoDe = s => s.versao || (state.settings.pastel ? "pastel" : "normal");
+  let linhaN = 0;   // nomes únicos para os grupos de opções de cada linha
   function renderSelected() {
     const box = $("#selecionados"); box.textContent = "";
     const mudou = () => { save(); renderSelected(); schedulePreview(); };
     const linhas = [];
     state.sel.forEach(s => {
       const ch = byId(s.id); if (!ch || oculto(ch)) return;
-      const v = versaoDe(s), visto = montar(ch, s);
+      // em "uma linha para cada", o nome do topo é o da 1ª linha (o boneco da esquerda)
+      const base = s.dir === "casal-linhas" ? (({ cor2, titulo2, ...r }) => ({ ...r, dir: "casal-e" }))(s) : s;
+      const v = versaoDe(s), visto = montar(ch, base), padrao = s.titulo ? montar(ch, { ...base, titulo: "" }).name : visto.name;
       const lista = (classe, rotulo, opcoes, valor, mudar) => {
         const x = el("select", { class: "sel-campo " + classe, title: rotulo, "aria-label": rotulo + " de " + visto.name }, ...opcoes.map(([k, t]) => el("option", { value: k, text: t })));
         x.value = valor; x.addEventListener("change", () => { mudar(x.value); mudou(); }); return x;
       };
-      linhas.push(el("div", { class: "sel-linha" },
-        el("span", { class: "sel-nome", title: visto.name },
-          el("i", { class: "sel-faixa", "aria-hidden": "true", style: `background:${bandCss(v === "pastel" ? O.faixaPastel(visto.band) : visto.band)}` }), el("span", { text: visto.name })),
-        ch.olhar ? el("button", { type: "button", class: "sel-cor", title: "escolher a cor", "aria-label": "escolher a cor de " + ch.name, onclick: () => abrirCores(s) },
-          ...[...new Set(coresDe(s))].map(c => el("i", { style: `background:${corCss(pintar(ch, c))}` })), "cor") : el("span", { class: "sel-sem-cor", "aria-hidden": "true", text: "—" }),
+      const [titulo, volta] = campoTitulo(s, "titulo", padrao, visto.name, "nome na faixa do pdf", mudou);
+      const casal = s.dir in CASAIS;
+      linhas.push(el("div", { class: "sel-linha" + (casal ? " com-casal" : "") },
+        el("span", { class: "sel-nome" },
+          el("i", { class: "sel-faixa", "aria-hidden": "true", style: `background:${bandCss(v === "pastel" ? O.faixaPastel(visto.band) : visto.band)}` }), titulo, volta),
+        ch.olhar ? botaoCor(s, ch, "e", "sel-cor") : el("span", { class: "sel-sem-cor", "aria-hidden": "true", text: "—" }),
         lista("sel-versao", "versão dos olhos", VERSOES, v, x => { s.versao = x; }),
-        lista("sel-dir", "direção do olhar", [["", ch.olhar ? "original" : "sem direção"], ...Object.entries(CASAIS), ...Object.entries(DIRECOES).map(([k, d]) => [k, d.curto]), ["leque", "sortido (6 direções)"]],
-          s.dir || "", x => { if (x) s.dir = x; else delete s.dir; }),
+        lista("sel-dir", "direção do olhar", [["", ch.olhar ? "original" : "sem direção"], ...Object.entries(DIRECOES).map(([k, d]) => [k, d.curto]), ["leque", "sortido (6 direções)"], ["casal", "casal (frente a frente)"]],
+          casal ? "casal" : s.dir || "", x => { if (x === "casal") { if (!casal) s.dir = "casal"; } else if (x) s.dir = x; else delete s.dir; }),
         el("button", { type: "button", class: "sel-mini sel-qtd", title: "quantidade: 12 ou 24 olhos por tamanho", "aria-label": "quantidade de " + visto.name + ": " + (s.qty === 2 ? "24" : "12") + " olhos por tamanho", text: s.qty === 2 ? "24" : "12", onclick: () => { s.qty = s.qty === 2 ? 1 : 2; mudou(); } }),
         el("button", { type: "button", class: "sel-mini sel-dup", "aria-label": "duplicar " + visto.name, title: "duplicar, para usar outra cor ou direção", text: "+1", onclick: () => { state.sel.splice(state.sel.indexOf(s) + 1, 0, { ...s }); mudou(); } }),
-        el("button", { type: "button", class: "sel-mini sel-rm", "aria-label": "remover " + visto.name, title: "remover da folha", text: "✕", onclick: () => { state.sel = state.sel.filter(x => x !== s); save(); renderList(); renderSelected(); schedulePreview(); } })));
+        el("button", { type: "button", class: "sel-mini sel-rm", "aria-label": "remover " + visto.name, title: "remover da folha", text: "✕", onclick: () => { state.sel = state.sel.filter(x => x !== s); save(); renderList(); renderSelected(); schedulePreview(); } }),
+        casal ? painelCasal(s, ch, mudou) : null));
     });
     if (linhas.length) box.append(el("div", { class: "sel-cab", "aria-hidden": "true" },
       ...["cor", "versão", "olhar", "olhos"].map(t => el("span", { text: t }))), ...linhas);
-    renderCasal();
     const vazio = !selectedChars().length; $("#motivo").hidden = !vazio;
     ["#btn-pdf", "#btn-png", "#btn-lab"].forEach(id => { $(id).disabled = vazio; });
+  }
+  // nome da faixa no PDF: editável; apagar volta ao nome original
+  function campoTitulo(s, chave, padrao, atual, rotulo, mudou) {
+    const campo = el("input", { type: "text", class: "sel-titulo", maxlength: "40", spellcheck: "false", autocomplete: "off", "aria-label": rotulo, title: rotulo });
+    campo.value = atual;
+    const volta = el("button", { type: "button", class: "sel-volta", text: "↺", title: "voltar ao nome original: " + padrao, "aria-label": "voltar ao nome original" });
+    volta.hidden = !s[chave];
+    campo.addEventListener("input", () => { const t = campo.value.trim().toUpperCase(); if (t && t !== padrao) s[chave] = t; else delete s[chave]; volta.hidden = !s[chave]; save(); schedulePreview(); });
+    campo.addEventListener("change", () => { campo.value = s[chave] || padrao; });
+    volta.addEventListener("click", () => { delete s[chave]; mudou(); });
+    return [campo, volta];
+  }
+  // botão de cor de um boneco (lado "e" = o da esquerda ou o único; "d" = o da direita no casal)
+  function botaoCor(s, ch, lado, classe) {
+    const c = coresDe(s)[lado === "d" ? 1 : 0], cores = lado === "e" && classe === "sel-cor" ? [...new Set(coresDe(s))] : [c];
+    return el("button", { type: "button", class: classe, title: "escolher a cor", "aria-label": "escolher a cor de " + ch.name + (doisBonecos(s) ? lado === "d" ? ", boneco da direita" : ", boneco da esquerda" : ""), onclick: () => abrirCores(s, lado) },
+      ...cores.map(k => el("i", { style: `background:${corCss(pintar(ch, k))}` })), "cor");
+  }
+
+  // ---------- casal: opções dentro da própria linha ----------
+  function painelCasal(s, ch, mudou) {
+    const n = ++linhaN, cfg = alturaDe(s), dois = doisBonecos(s), so = dois ? null : s.dir.slice(-1);
+    const grupo = (rotulo, opcoes, atual, mudar) => el("div", { class: "casal-campo" }, el("span", { class: "casal-rot", id: `casal-${rotulo}-${n}`, text: rotulo }),
+      el("div", { class: "mg-segmento", role: "radiogroup", "aria-labelledby": `casal-${rotulo}-${n}` }, ...opcoes.map(([v, t]) => {
+        const i = el("input", { type: "radio", name: `casal-${rotulo}-${n}`, value: v }); i.checked = v === atual;
+        i.addEventListener("change", () => mudar(v)); return el("label", {}, i, el("span", { text: t }));
+      })));
+    // cena: os dois bonecos frente a frente, com a diferença de altura; o lado sem boneco fica tracejado
+    const lados = [["e", 0], ["d", 1]].map(([l, m]) => {
+      const fig = el("figure", { class: "casal-boneco" }), olhos = el("span", { class: "casal-olhos" });
+      if (dois || so === l) {
+        const linhas = s.dir === "casal-linhas";
+        fig.append(olhos, el("figcaption", { text: (l === "e" ? "esquerda · olha →" : "direita · olha ←") + (linhas ? l === "e" ? " · 1ª linha" : " · 2ª linha" : "") }),
+          ch.olhar ? botaoCor(s, ch, dois ? l : "e", "sel-cor casal-cor") : null);
+        if (linhas && l === "d") {   // a 1ª linha usa o nome do topo; a 2ª tem o próprio
+          const { cor2, titulo2, ...r } = s, padrao2 = montar(ch, { ...r, dir: "casal-d", cor: coresDe(s)[1], titulo: "" }).name;
+          const [campo, volta] = campoTitulo(s, "titulo2", padrao2, s.titulo2 || padrao2, "nome da 2ª linha na faixa do pdf", mudou);
+          fig.append(el("span", { class: "casal-nome2" }, campo, volta));
+        }
+      } else fig.append(el("span", { class: "casal-olhos vazio" }, el("i"), el("i")), el("figcaption", { text: "outro personagem da folha, em “só o da " + (l === "e" ? "esquerda" : "direita") + "”" }));
+      fig.classList.toggle("ausente", !(dois || so === l));
+      return { l, m, fig, olhos };
+    });
+    const cena = el("div", { class: "casal-cena", "aria-hidden": "true" }, ...lados.map(x => x.fig));
+    const desenhar = () => {
+      const c = alturaDe(s), [c1, c2] = coresDe(s);
+      lados.forEach(({ l, m, fig, olhos }) => {
+        fig.style.transform = `translateY(${c.alto === "igual" ? 0 : (c.alto === l ? -1 : 1) * c.dif * 16}px)`;
+        if (fig.classList.contains("ausente")) return;
+        let x = pintar(ch, dois ? (m ? c2 : c1) : c1); if (x._metades) x = x._metades[dois ? m : 0];
+        olhos.textContent = ""; [0, 1].forEach(lado => olhos.append(O.renderEye(ladoCasal(x, l, c), lado, 96)));
+      });
+    };
+    const dif = el("input", { type: "range", min: "0.1", max: "1", step: "0.05", value: String(cfg.dif), "aria-label": "diferença de altura" });
+    dif.addEventListener("input", () => { s.alto = alturaDe(s).alto; s.dif = parseFloat(dif.value); save(); desenhar(); schedulePreview(); });
+    const p = el("div", { class: "sel-casal" },
+      grupo("na linha", MODOS_CASAL, s.dir, v => { s.dir = v; mudou(); }),
+      cena,
+      grupo("mais alto", [["igual", "mesma altura"], ["e", "o da esquerda"], ["d", "o da direita"]], cfg.alto, v => { s.alto = v; s.dif = alturaDe(s).dif; mudou(); }),
+      cfg.alto === "igual" ? null : el("label", { class: "param casal-dif" }, "diferença de altura", dif),
+      so ? el("p", { class: "casal-dica", text: `o par se forma com outro personagem da folha em “só o da ${so === "e" ? "direita" : "esquerda"}”, com a mesma altura` }) : null);
+    desenhar();
+    return p;
   }
 
   // ---------- janela de cores ----------
   const corCss = c => `linear-gradient(180deg, ${c.colors.map((x, i) => `${O.viv(x)} ${c.stops[i]}%`).join(", ")})`;
-  function abrirCores(s) {
+  // lado "e": a cor da linha (ou do boneco da esquerda no casal); lado "d": a do boneco da direita no casal
+  function abrirCores(s, lado = "e") {
     const d = $("#cores"), ch = byId(s.id); if (!ch) return;
+    const direita = lado === "d" && doisBonecos(s);
     // uma prévia do próprio modelo em cada cor
     const amostras = ["orig", ...CORES.map(c => c.nome)].map(id => [id, O.renderEye({ ...pintar(ch, id) }, 0, 104).toDataURL()]);
     const mudou = () => { save(); renderSelected(); schedulePreview(); desenhar(); };
-    const grade = (rotulo, atual, escolher) => el("div", { role: "group", "aria-label": rotulo }, el("p", { class: "ol-rotulo", text: rotulo }),
-      el("div", { class: "cores-grade" }, ...amostras.map(([id, src]) => el("button", { type: "button", class: "cor-op" + (id === atual ? " ativo" : ""), "aria-pressed": String(id === atual), onclick: () => { escolher(id); mudou(); } },
-        el("img", { src, alt: "", width: "52", height: "52" }), el("span", { text: id === "orig" ? "original" : id.toLowerCase() })))));
     function desenhar() {
-      const corpo = $("#cores-corpo"), rolagem = corpo.scrollTop, casal = s.dir === "casal", [c1, c2] = coresDe(s), duas = casal && s.cor2 != null;
-      $("#cores-titulo").textContent = "cor · " + (ch.modelo || ch.name); corpo.textContent = "";
-      const par = el("div", { class: "cores-par", "aria-hidden": "true" });
-      (casal ? [["e", c1], ["d", c2]] : [[null, c1]]).forEach(([l, c]) => { const x = l ? ladoCasal(pintar(ch, c), l) : virar(pintar(ch, c), s.dir === "leque" ? "" : s.dir); par.append(el("span", {}, O.renderEye(x, 0, 112), O.renderEye(x, 1, 112))); });
-      const cb = el("input", { type: "checkbox", id: "cores-duas" }); cb.checked = duas;
-      cb.addEventListener("change", () => { if (cb.checked) { s.dir = "casal"; s.cor2 = c1; } else delete s.cor2; mudou(); });
-      corpo.append(par, el("label", { class: "mg-check" }, cb, el("span", { text: "casal com cores diferentes " }, el("small", { text: "(metade da linha para cada um)" }))));
-      if (duas) corpo.append(el("button", { type: "button", class: "mg-botao-sec mg-mini-botao", text: "trocar os lados", onclick: () => { s.cor = c2; s.cor2 = c1; mudou(); } }),
-        grade("boneco da esquerda", c1, id => { s.cor = id; }), grade("boneco da direita", c2, id => { s.cor2 = id; }));
-      else corpo.append(grade("cor", c1, id => { s.cor = id; }));
+      const corpo = $("#cores-corpo"), rolagem = corpo.scrollTop, atual = coresDe(s)[direita ? 1 : 0];
+      $("#cores-titulo").textContent = (doisBonecos(s) ? direita ? "cor do boneco da direita · " : "cor do boneco da esquerda · " : "cor · ") + (ch.modelo || ch.name);
+      corpo.textContent = "";
+      let x = pintar(ch, atual); if (x._metades) x = x._metades[direita ? 1 : 0];
+      x = s.dir in CASAIS ? ladoCasal(x, ladoNoCasal(s, lado), alturaDe(s)) : virar(x, s.dir === "leque" ? "" : s.dir);
+      corpo.append(el("div", { class: "cores-par", "aria-hidden": "true" }, el("span", {}, O.renderEye(x, 0, 112), O.renderEye(x, 1, 112))));
+      if (direita && s.cor2 != null) corpo.append(el("button", { type: "button", class: "mg-botao-sec mg-mini-botao", text: "usar a mesma cor do boneco da esquerda", onclick: () => { delete s.cor2; mudou(); } }));
+      corpo.append(el("div", { class: "cores-grade", role: "group", "aria-label": "cor" }, ...amostras.map(([id, src]) => el("button", { type: "button", class: "cor-op" + (id === atual ? " ativo" : ""), "aria-pressed": String(id === atual), onclick: () => { if (direita) s.cor2 = id; else s.cor = id; mudou(); } },
+        el("img", { src, alt: "", width: "52", height: "52" }), el("span", { text: id === "orig" ? "original" : id.toLowerCase() })))));
       corpo.scrollTop = rolagem;
     }
+    $("#cores-todas").hidden = direita;
     $("#cores-todas").onclick = () => {   // uma linha para cada cor pronta, no lugar deste item
       const { cor, cor2, ...r } = s; state.sel.splice(state.sel.indexOf(s), 1, ...CORES.map(c => ({ ...r, cor: c.nome })));
       d.close(); save(); renderSelected(); schedulePreview();
@@ -368,27 +447,17 @@
     desenhar(); d.showModal();
   }
 
-  // ---------- casal: quem é mais alto ----------
-  // só aparece quando algum personagem da folha está em "Casal"
-  function renderCasal() {
-    const c = state.settings.casal, ativos = state.sel.filter(s => s.dir in CASAIS && byId(s.id) && !oculto(byId(s.id)));
-    $("#casal").hidden = !ativos.length; if (!ativos.length) return;
-    document.querySelectorAll('input[name="casal-alto"]').forEach(r => r.checked = r.value === c.alto);
-    $("#casal-dif-campo").hidden = c.alto === "igual"; $("#casal-dif").value = String(c.dif);
-    // prévia: os dois bonecos frente a frente, com a diferença de altura
-    const acha = (l, m) => { const s = ativos.find(s => s.dir === "casal") || ativos.find(s => s.dir === "casal-" + l) || ativos[0]; return pintar(byId(s.id), coresDe(s)[m]); };
-    [["e", 0], ["d", 1]].forEach(([l, m]) => {
-      let ch = acha(l, m); if (ch._metades) ch = ch._metades[m];
-      const box = $("#casal-" + l); box.textContent = "";
-      [0, 1].forEach(s => box.append(O.renderEye(ladoCasal(ch, l), s, 96)));
-      box.style.transform = `translateY(${c.alto === "igual" ? 0 : (c.alto === l ? -1 : 1) * c.dif * 20}px)`;
-    });
-  }
-
   // ---------- prévia da folha ----------
   let pages = [], pageIdx = 0, prevTimer = 0;
   const opts = () => ({ ...state.settings });
-  const selectedChars = () => state.sel.map(s => { const ch = byId(s.id); return ch && !oculto(ch) ? { ...montar(ch, s), qty: s.qty, versao: versaoDe(s) } : null; }).filter(Boolean);
+  // cada item da folha vira um bloco; "uma linha para cada" vira dois (o boneco da esquerda e o da direita)
+  const selectedChars = () => state.sel.flatMap(s => {
+    const ch = byId(s.id); if (!ch || oculto(ch)) return [];
+    const extra = { qty: s.qty, versao: versaoDe(s) };
+    if (s.dir !== "casal-linhas") return [{ ...montar(ch, s), ...extra }];
+    const [c1, c2] = coresDe(s), { cor2, titulo2, ...r } = s;
+    return [{ ...montar(ch, { ...r, dir: "casal-e" }), ...extra }, { ...montar(ch, { ...r, dir: "casal-d", cor: c2, titulo: titulo2 }), ...extra }];
+  });
   function schedulePreview() { cancelAnimationFrame(prevTimer); prevTimer = requestAnimationFrame(renderPreview); }
   function renderPreview() {
     const chars = selectedChars(), cv = $("#previa");
@@ -872,8 +941,6 @@
     $("#btn-lab").addEventListener("click", () => makeImagens("lab"));
     $("#pastel-todos").checked = state.settings.pastel;
     $("#pastel-todos").addEventListener("change", e => { state.settings.pastel = e.target.checked; save(); renderSelected(); schedulePreview(); });
-    document.querySelectorAll('input[name="casal-alto"]').forEach(r => r.addEventListener("change", () => { state.settings.casal.alto = r.value; save(); renderCasal(); schedulePreview(); }));
-    $("#casal-dif").addEventListener("input", e => { state.settings.casal.dif = parseFloat(e.target.value); save(); renderCasal(); schedulePreview(); });
     $("#prev").addEventListener("click", () => { pageIdx--; renderPreview(); });
     $("#next").addEventListener("click", () => { pageIdx++; renderPreview(); });
     $("#titulo").value = state.settings.title;
