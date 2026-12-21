@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpattern id='x' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Crect width='16' height='16' fill='%23fff8ec'/%3E%3Crect width='8' height='16' fill='%23419e2f' fill-opacity='.4'/%3E%3Crect width='16' height='8' fill='%23419e2f' fill-opacity='.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23x)' stroke='%23176a4e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='24.5' fill='%23fff8ec'/%3E%3Cpath d='M18 44V25M18 31a7 7 0 0 1 14 0V44M32 31a7 7 0 0 1 14 0V44' fill='none' stroke='%23c4161c' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Nº 10 · Corpinhos de amigurumi · magamalabares</title>
+<meta name="description" content="Mude as carreiras de um corpinho de amigurumi e veja o boneco 3D se refazer ponto por ponto, com aviso quando a conta não fecha.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Patrick+Hand&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/magamalabares.css">
+<script src="../assets/cursor.js"></script>
+<link rel="stylesheet" href="corpinhos.css">
+</head>
+<body>
+<div class="mg-pagina">
+  <header class="mg-topo">
+    <a class="mg-marca" href="../">magamalabares</a>
+  </header>
+
+  <main class="mg-rotulo">
+    <div class="mg-cabeca">
+      <p class="mg-numero">Variedade Nº 10</p>
+      <h1>Corpinhos de amigurumi</h1>
+      <p class="mg-sub">Sinint amigurumis · mude uma carreira e veja o boneco se refazer</p>
+    </div>
+
+    <!-- ===================== RECEITAS E VERSÕES ===================== -->
+    <section class="co-topo" aria-label="Receitas e versões">
+      <div class="co-barra">
+        <button class="mg-botao-sec mg-mini-botao" type="button" id="abrir">Abrir receita</button>
+        <button class="mg-botao-sec mg-mini-botao" type="button" id="importar">Importar versões</button>
+        <button class="mg-botao-sec mg-mini-botao" type="button" id="exportar" disabled>Exportar versões</button>
+        <button class="mg-botao-sec mg-mini-botao" type="button" id="esquecer" hidden>Esquecer receitas</button>
+        <span id="recado" role="status"></span>
+      </div>
+      <input type="file" id="arquivo" accept=".json,application/json" multiple hidden>
+      <p class="mg-aviso" id="naoguarda" hidden>Este navegador não deixou guardar. Exporte as versões antes de fechar a página.</p>
+      <div class="mg-abas co-abas" id="abas" role="tablist" aria-label="Receitas"></div>
+      <p class="co-credito" id="credito" hidden></p>
+      <div class="co-grupo">
+        <div class="co-barra co-titulo">
+          <span class="mg-mini-titulo" id="versoesNome">Versões</span>
+          <button class="mg-botao-sec mg-mini-botao" type="button" id="renomear" aria-label="Renomear a versão" hidden>Renomear</button>
+          <button class="mg-botao-sec mg-mini-botao" type="button" id="apagar" aria-label="Apagar a versão" hidden>Apagar</button>
+        </div>
+        <div class="co-versoes" id="versoes" role="group" aria-labelledby="versoesNome"></div>
+      </div>
+      <div class="mg-aviso co-solta" id="solta" hidden>
+        <span role="status">Você tem mudanças que ainda não guardou.</span>
+        <button class="mg-botao mg-mini-botao" type="button" id="guardar">Guardar como nova versão</button>
+      </div>
+    </section>
+
+    <div class="co-corpo" id="painel" role="tabpanel">
+      <!-- ===================== BONECO ===================== -->
+      <div class="co-esq">
+        <div class="co-palco" id="palco">
+          <canvas id="tela" role="img" aria-label="Boneco de crochê"></canvas>
+          <div id="nomes" aria-hidden="true" hidden></div>
+          <p class="co-faixa" id="fechou" role="status" hidden></p>
+          <button class="co-botao" type="button" id="compara" aria-pressed="false">Comparar</button>
+          <div class="co-vistas" role="group" aria-label="Girar para">
+            <button class="co-botao" type="button" data-v="0.08,0">Frente</button>
+            <button class="co-botao" type="button" data-v="0.05,1.5708">Lado</button>
+            <button class="co-botao" type="button" data-v="0.08,3.1416">Costas</button>
+          </div>
+        </div>
+        <div class="co-sob">
+          <button class="co-botao" type="button" id="anat" aria-pressed="false">Ver aumentos e diminuições</button>
+          <button class="co-botao" type="button" id="troca">Ver em 3D</button>
+          <span id="chave" hidden><i class="co-aum"></i>aumento <i class="co-dim"></i>diminuição</span>
+          <span id="sem3d" role="status" hidden>O 3D não abriu neste navegador.</span>
+        </div>
+        <p class="co-qual" id="qual" role="status"></p>
+        <section class="co-comparar" id="comparar" aria-labelledby="compararTitulo" hidden>
+          <h2 id="compararTitulo">Comparar</h2>
+          <div class="co-barra" id="quem" role="group" aria-label="Escolha até 3"></div>
+          <p id="so" hidden>Esta receita ainda não tem outras versões.</p>
+          <div class="co-barra"><button class="co-botao" type="button" id="igualar" aria-pressed="false">Igualar as alturas</button></div>
+          <div id="tabela"></div>
+        </section>
+        <dl class="co-medidas" id="medidas"></dl>
+      </div>
+
+      <!-- ===================== CARREIRAS ===================== -->
+      <div class="co-dir">
+        <div class="co-barra">
+          <button class="co-botao" type="button" id="desfaz" disabled>Desfazer</button>
+          <button class="co-botao" type="button" id="refazer" disabled>Refazer</button>
+        </div>
+        <div id="lista"></div>
+
+        <section class="co-extra" aria-labelledby="ajustesTitulo">
+          <h2 id="ajustesTitulo">Rosto, braços e tamanho</h2>
+          <div class="co-barra" id="rosto" role="group" aria-label="Rosto"></div>
+          <div class="co-passos" id="ajustes"></div>
+        </section>
+        <section class="co-extra" aria-labelledby="fiosTitulo">
+          <h2 id="fiosTitulo">Fios</h2>
+          <div class="co-fios" id="fios"></div>
+        </section>
+        <section class="co-extra" aria-label="Copiar">
+          <div class="co-barra"><button class="mg-botao-sec" type="button" id="copiar">Copiar a receita</button></div>
+          <textarea id="copia" readonly hidden aria-label="Receita para copiar"></textarea>
+        </section>
+      </div>
+    </div>
+
+    <details class="mg-sanfona mg-letrinha">
+      <summary>Sobre esta utilidade</summary>
+      <div class="mg-sanfona-corpo mg-letra-miuda">
+        <p>As medidas são aproximadas.</p>
+        <p>Biblioteca embutida: three.js r128 (MIT).</p>
+      </div>
+    </details>
+  </main>
+</div>
+
+<!-- ===================== AVISOS E PERGUNTAS (no lugar de alert/confirm) ===================== -->
+<dialog id="caixa" class="mg-dialogo" aria-labelledby="caixa-titulo">
+  <form method="dialog">
+    <div class="mg-dialogo-topo" aria-hidden="true"></div>
+    <div class="mg-dialogo-corpo">
+      <h2 id="caixa-titulo"></h2>
+      <div id="caixa-texto"></div>
+      <label class="mg-campo" id="caixa-campo" hidden>Nome
+        <input type="text" id="caixa-nome" maxlength="40" autocomplete="off">
+      </label>
+    </div>
+    <div class="mg-dialogo-acoes co-acoes" id="caixa-acoes"></div>
+  </form>
+</dialog>
+
+<script src="../gatinhos/js/vendor/three.min.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/cena.js"></script>
+<script src="js/exemplo.js"></script>
+<script src="js/arquivos.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

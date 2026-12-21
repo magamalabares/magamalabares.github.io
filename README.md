@@ -15,6 +15,7 @@ Repositório pessoal de utilitários: calculadoras, scripts e pequenas ferrament
 | 7 | Gatinhos com manchas (Sinint): pinte as manchas do gatinho de crochê num mapa de pontos ou no 3D e veja onde trocar de cor | [abrir](gatinhos/) |
 | 8 | Cachorro ponto por ponto (Sinint): pinte o cachorro de crochê ponto por ponto, no 3D ou no mapa de cada peça, e receba a receita de cada peça com as trocas de cor | [abrir](cachorro/) |
 | 9 | Painel de tapeçaria: transforme uma foto, um desenho, um pixel art, um gráfico pronto ou a foto de uma peça em gráfico de crochê, no tamanho da peça e do seu ponto, para pintar, ajustar e baixar | [abrir](painel/) |
+| 10 | Corpinhos de amigurumi (Sinint): mude, repita, crie ou apague carreiras de um corpinho de crochê e veja o boneco 3D se refazer ponto por ponto, com aviso quando a conta não fecha, versões guardadas e até 4 lado a lado | [abrir](corpinhos/) |
 
 ## Estrutura
 
@@ -92,6 +93,15 @@ painel/
   js/inicio.js          ← abrir e cortar a imagem, os 3 passos, as versões para escolher e as opções
   testes/               ← testes no Node, sem instalar nada: node painel/testes/testar.js
                           (com a pasta painel-privado/, fora do repositório, abre também as imagens de teste no Chrome ou Edge)
+corpinhos/
+  index.html, corpinhos.css ← Nº 10 · página e estilos próprios (usa o three.js do Nº 7)
+  js/motor.js           ← carreira escrita → conta conferida, conserto sugerido e a posição de cada ponto, sem DOM
+  js/cena.js            ← o boneco em three.js r128 e o mesmo desenho em canvas 2D, para quando o navegador não abre o 3D
+  js/exemplo.js         ← corpinho de exemplo, no formato das receitas que a página abre
+  js/arquivos.js        ← lê e confere receitas e versões, junta com as que já estão guardadas e escreve o arquivo de versões
+  js/app.js             ← abas, versões, comparar, carreiras, ajustes, desfazer e arquivos
+  testes/               ← testes no Node, sem instalar nada: node corpinhos/testes/testar.js
+                          (com a pasta corpinhos-privado/, fora do repositório, confere também as receitas de lá)
 ```
 
 Os PDFs do Nº 3 saem iguais aos de referência gerados pelos scripts Python (mesmo texto e posições, olhos iguais pixel a pixel nas prévias); a diferença é só o logo e o selo, que agora são os da marca nova. Os detalhes do original continuam: os personagens com quantidade dobrada ficam no fim da seção, e o espaçamento de 0,8 pt do nome vale também para os rótulos 12MM/10MM e para a régua.
@@ -117,6 +127,23 @@ O arquivo é JSON, e pode vir depois de `window.SININT_BICHO =`. Ele é lido, nu
 | `vistas` | `[{nome, pecas, junto, d, rx, ry}]`: uma por botão de peça; a primeira de `pecas` dá o mapa e a receita; as de `junto` aparecem no desenho e também se pintam, sem mapa nem receita |
 | `olhos` | opcional: `{peca, itens: [{p, n, r, esc, f, lado}]}`; `lado` −1 e 1 são os olhos, 0 é o nariz |
 | `espelho` | opcional: para cada ponto, o ponto do outro lado. Sem ele, cada carreira é refletida no `eixo`, na peça `par` |
+
+### Arquivos do Nº 10
+
+O Nº 10 traz só o corpinho de exemplo. As receitas entram por **Abrir receita** ou arrastando, e ficam guardadas no navegador (localStorage) até **Esquecer receitas**. São dois arquivos JSON, que podem vir juntos ou separados: `{"formato": "corpinhos-receitas-1", "receitas": [...]}` e `{"formato": "corpinhos-versoes-1", "versoes": [...]}`. O segundo é o mesmo que **Exportar versões** escreve. Nada do que já está guardado é trocado sem perguntar.
+
+Cada versão é `{id, receita, nome, descricao, rec}`: `receita` é o `id` da receita original e `rec` é a receita inteira, já mudada. Cada receita tem:
+
+| Campo | O que é |
+|---|---|
+| `id`, `nome`, `autora` | o `id` usa letras, números e hífen; `autora` aparece no crédito |
+| `mm`, `carr` | largura de 1 ponto em mm e altura da carreira em relação a essa largura |
+| `cores` | `[[nome, "#rrggbb"]]`, os fios |
+| `rosto` | opcional: `cilios`, `sobr`, `blush` e `branco` ligados ou desligados; `reta` faz a sobrancelha reta |
+| `pecas` | `perna`, `corpo` e `braco`, mais `cabeca` e `orelha` se houver. Uma peça com outro `id` é recusada |
+| `braco`, `olhos`, `nariz` | onde ficam: `{l, k}` é o `id` da linha e a repetição dela; `olhos` é `{ref: {l, k}, dist, mm}`, com a distância em pontos; `nariz` é a distância dos olhos, em carreiras |
+
+Cada peça é `{id, nome, vezes, ini, R}`, e pode ter `dentro` (linhas escondidas dentro da cabeça), `fecha` (`ponta` ou `reta`), `oco` e `pose` (`solto`, `arame` ou `curto`). `ini` é `{t: "am"}` para anel mágico, `{t: "corr", n}` para correntinha ou `{t: "uniao", n, id}` para a união das pernas com `n` correntinhas. Cada linha de `R` é `{id, t, rep, cor, nota, aba}`: `t` é a carreira escrita, como `(3 pb, 1 aum) × 6`, com pb, aum, dim, BLO, parênteses e ×; `rep` é quantas vezes ela repete; `aba` é a solinha feita nas alças livres.
 
 As páginas em `vendas/` têm uma cópia do CSS e do `cursor.js` embutida para funcionar sozinhas. Ao mudar o visual, mude `assets/magamalabares.css` ou `assets/cursor.js` e copie para elas.
 
