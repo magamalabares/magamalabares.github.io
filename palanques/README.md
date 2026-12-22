@@ -36,11 +36,15 @@ A ficha tem três abas (`SinintAbas`): **suportes padrão** (os modelos de base 
 Cinco modelos para dois amigurumis lado a lado na mesma base: **oval**, **deque de ripas**, **cerquinha**, **arco** e **coração**. A ficha é a mesma do gerador: cada amigurumi escolhe a altura nas mesmas fichas (8 a 30 cm), a fixação é uma só para os dois (garra no pescoço, pino central ou pinos nos pés, com arame no furo) e as medidas da fixação aparecem em duas colunas, esquerda e direita (vistos de frente). A garra só aparece quando os dois tamanhos têm garra (12 cm ou mais).
 
 - Cada amigurumi ocupa o círculo do palanque do seu tamanho (`R` da tabela `jt`); os dois círculos ficam centrados em x = 0. A distância de partida é R + R + 12 mm, sem passar de 158 − R − R (para a base caber na mesa).
-- A base contém os dois círculos, os pés das hastes, os nomes e, no arco, os rasgos das colunas. O oval e o arco são a menor elipse que contém tudo (profundidade ÷ largura de 0,64 a 0,78 no oval e de 0,5 a 0,75 no arco); o coração é o contorno do projeto em CAD na menor escala que contém tudo.
+- **Lugar e giro:** cada amigurumi tem a distância ao centro da base, o avanço para a frente (−60 a 100 mm) e o giro (−90 a 90°, positivo para o par). A **garra** pode girar em volta do pescoço (`giroGarra`, −120 a 120°) sem virar o amigurumi: a haste, o pé e o furo em T vão junto. Nos **pinos dos pés**, além da distância entre eles, o `passo` deixa um pé à frente do outro. A planta da ficha (vista de cima) muda tudo isso arrastando; os campos valem para o teclado. A base se ajusta em volta e os nomes ficam na frente de tudo.
+- **Espaço atrás** (`fundo`), a partir da linha y = 0: até a cerca (de partida, R + 10 mm), até o arco (0,2 R) ou até a borda de trás (R + 2 mm; é um mínimo, porque a base ainda precisa conter o resto).
+- Hastes, pinos, cerca e colunas que se encostam viram erro, com a dica do que mudar.
+- A prévia mostra amigurumis de exemplo translúcidos (`boneco`), que não vão para o .zip.
+- A base contém os dois círculos, os pés das hastes, os nomes e, no arco, os rasgos das colunas. O oval e o arco são a menor elipse que contém tudo (profundidade ÷ largura de 0,64 a 0,78 no oval e de 0,5 a 0,75 no arco); o coração (`MEIO_CORACAO`: dois lóbulos, recorte e ponta arredondados) é a menor escala que contém tudo.
 - Espessura: a do palanque fino do maior amigurumi + 2 mm (oval e cerquinha) ou + 4 mm (os outros); com pinos, ao menos 7 mm (furo de 5,5 mm).
 - Garra: a haste em T e o furo em T do gerador, atrás de cada pescoço, com o pé das bases finas (o escolhido na ficha). Cada garra tem a mola calculada para o seu pescoço e a sua haste: o `pinca.js` guarda uma garra por lado e faz as contas uma de cada vez.
 - Pinos: furo de Ø fio + 0,25 mm, com a profundidade e os cortes do arame do gerador. O pé esquerdo é o do amigurumi (que olha para a frente).
-- Cerquinha: cerca de 2,4 mm impressa deitada, encaixada num rasgo de 8 mm do ressalto de trás, com portão vazado em coração. Na garra, as duas estacas altas da cerca têm o T da haste (aba virada para os amigurumis) a partir de 12 mm abaixo da garra, e as duas hastes ficam à mesma distância dos pescoços (a maior das duas).
+- Cerquinha: cerca de 2,4 mm impressa deitada, encaixada num rasgo de 8 mm do ressalto de trás, com portão vazado em coração. De partida, cada garra tem a própria haste e a cerca fica livre atrás. Com “prender as garras nas estacas da cerca” (`estacas`), as duas estacas altas da cerca têm o T da haste (aba virada para os amigurumis) a partir de 12 mm abaixo da garra, e as duas hastes ficam à mesma distância dos pescoços (a maior das duas); nesse modo não há avanço nem giro.
 - Arco: duas colunas de 12 × 5 mm com folhas, encaixadas em rasgos da base, e meio arco com coração no alto, encaixado nas espigas das colunas. Altura das colunas de partida: a do maior amigurumi + 1 cm, até 20 cm.
 - Deque: 9 tábuas com as pontas de trás desencontradas e juntas de 0,8 mm (que param antes dos furos e dos postes), tábua dos nomes na frente e dois postes de amarração (opcionais).
 - Nomes e data (opcionais) gravados 0,6 mm na frente do tampo, na Fredoka: 6 mm e 4,5 mm, menores ou em duas linhas quando não cabem. Os caracteres que a fonte não tem são avisados e não são gravados.
@@ -107,7 +111,7 @@ node validar-fea.mjs        # simulador do navegador × referência em Python (k
 node testar-pinca.mjs 12 19 # ajuste para pescoço 12 mm, haste a 19 mm do centro
 node testar-hastes.mjs      # haste em T cabe no furo do palanque
 node testar-suporte.mjs     # suporte 3 pinos × peças originais, e outras medidas
-node testar-casal.mjs       # suportes para casal: 5 modelos × fixações × pares de tamanhos (~7 min; "rapido" para alguns pares)
+node testar-casal.mjs       # suportes para casal: 5 modelos × fixações × pares de tamanhos (demora; "rapido" para alguns pares, "c_arco" etc. para um modelo, "posicoes" para lugar e giro)
 ```
 
 Resultado em 06/12/2026: rigidez +1,6 a +2,3% e tensão −3 a −7% em relação ao Python (por isso o `FATOR_TENSAO` de 1,07).

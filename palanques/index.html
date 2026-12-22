@@ -83,7 +83,19 @@
         <fieldset id="fsCasais" hidden><legend>modelo da base <small>(dois amigurumis na mesma base)</small></legend>
           <div class="chips" id="casais" role="radiogroup" aria-label="suportes para casal"></div>
           <div class="pl-opcoes" id="opCasal" hidden>
-            <div class="row"><label for="dist">distância entre os amigurumis<small>de centro a centro</small></label><div class="unit"><input id="dist" type="number" inputmode="decimal" step="1"><span>mm</span></div></div>
+            <p class="pl-sub">posição dos amigurumis <small>(a base se ajusta em volta)</small></p>
+            <div class="pl-planta">
+              <svg id="planta" viewBox="-80 -60 160 120" role="img" aria-label="planta da base vista de cima, com a frente embaixo; as mesmas medidas ficam nos campos a seguir"></svg>
+              <p class="pl-dica">vista de cima, com a frente embaixo. Arrastar o amigurumi para mudar o lugar, a bolinha vermelha para virar, a verde para girar a garra e os pinos para ajustar os pés.</p>
+            </div>
+            <div class="row pl-lados pl-duas" aria-hidden="true"><span></span><span>esquerda</span><span>direita</span></div>
+            <div class="row pl-duas"><label for="cx">distância ao centro<small>menor: mais perto do par</small></label><div class="unit"><input id="cx" type="number" inputmode="decimal" step="1"><span>mm</span></div><div class="unit pl-dir"><input id="cx2" type="number" inputmode="decimal" step="1" aria-label="distância ao centro, amigurumi da direita"><span>mm</span></div></div>
+            <div class="row pl-duas"><label for="frente">para a frente<small>negativo: para trás</small></label><div class="unit"><input id="frente" type="number" inputmode="text" step="1"><span>mm</span></div><div class="unit pl-dir"><input id="frente2" type="number" inputmode="text" step="1" aria-label="para a frente, amigurumi da direita"><span>mm</span></div></div>
+            <div class="row pl-duas"><label for="giro">giro<small>positivo: para o centro</small></label><div class="unit"><input id="giro" type="number" inputmode="text" step="5"><span>°</span></div><div class="unit pl-dir"><input id="giro2" type="number" inputmode="text" step="5" aria-label="giro, amigurumi da direita"><span>°</span></div></div>
+            <div class="row"><label for="fundo"><span id="fundoRot">espaço atrás dos amigurumis</span><small id="fundoSub">da linha de partida à borda, no mínimo</small></label><div class="unit"><input id="fundo" type="number" inputmode="decimal" step="1"><span>mm</span></div></div>
+            <label class="mg-check" id="rowEstacas" hidden><input type="checkbox" id="estacas"><span>prender as garras nas estacas da cerca <small>(sem hastes; os amigurumis ficam perto da cerca e sem giro)</small></span></label>
+            <label class="mg-check"><input type="checkbox" id="verBonecos" checked><span>mostrar amigurumis de exemplo na prévia</span></label>
+            <button class="mg-botao-sec mg-mini-botao" id="plantaVolta" type="button">voltar à posição inicial</button>
             <div class="row" id="rowArco"><label for="arcoAlt">altura das colunas<small>acima do topo da base</small></label><div class="unit"><input id="arcoAlt" type="number" inputmode="decimal" step="0.5"><span>cm</span></div></div>
             <label class="mg-check" id="rowPostes"><input type="checkbox" id="postes" checked><span>postes de amarração nos cantos de trás</span></label>
             <p class="pl-sub">gravação na frente da base <small>(opcional)</small></p>
@@ -108,6 +120,7 @@
             <div class="row"><label for="hasteH">altura da haste<small>do topo da base à ponta da haste</small></label><div class="unit"><input id="hasteH" type="number" inputmode="decimal" step="0.1"><span>cm</span></div><div class="unit pl-dir"><input id="hasteH2" type="number" inputmode="decimal" step="0.1" aria-label="altura da haste, amigurumi da direita"><span>cm</span></div></div>
             <label class="mg-check"><input type="checkbox" id="link" checked><span>manter a haste 3 mm acima da garra</span></label>
             <div class="row"><label for="pesc">diâmetro do pescoço</label><div class="unit"><input id="pesc" type="number" inputmode="decimal" step="0.5"><span>mm</span></div><div class="unit pl-dir"><input id="pesc2" type="number" inputmode="decimal" step="0.5" aria-label="diâmetro do pescoço, amigurumi da direita"><span>mm</span></div></div>
+            <div class="row pl-so-casal"><label for="giroG">giro da garra<small>a haste em volta do pescoço; 0: atrás</small></label><div class="unit"><input id="giroG" type="number" step="5" value="0"><span>°</span></div><div class="unit pl-dir"><input id="giroG2" type="number" step="5" value="0" aria-label="giro da garra, amigurumi da direita"><span>°</span></div></div>
             <p class="pl-sub">estilo da garra</p>
             <div class="chips" role="radiogroup" aria-label="estilo da garra">
               <label><input type="radio" name="estiloGarra" value="coracao" checked>coração<small>janela de coração</small></label>
@@ -143,6 +156,7 @@
           <div class="pl-opcoes" id="opPes">
             <div class="row pl-lados" aria-hidden="true"><span></span><span>esquerda</span><span>direita</span></div>
             <div class="row"><label for="vao">distância entre os pés<small>de centro a centro</small></label><div class="unit"><input id="vao" type="number" inputmode="decimal" step="0.5"><span>mm</span></div><div class="unit pl-dir"><input id="vao2" type="number" inputmode="decimal" step="0.5" aria-label="distância entre os pés, amigurumi da direita"><span>mm</span></div></div>
+            <div class="row pl-so-casal"><label for="passo">pé esquerdo à frente<small>negativo: pé direito à frente</small></label><div class="unit"><input id="passo" type="number" step="1" value="0"><span>mm</span></div><div class="unit pl-dir"><input id="passo2" type="number" step="1" value="0" aria-label="pé esquerdo à frente, amigurumi da direita"><span>mm</span></div></div>
             <div class="row"><label for="pesE">pino do pé esquerdo</label><div class="unit"><input id="pesE" type="number" inputmode="decimal" step="0.1"><span>cm</span></div><div class="unit pl-dir"><input id="pesE2" type="number" inputmode="decimal" step="0.1" aria-label="pino do pé esquerdo, amigurumi da direita"><span>cm</span></div></div>
             <div class="row"><label for="pesD">pino do pé direito</label><div class="unit"><input id="pesD" type="number" inputmode="decimal" step="0.1"><span>cm</span></div><div class="unit pl-dir"><input id="pesD2" type="number" inputmode="decimal" step="0.1" aria-label="pino do pé direito, amigurumi da direita"><span>cm</span></div></div>
             <label class="mg-check"><input type="checkbox" id="linkPes" checked><span>usar a mesma altura nos dois pinos</span></label>

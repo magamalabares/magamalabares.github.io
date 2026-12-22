@@ -29043,10 +29043,10 @@ void main() {
     }
     // SinintCasal: dois amigurumis na mesma base, cada um com o tamanho, a garra ou os pinos do gerador
     function montarCasal(y, x) {
-      let C = globalThis.SinintCasal, Pn = globalThis.SinintPinca, c = y.casal, J = [jt[y.tam], jt[c.tam2]], gar = y.segura === "garra", o = C.offs(y.modelo, J);
-      gar && Pn.lados(2);
+      let C = globalThis.SinintCasal, Pn = globalThis.SinintPinca, c = y.casal, J = [jt[y.tam], jt[c.tam2]], gar = y.segura === "garra", o = C.offs(y.modelo, J, c.estacas);
+      gar && Pn.lados(2), casalUlt && (C.soltar(casalUlt), casalUlt = null); // a base anterior sai da memória
       let lados = c.lados.map((L, i) => ({ ...L, pesc: L.pescD, off: gar ? Pn.off(i ? c.tam2 : y.tam, L.pescD, J[i].rod, o[i].off0, o[i].offMax, i) : 0 })),
-        r = C.montar({ modelo: y.modelo, tams: [y.tam, c.tam2], J, dist: c.dist, segura: y.segura, tampa: !!y.tampa, tipoPe: Pn && Pn.peAtual(), nomes: c.nomes, data: c.data, arcoAlt: c.arcoAlt, postes: c.postes, lados, texto: textoCasal });
+        r = C.montar({ modelo: y.modelo, tams: [y.tam, c.tam2], J, fundo: c.fundo, estacas: c.estacas, segura: y.segura, tampa: !!y.tampa, tipoPe: Pn && Pn.peAtual(), nomes: c.nomes, data: c.data, arcoAlt: c.arcoAlt, postes: c.postes, lados, texto: textoCasal });
       jt.casal = { R: Math.max(20, Math.min(r.info.base.W, r.info.base.D) / 2) }, casalUlt = r;
       let selo = x ? seloCasal(y, r) : { cs: null, tipo: "sem selo", aviso: "" };
       return { m: x && selo.cs ? ve(r.m, selo.cs) : r.m, info: { top: r.t, zt: r.t, casal: r }, selo }
@@ -29218,7 +29218,12 @@ void main() {
       // SinintCasal: distância entre os amigurumis e altura das colunas do arco, a partir dos dois tamanhos
       uc = function() {
         let C = globalThis.SinintCasal, a = f("tam"), b = f("tam2");
-        C && a && b && (e("dist").value = C.distanciaPadrao(jt[a], jt[b]), e("arcoAlt").value = C.arcoPadrao(a, b) / 10)
+        C && a && b && (C.lugaresPadrao(jt[a], jt[b]).forEach((q, k) => { let sf = k ? "2" : ""; e("cx" + sf).value = q.cx, e("frente" + sf).value = q.frente, e("giro" + sf).value = q.giro, e("giroG" + sf).value = 0, e("passo" + sf).value = 0 }), fundoDe = "", ucf(), e("arcoAlt").value = C.arcoPadrao(a, b) / 10)
+      },
+      fundoDe = "", // SinintCasal: o modelo para o qual a distância até o fundo foi preenchida (cada modelo tem a sua)
+      ucf = function() {
+        let C = globalThis.SinintCasal, md = f("modelo");
+        C && C.eh(md) && fundoDe !== md && (e("fundo").value = C.fundoPadrao(md, [jt[f("tam")], jt[f("tam2")]]), fundoDe = md)
       },
       d = function() {
         let cas = !!globalThis.SinintCasal?.eh(f("modelo")), // SinintCasal: a fixação tem que servir para os dois tamanhos
@@ -29240,9 +29245,11 @@ void main() {
           ultimos[ab] = f("modelo"), h("aba", ab), e("fsTam").hidden = ab === "fixo", e("fsModelos").hidden = e("fsTematicos").hidden = ab !== "padrao", e("fsFixos").hidden = ab !== "fixo", e("fsCasais").hidden = ab !== "casal"
         }
         { // SinintCasal
-          let md = f("modelo"), cerca = md === "c_cerca";
+          let md = f("modelo"), cerca = md === "c_cerca", est = cas && cerca && ge === "garra" && e("estacas").checked;
+          ucf(), e("rowEstacas").hidden = !(cerca && ge === "garra"), ["frente", "frente2", "giro", "giro2", "giroG", "giroG2", "fundo"].forEach(k => e(k).disabled = est);
+          e("fundoRot").textContent = cerca ? "distância até a cerca" : md === "c_arco" ? "distância até o arco" : "espaço atrás dos amigurumis", e("fundoSub").textContent = cerca || md === "c_arco" ? "da linha de partida para trás" : "da linha de partida à borda, no mínimo";
           e("ficha").classList.toggle("pl-casal", cas), e("tamSub1").hidden = !cas, e("casalTam").hidden = !cas, e("opCasal").hidden = !cas, e("notaCasal").hidden = !cas, e("rowArco").hidden = md !== "c_arco", e("rowPostes").hidden = md !== "c_deque", e("tamTitulo").textContent = cas ? "altura dos amigurumis" : "altura do amigurumi";
-          e("rowHas").hidden = cas && cerca, e("hasSub").textContent = cas ? "uma para cada amigurumi; a segunda é reserva" : "a segunda é reserva", e("pecasExtra").hidden = !(cas && (cerca || md === "c_arco")), e("pExtNome").textContent = cerca ? "cerca" : "colunas e arco"
+          e("rowHas").hidden = est, e("hasSub").textContent = cas ? "uma para cada amigurumi; a segunda é reserva" : "a segunda é reserva", e("pecasExtra").hidden = !(cas && (cerca || md === "c_arco")), e("pExtNome").textContent = cerca ? "cerca" : "colunas e arco"
         }
         typeof marcarVistas == "function" && marcarVistas()
       },
@@ -29252,6 +29259,7 @@ void main() {
             tam: f("tam"),
             tam2: f("tam2"), // SinintCasal
             ultimos, // SinintAbas
+            fundoDe,
             modelo: f("modelo"),
             segura: f("segura"),
             selo: f("selo")
@@ -29271,11 +29279,12 @@ void main() {
           }
           e("linkPes").checked && (e("pesD" + sf).value = e("pesE" + sf).value), e("hasteH" + sf).disabled = e("link").checked, e("pesD" + sf).disabled = e("linkPes").checked
         }
-        let lado = sf => ({ garraH: s(e("garraH" + sf)) * 10, hasteH: s(e("hasteH" + sf)) * 10, pescD: s(e("pesc" + sf)), central: s(e("central" + sf)) * 10, vao: s(e("vao" + sf)), pesE: s(e("pesE" + sf)) * 10, pesD: s(e("pesD" + sf)) * 10 }),
+        let lado = sf => ({ garraH: s(e("garraH" + sf)) * 10, hasteH: s(e("hasteH" + sf)) * 10, pescD: s(e("pesc" + sf)), central: s(e("central" + sf)) * 10, vao: s(e("vao" + sf)), pesE: s(e("pesE" + sf)) * 10, pesD: s(e("pesD" + sf)) * 10, cx: s(e("cx" + sf)), frente: s(e("frente" + sf)), giro: s(e("giro" + sf)), giroGarra: ve === "garra" ? s(e("giroG" + sf)) : 0, passo: ve === "pes" ? s(e("passo" + sf)) : 0 }),
           md = f("modelo"),
           cas = globalThis.SinintCasal?.eh(md) ? {
             tam2: f("tam2"),
-            dist: s(e("dist")),
+            fundo: s(e("fundo")),
+            estacas: md === "c_cerca" && ve === "garra" && e("estacas").checked,
             nomes: e("nomes").value.replace(/[^\p{L}\p{N} &+'.\-]/gu, "").replace(/\s+/g, " ").slice(0, 30),
             data: e("data").value.replace(/[^\p{N} .\/\-]/gu, "").slice(0, 12),
             arcoAlt: s(e("arcoAlt")) * 10,
@@ -29304,7 +29313,7 @@ void main() {
           },
           pPal: e("pPal").checked,
           pGar: ve === "garra" && e("pGar").checked,
-          nHas: ve === "garra" && !(cas && md === "c_cerca") ? +e("pHas").value : 0,
+          nHas: ve === "garra" && !(cas && cas.estacas) ? +e("pHas").value : 0,
           pExt: !!cas && ["c_cerca", "c_arco"].includes(md) && e("pExt").checked
         }
       },
@@ -29347,16 +29356,17 @@ void main() {
           localStorage.setItem(j, M)
         } catch {}
       },
-      ie = function(M) {
+      ie = function(M, vinco = 32) {
         let {
           pos: ve,
           tri: ge
         } = yo(M), Oe = new Zn;
-        return Oe.setAttribute("position", new an(ve, 3)), Oe.setIndex(new an(new Uint32Array(ge), 1)), ph(Oe, 32 * Math.PI / 180)
+        return Oe.setAttribute("position", new an(ve, 3)), Oe.setIndex(new an(new Uint32Array(ge), 1)), ph(Oe, vinco * Math.PI / 180)
       },
       $ = function(M) {
         if (H) {
           for (let ve of [...J.children]) J.remove(ve), ve.geometry.dispose();
+          J.position.set(0, 0, 0);
           for (let [ve, ge] of M) J.add(new zn(ve, ge))
         }
       },
@@ -29502,8 +29512,8 @@ void main() {
         ge && !ge.disabled && (ge.checked = !0)
       },
       b = "sinint-gerador-v2",
-      P = ["garraH", "hasteH", "pesc", "central", "vao", "pesE", "pesD", "nome", "ano", "pHas", "supVao", "supDist", "supPata", "supCorpo", "garraH2", "hasteH2", "pesc2", "central2", "vao2", "pesE2", "pesD2", "dist", "nomes", "data", "arcoAlt"],
-      g = ["link", "linkPes", "pPal", "pGar", "pPin", "tampa", "postes", "pExt"],
+      P = ["garraH", "hasteH", "pesc", "central", "vao", "pesE", "pesD", "nome", "ano", "pHas", "supVao", "supDist", "supPata", "supCorpo", "garraH2", "hasteH2", "pesc2", "central2", "vao2", "pesE2", "pesD2", "cx", "cx2", "frente", "frente2", "giro", "giro2", "giroG", "giroG2", "passo", "passo2", "fundo", "nomes", "data", "arcoAlt"],
+      g = ["link", "linkPes", "pPal", "pGar", "pPin", "tampa", "postes", "pExt", "estacas", "verBonecos"],
       E = null;
     try {
       E = JSON.parse(localStorage.getItem(b) || "null")
@@ -29511,7 +29521,7 @@ void main() {
     E && E.ultimos && Object.keys(ultimos).forEach(M => { let ve = E.ultimos[M]; typeof ve == "string" && l.some(ge => ge.id === ve) && abaDe(ve) === M && (ultimos[M] = ve) }); // SinintAbas
     h("tam", E && jt[E.tam] ? E.tam : "17\u201320"), h("tam2", E && jt[E.tam2] ? E.tam2 : "12"), h("modelo", E && l.some(M => M.id === E.modelo) ? E.modelo : "ruby"), u(f("tam")), u(f("tam2"), "2"), uc(), E && (P.forEach(M => {
       typeof E[M] == "string" && E[M] !== "" && (e(M).value = E[M])
-    }), g.forEach(M => {
+    }), typeof E.fundoDe == "string" && E.fundo && (fundoDe = E.fundoDe), g.forEach(M => {
       typeof E[M] == "boolean" && (e(M).checked = E[M])
     }), ["peca", "marca", "nenhum"].includes(E.selo) && h("selo", E.selo)), h("segura", E?.segura || "garra"), d();
     let G = e("fig"),
@@ -29542,7 +29552,9 @@ void main() {
           color: 13948893,
           roughness: .3,
           metalness: .35
-        })
+        }),
+        boneco: new Hs({ color: 15255976, roughness: .9, transparent: !0, opacity: .5, depthWrite: !1 }), // SinintCasal
+        olho: new Hs({ color: 4860952, roughness: .5 })
       },
       J = new Ur;
     H && H.add(J);
@@ -29552,39 +29564,94 @@ void main() {
       let rc = ge.info.casal, pv = vistaPrevia(M.segura), Se = [], gar = M.segura === "garra", tams = [M.tam, M.casal.tam2], mm = v => String(Math.round(v * 10) / 10).replace(".", ",");
       e("casalAviso").hidden = !rc.avisos.length, e("casalAviso").textContent = rc.avisos.join(" ");
       rc.erros.length && (r(rc.erros[0]), ["baixar", "baixarStl", "baixarGar", "baixarHas", "baixarPin", "baixarExt"].forEach(k => e(k).disabled = !0));
-      gar && globalThis.SinintPinca.mostrar();
+      gar && globalThis.SinintPinca.mostrar(), planta(M, rc);
       let linhas = [];
       if (pv !== "tudo") {
         let pc = pecaSo(pv, M, ge), bb = pc.boundingBox(), pt = pc.translate([-(bb.min[0] + bb.max[0]) / 2, -(bb.min[1] + bb.max[1]) / 2, -bb.min[2]]), pd = bb.max.map((v, k) => v - bb.min[k]);
-        Se.push([ie(pt), B.ruby]), $(Se);
+        Se.push([ie(pt, pv === "palanque" ? 4 : 32), B.ruby]), $(Se);
         let rr = Math.hypot(...pd) / 2, ck = "v:" + pv + ":" + Math.round(rr);
         if (w && ck !== fe) { fe = ck; let dd = rr * 4.3 + 4; T.target.set(0, 0, pd[2] / 2), w.position.set(dd * .6, -dd * .7, pd[2] / 2 + dd * .38), w.far = dd * 8, w.updateProjectionMatrix() }
         linhas.push([{ palanque: "base", garra: "garras", haste: "hastes", extra: e("vistaExtra").textContent }[pv], pd.map(mm).join(" × ") + " mm"])
       } else {
         let alto = rc.t;
-        Se.push([ie(ge.m), B.ruby]);
+        Se.push([ie(ge.m, 4), B.ruby]);
         for (let x of rc.extras) Se.push([ie(x.montada), B.ruby]), alto = Math.max(alto, x.montada.boundingBox().max[2]);
         rc.lados.forEach((L, k) => {
           let ld = M.casal.lados[k];
           if (gar) {
             let off = L.estaca ? L.estaca.off : L.haste.off;
-            L.haste && Se.push([ie(we.hasteEmPe(tams[k], L.haste.zt - L.haste.prof, L.haste.L, L.haste.off).rotate([0, 0, 180]).translate([L.x, 0, 0])), B.ruby]);
+            if (L.haste) { let h0 = we.hasteEmPe(tams[k], L.haste.zt - L.haste.prof, L.haste.L, L.haste.off), h1 = h0.rotate([0, 0, 180 + L.angG]), h2 = h1.translate([L.x, L.y, 0]); Se.push([ie(h2), B.ruby]), h0.delete(), h1.delete(), h2.delete() }
             let G = we.garraLado(tams[k], ld.pescD, off, k);
-            G = G.rotate([0, 0, 180]).translate([L.x, 0, rc.t + ld.garraH - G.boundingBox().max[2] / 2]), Se.push([ie(G), B.ruby]), alto = Math.max(alto, rc.t + ld.hasteH)
+            let G1 = G.rotate([0, 0, 180 + L.angG]), G2 = G1.translate([L.x, L.y, rc.t + ld.garraH - G.boundingBox().max[2] / 2]);
+            Se.push([ie(G2), B.ruby]), G.delete(), G1.delete(), G2.delete(), alto = Math.max(alto, rc.t + ld.hasteH)
           } else L.pts.forEach(([x, y], n) => {
             let h = L.alts[n], I = new ja(L.fioD / 2, L.fioD / 2, h, 16);
             I.rotateX(Math.PI / 2), I.translate(x, y, rc.t + h / 2), Se.push([I, B.aco]), alto = Math.max(alto, rc.t + h)
           })
         });
-        $(Se), Q(Math.max(rc.info.base.W, rc.info.base.D) / 2.2, alto);
-        linhas.push(["base", `${mm(rc.info.base.W)} × ${mm(rc.info.base.D)} mm \xB7 ${mm(rc.t)} mm`]);
+        let bon = [];
+        e("verBonecos").checked && rc.lados.forEach((L, k) => { // amigurumis de exemplo, para ver a posição e o giro
+          let ld = M.casal.lados[k], bo = globalThis.SinintCasal.boneco(tams[k], jt[tams[k]], gar ? ld.garraH : 0, M.segura === "pes" ? ld.vao : 0);
+          for (let [m, mat] of [[bo.corpo, B.boneco], [bo.olhos, B.olho]]) { let q = m.rotate([0, 0, L.ang]).translate([L.x, L.y, rc.t + .05]); bon.push([ie(q), mat]), alto = Math.max(alto, 1.05 * q.boundingBox().max[2]), m.delete(), q.delete() }
+        });
+        $([...Se, ...bon]), Q(Math.max(rc.info.base.W, rc.info.base.D) / 2.2, alto), J.position.y = -rc.centroSelo[1];
+        linhas.push(["base", `${mm(rc.info.base.W)} × ${mm(rc.info.base.D)} mm \xB7 ${mm(rc.t)} mm`], ["entre os centros", mm(rc.info.dist) + " mm"]);
         gar ? linhas.push([rc.lados[0].haste ? "hastes inteiras" : "estacas", rc.lados[0].haste ? rc.lados.map(L => i(L.haste.L)).join(" e ") + " cm" : rc.lados.map(L => i(L.estaca.topo - rc.t)).join(" e ") + " cm acima da base"]) : linhas.push(["arame", rc.lados.map(L => L.cortes.join(" e ")).join(" · ") + " mm"])
       }
       ge.m.delete?.(), ue(M, we.selo(M)), be(M, ge.info), e("dims").innerHTML = "";
       for (let [x, D] of linhas) { let N = document.createElement("div"), X = document.createElement("b"); N.append(x + ": "), X.textContent = D, N.append(X), e("dims").append(N) }
     }
-    function casalVista() { let md = f("modelo"); return globalThis.SinintCasal?.eh(md) ? { cerca: md === "c_cerca", extra: md === "c_cerca" || md === "c_arco" } : null } // SinintCasal
-    function temVista(sg, v) { let cv = casalVista(); return ["tudo", "palanque", ...(sg === "garra" ? ["garra", ...(cv && cv.cerca ? [] : ["haste"])] : sg === "suporte" ? ["pinos"] : []), ...(cv && cv.extra ? ["extra"] : [])].includes(v) }
+    // SinintCasal: planta da base, vista de cima (a frente fica embaixo). Arrastar o amigurumi muda o lugar; arrastar
+    // a bolinha muda o giro. Tudo passa pelos campos da ficha, que valem para o teclado.
+    let plArr = null;
+    function planta(M, rc) {
+      let sv = e("planta"), est = rc.info.estacas, b = rc.contorno.bounds(), cam = Z => Z.toPolygons().map(y => "M" + y.map(([x, D]) => x.toFixed(2) + "," + (-D).toFixed(2)).join("L") + "Z").join(""), tams = [M.tam, M.casal.tam2];
+      if (!plArr) { let g = 16; sv.setAttribute("viewBox", [b.min[0] - g, -b.max[1] - g, b.max[0] - b.min[0] + 2 * g, b.max[1] - b.min[1] + 2 * g].map(v => v.toFixed(1)).join(" ")) }
+      let h = `<path class="pl-pl-base" d="${cam(rc.contorno)}"/><path class="pl-pl-linha" d="M${b.min[0]} 0H${b.max[0]}M0 ${-b.max[1]}V${-b.min[1]}"/>`;
+      rc.info.rasgo && (h += `<rect class="pl-pl-fixo" x="${-rc.info.rasgo.comprimento / 2}" y="${-rc.info.rasgo.y - rc.info.rasgo.largura}" width="${rc.info.rasgo.comprimento}" height="${rc.info.rasgo.largura}"/>`);
+      rc.info.arco && (h += `<rect class="pl-pl-fixo" x="${-rc.info.arco.r - 6}" y="${-M.casal.fundo - 2.5}" width="${2 * rc.info.arco.r + 12}" height="5" opacity=".35"/>`, [-1, 1].forEach(k => h += `<rect class="pl-pl-fixo" x="${k * rc.info.arco.r - 6}" y="${-M.casal.fundo - 2.5}" width="12" height="5"/>`));
+      rc.lados.forEach((L, k) => {
+        let R = jt[tams[k]].R, c = .55 * R, off = L.haste ? L.haste.off : 0;
+        h += `<g class="pl-pl-boneco${est ? " pl-pl-preso" : ""}" data-lado="${k}" transform="translate(${L.x} ${-L.y}) rotate(${-L.ang})">` + (off ? `<g class="pl-pl-garra" transform="rotate(${L.ang - L.angG})"><path class="pl-pl-haste" d="M0 0V${-Math.max(off, c + 7)}"/><circle class="pl-pl-fixo" data-alca="garra" cy="${-Math.max(off, c + 7)}" r="4.5"/></g>` : "") +
+          `<circle class="pl-pl-corpo" r="${c}"/><circle class="pl-pl-olho" cx="${-.32 * c}" cy="${.6 * c}" r="${.12 * c}"/><circle class="pl-pl-olho" cx="${.32 * c}" cy="${.6 * c}" r="${.12 * c}"/>` + (L.pts || []).map(([x, y], n) => { let a = -L.ang * Math.PI / 180, dx = x - L.x, dy = y - L.y; return `<circle class="pl-pl-pino" ${L.pts.length > 1 ? `data-alca="pino" data-n="${n}"` : ""} cx="${(dx * Math.cos(a) - dy * Math.sin(a)).toFixed(2)}" cy="${(-dx * Math.sin(a) - dy * Math.cos(a)).toFixed(2)}" r="2.6"/>` }).join("") + (est ? "" : `<path class="pl-pl-haste" d="M0 ${c}V${c + 8}"/><circle class="pl-pl-alca" data-alca="giro" cy="${c + 10}" r="4.5"/>`) + "</g>"
+      });
+      sv.innerHTML = h, plArr && (plArr.g = sv.querySelector(`[data-lado="${plArr.k}"]`))
+    }
+    {
+      let sv = e("planta"), ponto = M => { let q = new DOMPoint(M.clientX, M.clientY).matrixTransform(sv.getScreenCTM().inverse()); return [q.x, q.y] }, lim = (v, a, b) => Math.max(a, Math.min(b, v));
+      sv.addEventListener("pointerdown", M => {
+        let g = M.target.closest(".pl-pl-boneco");
+        if (!g || g.classList.contains("pl-pl-preso")) return;
+        M.preventDefault();
+        let k = +g.dataset.lado, sf = k ? "2" : "", p0 = ponto(M);
+        plArr = { g, k, sf, id: M.pointerId, alca: M.target.dataset.alca || "", n: +M.target.dataset.n, alvo: M.target, p0, cx: s(e("cx" + sf)), fr: s(e("frente" + sf)) }, sv.setPointerCapture(M.pointerId)
+      });
+      sv.addEventListener("pointermove", M => {
+        if (!plArr || M.pointerId !== plArr.id) return;
+        let { k, sf } = plArr, [x, y] = ponto(M), lado = k ? 1 : -1;
+        let X = lado * s(e("cx" + sf)), Y = s(e("frente" + sf)), gi = s(e("giro" + sf)), graus = (dx, dy) => Math.round(-lado * Math.atan2(dx, dy) * 180 / Math.PI / 5) * 5;
+        if (plArr.alca === "giro") e("giro" + sf).value = lim(graus(x - X, y - Y), -90, 90) || 0;
+        else if (plArr.alca === "garra") {
+          let v = lim(((graus(X - x, Y - y) - gi + 540) % 360 + 360) % 360 - 180, -120, 120) || 0;
+          e("giroG" + sf).value = v, plArr.g.querySelector(".pl-pl-garra")?.setAttribute("transform", `rotate(${lado * v})`)
+        } else if (plArr.alca === "pino") { // os dois pinos se movem juntos, um de cada lado do centro
+          let a = -lado * gi * Math.PI / 180, dx = x - X, dy = y - Y, u = dx * Math.cos(a) - dy * Math.sin(a), v = dx * Math.sin(a) + dy * Math.cos(a), sn = plArr.n ? -1 : 1;
+          e("vao" + sf).value = lim(Math.round(2 * sn * u), 4, 2 * jt[f(k ? "tam2" : "tam")].R - 10), e("passo" + sf).value = lim(Math.round(2 * sn * v), -40, 40) || 0;
+          plArr.g.querySelectorAll("[data-alca=pino]").forEach(c => { let q = +c.dataset.n ? -.5 : .5; c.setAttribute("cx", q * s(e("vao" + sf))), c.setAttribute("cy", q * s(e("passo" + sf))) })
+        } else {
+          let outro = s(e("cx" + (k ? "" : "2")));
+          e("cx" + sf).value = lim(Math.round(plArr.cx + lado * (x - plArr.p0[0])), Math.max(-60, 20 - outro), Math.min(150, 200 - outro)), e("frente" + sf).value = lim(Math.round(plArr.fr + y - plArr.p0[1]), -60, 100)
+        }
+        plArr.g.setAttribute("transform", `translate(${lado * s(e("cx" + sf))} ${s(e("frente" + sf))}) rotate(${lado * s(e("giro" + sf))})`), ze()
+      });
+      for (let ev of ["pointerup", "pointercancel"]) sv.addEventListener(ev, M => { plArr && M.pointerId === plArr.id && (plArr = null, ze()) });
+      e("plantaVolta").addEventListener("click", () => {
+        let alt = e("arcoAlt").value;
+        uc(), e("arcoAlt").value = alt, ze()
+      })
+    }
+    function casalVista() { let md = f("modelo"); return globalThis.SinintCasal?.eh(md) ? { cerca: md === "c_cerca", est: md === "c_cerca" && f("segura") === "garra" && e("estacas").checked, extra: md === "c_cerca" || md === "c_arco" } : null } // SinintCasal
+    function temVista(sg, v) { let cv = casalVista(); return ["tudo", "palanque", ...(sg === "garra" ? ["garra", ...(cv && cv.est ? [] : ["haste"])] : sg === "suporte" ? ["pinos"] : []), ...(cv && cv.extra ? ["extra"] : [])].includes(v) }
     function vistaPrevia(sg) { return temVista(sg, vistaSel) ? vistaSel : "tudo" }
     // SinintCasal: as peças dos dois amigurumis lado a lado (garras, hastes, cerca ou colunas e arco)
     function ladoALado(lista) {
@@ -29602,7 +29669,7 @@ void main() {
       for (let x of document.querySelectorAll("input[name=vista]")) x.closest("label").hidden = !temVista(sg, x.value), x.checked = x.value === v;
       e("stlGarra").hidden = sg !== "garra", e("baixarPin").hidden = sg !== "suporte";
       let cv = casalVista(), nx = cv && cv.cerca ? "cerca" : "colunas e arco"; // SinintCasal
-      e("baixarHas").hidden = !!(cv && cv.cerca), e("baixarExt").hidden = !(cv && cv.extra), e("baixarExt").textContent = nx, e("vistaExtra").textContent = nx
+      e("baixarHas").hidden = !!(cv && cv.est), e("baixarExt").hidden = !(cv && cv.extra), e("baixarExt").textContent = nx, e("vistaExtra").textContent = nx
     }
     for (let x of document.querySelectorAll("input[name=vista]")) x.addEventListener("change", () => { vistaSel = x.value, fe = "", marcarVistas(), ze() });
     let j = "sinint-gerador-cor";
@@ -29682,7 +29749,7 @@ void main() {
     }
     // SinintCasal: .zip do suporte para casal: um .3mf por mesa, um .stl de cada peça e o LEIA-ME
     async function zipCasal(M, ge) {
-      let rc = ge.info.casal, C = globalThis.SinintCasal, Pn = globalThis.SinintPinca, nome = ct(M), cod = at(), x = {}, D = {}, itens = [], gar = M.segura === "garra", cerca = M.modelo === "c_cerca", LD = C.LADO, tams = [M.tam, M.casal.tam2], md = l.find(W => W.id === M.modelo);
+      let rc = ge.info.casal, C = globalThis.SinintCasal, Pn = globalThis.SinintPinca, nome = ct(M), cod = at(), x = {}, D = {}, itens = [], gar = M.segura === "garra", cerca = M.modelo === "c_cerca", est = rc.info.estacas, LD = C.LADO, tams = [M.tam, M.casal.tam2], md = l.find(W => W.id === M.modelo);
       if (rc.erros.length) throw new Error(rc.erros[0]);
       M.pPal && (itens.push({ nome: "base-" + cod, m: ge.m }), D[`base-${cod}.stl`] = qs(ge.m));
       gar && M.pGar && pecasCasal("garra", M, ge).forEach((G, k) => { itens.push({ nome: "garra-" + LD[k], m: G }), D[`garra-${LD[k]}.stl`] = qs(G) });
@@ -29690,18 +29757,19 @@ void main() {
       M.pExt && rc.extras.forEach(X => { itens.push({ nome: X.id, m: X.impressa }), D[(X.grupo || X.id) + ".stl"] || (D[(X.grupo || X.id) + ".stl"] = qs(X.impressa)) });
       let mesas = C.arrumar(itens), arqs = [];
       mesas.forEach((ms, k) => { let a = mesas.length === 1 ? nome + ".3mf" : `${nome}-mesa-${k+1}.3mf`; x[a] = [Tt(ms.pecas.map(q => ({ name: q.nome, manifold: q.m }))), { level: 0 }], arqs.push(`${a}: ${ms.pecas.map(q => q.nome).join(", ")}${ms.diagonal ? " (na diagonal da mesa)" : ""}.`) });
-      let re = ["Sinint amigurumis \xB7 suporte para casal", `${md.nome} \xB7 amigurumis de ${tams[0]} cm (esquerda) e ${tams[1]} cm (direita), vistos de frente \xB7 ${mmv(M.casal.dist)} mm entre os centros \xB7 base de ${mmv(rc.info.base.W)} \xD7 ${mmv(rc.info.base.D)} mm`, `selo: ${ge.selo.tipo}${M.selo.modo==="peca"&&ge.selo.cs?" ("+M.selo.nome.toUpperCase()+" "+M.selo.ano+")":""}`];
+      let re = ["Sinint amigurumis \xB7 suporte para casal", `${md.nome} \xB7 amigurumis de ${tams[0]} cm (esquerda) e ${tams[1]} cm (direita), vistos de frente \xB7 ${mmv(rc.info.dist)} mm entre os centros \xB7 base de ${mmv(rc.info.base.W)} \xD7 ${mmv(rc.info.base.D)} mm`, `selo: ${ge.selo.tipo}${M.selo.modo==="peca"&&ge.selo.cs?" ("+M.selo.nome.toUpperCase()+" "+M.selo.ano+")":""}`];
       (M.casal.nomes || M.casal.data) && re.push(`gravado na frente da base: ${[M.casal.nomes, M.casal.data].filter(Boolean).join(" \xB7 ")}`);
       re.push(`código desta configuração: ${cod}`, "");
+      est || rc.lados.forEach((L, k) => { let ld = M.casal.lados[k], gi = ld.giro; re.push(`${k ? "Direita" : "Esquerda"}: a ${mmv(ld.cx)} mm do centro da base${ld.frente ? `, ${mmv(Math.abs(ld.frente))} mm para ${ld.frente > 0 ? "a frente" : "trás"}` : ""}${gi ? `, com giro de ${mmv(Math.abs(gi))}\xB0 para ${gi > 0 ? "o centro" : "fora"}` : ""}${ld.giroGarra ? `; garra e haste com giro de ${mmv(Math.abs(ld.giroGarra))}\xB0 em volta do pesco\xE7o, para ${ld.giroGarra > 0 ? "o centro" : "fora"}` : ""}${ld.passo ? `; p\xE9 ${ld.passo > 0 ? "esquerdo" : "direito"} ${mmv(Math.abs(ld.passo))} mm \xE0 frente do outro` : ""}.`) });
       rc.lados.forEach((L, k) => {
         let ld = M.casal.lados[k], Lado = k ? "Direita" : "Esquerda";
         gar ? (re.push(`${Lado}: garra a ${i(ld.garraH)} cm do topo \xB7 pesco\xE7o \xD8 ${ld.pescD} mm \xB7 ${L.haste ? `haste ${i(ld.hasteH)} cm acima do topo (haste inteira ${i(L.haste.L)} cm, em T)` : `estaca da cerca até ${i(ld.hasteH)} cm acima do topo`}`), re.push(...Pn.textoLeiaMe(k, "Garra da " + LD[k]))) : re.push(`${Lado}: arame galvanizado liso n\xBA 18 BWG (${String(L.fioD).replace(".",",")} mm). Cortes: ${L.cortes.map(W=>W+" mm").join(" e ")}. Furo de ${String(Math.round(L.prof*10)/10).replace(".",",")} mm de profundidade. Fixar com cola instantânea. Lixar a ponta, sem deixá-la afiada.`)
       });
-      M.tampa && (!gar || !cerca) && re.push(gar ? "Os furos das hastes são impressos com uma cobertura de 0,24 mm, que evita marcas de ironing. Abrir com estilete." : "Os furos dos pinos são impressos com uma cobertura de 0,24 mm. Abrir com o arame aquecido ou com uma agulha.");
-      cerca && re.push(gar ? "Montagem: encaixar a cerca no rasgo do ressalto, com a aba do T das estacas virada para os amigurumis. A garra de cada amigurumi entra pela ponta da estaca e desce até a altura do pescoço." : "Montagem: encaixar a cerca no rasgo do ressalto.");
+      M.tampa && !est && re.push(gar ? "Os furos das hastes são impressos com uma cobertura de 0,24 mm, que evita marcas de ironing. Abrir com estilete." : "Os furos dos pinos são impressos com uma cobertura de 0,24 mm. Abrir com o arame aquecido ou com uma agulha.");
+      cerca && re.push(est ? "Montagem: encaixar a cerca no rasgo do ressalto, com a aba do T das estacas virada para os amigurumis. A garra de cada amigurumi entra pela ponta da estaca e desce até a altura do pescoço." : "Montagem: encaixar a cerca no rasgo do ressalto.");
       M.modelo === "c_arco" && re.push("Montagem: encaixar as colunas nos rasgos da base e o arco nas espigas das colunas. Se ficar folgado, usar uma gota de cola.");
-      re.push("", "Mesas:", ...arqs, "", 'Abrir o .3mf no Bambu Studio e selecionar "Carregar apenas geometria".', "Base: 0,12 mm, 2 paredes, giroide 15%, topo Linha monot\xF4nica, 15 a 20 camadas de topo, linha do topo 0,35, p\xE9 de elefante 0,", "  uma parede na 1\xAA camada, pontes espessas ligado, costura Atr\xE1s.", "  Ironing: Retil\xEDneo, 50 mm/s, fluxo 18%, espa\xE7amento 0,15, recuo 0,21; ventilador do ironing 0.", ...(gar || M.pExt ? [`${[gar && "garras", gar && !cerca && "hastes", M.pExt && (cerca ? "cerca" : "colunas e arco")].filter(Boolean).join(", ").replace(/^./, W => W.toUpperCase()).replace(/, ([^,]+)$/, " e $1")}: ${!gar && cerca ? "deitada" : "deitados"}, 100% (padr\xE3o normal), sem brim, sem ironing.${gar && !cerca ? " Cortar as abas redondas da haste após a impressão." : ""}`] : []), "GTMax3D PLA Speed+: bico 205 \xB0C, mesa 60 \xB0C, filamento seco.", "");
-      re.push("Ainda não testado:", ...(cerca ? ["- a folga do rasgo da cerca (0,2 mm de cada lado);"] : []), ...(cerca && gar ? ["- a firmeza da cerca de 2,4 mm segurando as garras;"] : []), ...(M.modelo === "c_arco" ? ["- a folga dos rasgos das colunas e das espigas do arco (0,2 mm de cada lado);"] : []), "- a base para casal ainda não foi impressa. Imprimir antes um teste de um trecho com os encaixes.", ...(rc.lados.some((L, k) => jt[tams[k]].rod === 5) && gar ? ["- a haste em T e a garra maiores (25 e 30 cm)."] : []), "", "Suporte para exposição. Os pinos, as estacas e as hastes finas podem quebrar e virar peças pequenas: não usar em brinquedos para crianças menores de 3 anos.");
+      re.push("", "Mesas:", ...arqs, "", 'Abrir o .3mf no Bambu Studio e selecionar "Carregar apenas geometria".', "Base: 0,12 mm, 2 paredes, giroide 15%, topo Linha monot\xF4nica, 15 a 20 camadas de topo, linha do topo 0,35, p\xE9 de elefante 0,", "  uma parede na 1\xAA camada, pontes espessas ligado, costura Atr\xE1s.", "  Ironing: Retil\xEDneo, 50 mm/s, fluxo 18%, espa\xE7amento 0,15, recuo 0,21; ventilador do ironing 0.", ...(gar || M.pExt ? [`${[gar && "garras", gar && !est && "hastes", M.pExt && (cerca ? "cerca" : "colunas e arco")].filter(Boolean).join(", ").replace(/^./, W => W.toUpperCase()).replace(/, ([^,]+)$/, " e $1")}: ${!gar && cerca ? "deitada" : "deitados"}, 100% (padr\xE3o normal), sem brim, sem ironing.${gar && !est ? " Cortar as abas redondas da haste após a impressão." : ""}`] : []), "GTMax3D PLA Speed+: bico 205 \xB0C, mesa 60 \xB0C, filamento seco.", "");
+      re.push("Ainda não testado:", ...(cerca ? ["- a folga do rasgo da cerca (0,2 mm de cada lado);"] : []), ...(est ? ["- a firmeza da cerca de 2,4 mm segurando as garras;"] : []), ...(M.modelo === "c_arco" ? ["- a folga dos rasgos das colunas e das espigas do arco (0,2 mm de cada lado);"] : []), "- a base para casal ainda não foi impressa. Imprimir antes um teste de um trecho com os encaixes.", ...(rc.lados.some((L, k) => jt[tams[k]].rod === 5) && gar ? ["- a haste em T e a garra maiores (25 e 30 cm)."] : []), "", "Suporte para exposição. Os pinos, as estacas e as hastes finas podem quebrar e virar peças pequenas: não usar em brinquedos para crianças menores de 3 anos.");
       x["LEIA-ME.txt"] = Di(re.join(`\r\n`)), x["stl-separados"] = Object.fromEntries(Object.entries(D).map(([W, le]) => [W, [le, { level: 6 }]])), r("compactando os arquivos…"), await new Promise(W => setTimeout(W, 20));
       let ae = wf(x);
       r("confirmar o download no navegador"), await Mt(nome + ".zip", ae), r("arquivo baixado: " + nome + ".zip")

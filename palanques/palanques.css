@@ -119,9 +119,11 @@
 /* ---------- Suportes para casal: medidas em duas colunas (esquerda e direita) ---------- */
 .pl-dir, .pl-lados { display: none !important; }
 .pl-casal .pl-dir { display: flex !important; }
+.pl-ficha:not(.pl-casal) .pl-so-casal { display: none; }
 .pl-casal .pl-lados { display: grid !important; margin-bottom: -6px; }
 .pl-casal .pl-opcoes .row { grid-template-columns: minmax(0, 1fr) 96px 96px; }
 .pl-casal #opCasal .row { grid-template-columns: minmax(0, 1fr) 120px; }
+.pl-casal #opCasal .row.pl-duas { grid-template-columns: minmax(0, 1fr) 96px 96px; }
 .pl-lados span { font-size: 13px; font-weight: 800; text-align: center; color: var(--mg-suave); }
 .pl-sub-tam { margin: 0 0 6px; }
 #casalTam { margin-top: 12px; }
@@ -129,8 +131,24 @@
 .pl-casal .pl-stls { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); }
 .pl-casal .pl-stls-garra:not([hidden]) { grid-column: span 2; }
 .pl-casal .pl-stls-garra:has(> #baixarHas[hidden]) { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
-@media (max-width: 420px) { .pl-casal .pl-opcoes .row { grid-template-columns: minmax(0, 1fr) 84px 84px; } }
+@media (max-width: 420px) { .pl-casal .pl-opcoes .row { grid-template-columns: minmax(0, 1fr) 84px 84px; } .pl-casal #opCasal .row.pl-duas { grid-template-columns: minmax(0, 1fr) 84px 84px; } }
 .pl-casal #pecasGarra .row { grid-template-columns: minmax(0, 1fr) 120px; }
+
+/* ---------- Suportes para casal: planta da base, para arrastar e virar os amigurumis ---------- */
+.pl-planta svg { display: block; width: 100%; max-height: 320px; }
+.pl-planta .pl-dica { margin: 6px 0 0; }
+.pl-pl-base { fill: light-dark(#fff, #3a1820); stroke: var(--mg-borda); stroke-width: 1; }
+.pl-pl-linha { fill: none; stroke: var(--mg-borda); stroke-width: .5; stroke-dasharray: 2 2; }
+.pl-pl-fixo { fill: #176a4e; }
+.pl-pl-haste { fill: none; stroke: #176a4e; stroke-width: 1.2; }
+.pl-pl-corpo { fill: #f2a7b9; stroke: #b3122e; stroke-width: 1; }
+.pl-pl-boneco[data-lado="1"] .pl-pl-corpo { fill: #a6d0e6; }
+.pl-pl-olho { fill: #4a2c18; pointer-events: none; }
+.pl-pl-pino { fill: #fff; stroke: #4a2c18; stroke-width: 1; }
+[data-alca] { cursor: grab; }
+.pl-pl-alca { fill: #b3122e; stroke: #fff; stroke-width: 1; cursor: grab; }
+.pl-pl-boneco:not(.pl-pl-preso) { cursor: move; touch-action: none; }
+#opCasal input:disabled { opacity: .5; }
 
 /* ---------- Abas: suportes padrão, modelo fixo e suportes de casal ---------- */
 .pl-abas { margin-bottom: -4px; }

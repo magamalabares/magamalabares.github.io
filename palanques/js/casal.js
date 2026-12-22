@@ -7,7 +7,9 @@
 //
 // Medidas em mm. x para a direita, y para trás, z para cima; a frente da base (onde ficam os nomes) fica em -y.
 // O amigurumi 0 é o da esquerda (visto de frente) e o 1 é o da direita. Cada um ocupa o círculo do palanque do seu
-// tamanho; os dois círculos ficam centrados em x = 0.
+// tamanho. De partida, os dois círculos ficam centrados em x = 0, na linha y = 0, olhando para a frente. Cada um pode
+// mudar de lugar (cx: distância ao centro da base; frente: quanto avança) e virar (giro: graus, positivo para o par). Os pinos têm
+// ainda o passo (quanto o pé esquerdo fica à frente do direito) e a garra, o giroGarra (a haste em volta do pescoço).
 (function (root) {
   'use strict';
 
@@ -49,14 +51,18 @@
   }
   // centros dos dois amigurumis: os círculos dos palanques ficam centrados em x = 0
   const posicoes = (J, d) => [(J[0].R - J[1].R - d) / 2, (J[0].R - J[1].R + d) / 2];
+  // posição de partida de cada um: distância ao centro da base, avanço e giro
+  const lugaresPadrao = (J0, J1) => { const xs = posicoes([J0, J1], distanciaPadrao(J0, J1)); return [-xs[0], xs[1]].map(cx => ({ cx: Math.round(cx * 2) / 2, frente: 0, giro: 0 })); };
+  // da linha dos amigurumis (y = 0) à cerca, ao arco ou à borda de trás, conforme o modelo
+  const fundoPadrao = (modelo, J) => { const R = Math.max(J[0].R, J[1].R); return modelo === 'c_cerca' ? Math.ceil(R) + 10 : modelo === 'c_arco' ? Math.round(0.2 * R) : Math.ceil(R) + 2; };
   // distância de partida: os dois palanques lado a lado, com 12 mm entre eles, sem passar da mesa
   const distanciaPadrao = (J0, J1) => Math.max(Math.round(Math.max(J0.R, J1.R)), Math.min(Math.round(J0.R + J1.R + 12), Math.floor(158 - J0.R - J1.R)));
   // altura das colunas do arco: a do maior amigurumi + 1 cm, até 20 cm (a coluna ainda cabe na diagonal da mesa)
   const arcoPadrao = (t0, t1) => Math.min(200, Math.max(ALTURA[t0], ALTURA[t1]) + 10);
-  // afastamento da haste atrás de cada pescoço: o do gerador. Na cerquinha, as duas estacas ficam na mesma cerca.
+  // afastamento da haste atrás de cada pescoço: o do gerador. Com as garras nas estacas, as duas ficam na mesma cerca.
   const offPadrao = J => J.off || Math.round(0.55 * J.R);
-  function offs(modelo, J) {
-    if (modelo === 'c_cerca') { const F = Math.max(offPadrao(J[0]), offPadrao(J[1])); return J.map(() => ({ off0: F, offMax: F })); }
+  function offs(modelo, J, estacas) {
+    if (modelo === 'c_cerca' && estacas) { const F = Math.max(offPadrao(J[0]), offPadrao(J[1])); return J.map(() => ({ off0: F, offMax: F })); }
     return J.map(j => ({ off0: offPadrao(j), offMax: offPadrao(j) + 6 }));
   }
 
@@ -80,8 +86,25 @@
     }
     return out;
   }
-  // coração visto de cima, ponta para a frente (-y), 170 mm de largura na escala 1 (pontos do projeto em CAD)
-  const CORACAO = splineFechada([[0, 40], [22, 63], [55, 67], [82, 46], [85, 15], [64, -25], [32, -56], [0, -78], [-32, -56], [-64, -25], [-85, 15], [-82, 46], [-55, 67], [-22, 63]], 24);
+  // coração visto de cima, ponta para a frente (-y), 170 mm de largura na escala 1: dois lóbulos redondos, lados quase
+  // retos até a ponta e recorte fundo em cima; a ponta e o recorte são arredondados para a borda da laje
+  const MEIO_CORACAO = [[[0, 36], [6, 60], [24, 74], [45, 74]], [[45, 74], [69, 74], [85, 55], [85, 31]], [[85, 31], [85, -6], [44, -38], [0, -86]]];
+  let coracaoPts = null;
+  function coracao() {
+    if (coracaoPts) return coracaoPts;
+    const meia = [];
+    for (const [a, b, c, d] of MEIO_CORACAO) for (let i = 0; i < 60; i++) {
+      const v = i / 60, u = 1 - v;
+      meia.push([0, 1].map(k => u * u * u * a[k] + 3 * u * u * v * b[k] + 3 * u * v * v * c[k] + v * v * v * d[k]));
+    }
+    const pts = [...meia, [0, -86], ...meia.slice(1).reverse().map(([x, y]) => [-x, y])];
+    const passos = [new M.CrossSection([pts], 'NonZero')];
+    for (const d of [-9, 9 + 5, -5]) passos.push(passos[passos.length - 1].offset(d, 'Round', 2, 160));
+    passos.push(passos[passos.length - 1].simplify(0.01));
+    coracaoPts = passos[passos.length - 1].toPolygons()[0].map(([x, y]) => [x, y]);
+    passos.forEach(c => c.delete());
+    return coracaoPts;
+  }
   // coraçãozinho vazado do portão da cerca (ponta para baixo)
   const PORTAO = splineFechada([[0, -4.5], [3.6, -0.6], [4.4, 2.2], [2.6, 3.8], [0, 2.4], [-2.6, 3.8], [-4.4, 2.2], [-3.6, -0.6]], 12);
 
@@ -181,18 +204,18 @@
   function blocoTexto(nomes, data, wMax, texto, g) {
     nomes = (nomes || '').trim(); data = (data || '').trim();
     if (!nomes && !data) return null;
-    const avisos = [], faltando = new Set();
+    const avisos = [], faltando = new Set(), largura = (s, h) => { const q = texto(s, h, 0.04 * h); g(q.cs); return q.w; };
     let linhas = [], hN = LETRA;
     if (nomes) {
-      const um = texto(nomes, hN, 0.04 * hN).w, par = duasLinhas(nomes);
-      const dois = par ? Math.max(...par.map(l => texto(l, hN, 0.04 * hN).w)) : Infinity;
+      const um = largura(nomes, hN), par = duasLinhas(nomes);
+      const dois = par ? Math.max(...par.map(l => largura(l, hN))) : Infinity;
       const s1 = Math.min(hN, (hN * wMax) / um), s2 = Math.min(hN, (hN * wMax) / dois);
       if (s1 >= 0.8 * hN || s1 >= s2) { linhas = [nomes]; hN = s1; } else { linhas = par; hN = s2; }
       if (hN < 3) { hN = 3; avisos.push('Os nomes ficam mais largos que a frente da base. A base foi alargada.'); }
       else if (hN < LETRA - 0.05) avisos.push(`Os nomes foram reduzidos para ${fmt(hN)} mm de altura${linhas.length > 1 ? ', em duas linhas' : ''}.`);
     }
     let hD = LETRA_DATA;
-    if (data) { const w = texto(data, hD, 0.04 * hD).w; if (w > wMax) hD = Math.max(3, (hD * wMax) / w); }
+    if (data) { const w = largura(data, hD); if (w > wMax) hD = Math.max(3, (hD * wMax) / w); }
     const pecas = [];
     let y = 0;
     const por = (s, h) => { const t = texto(s, h, 0.04 * h); t.faltando.forEach(c => faltando.add(c)); return g(g(t.cs).translate([-t.w / 2, 0])); };
@@ -243,61 +266,91 @@
     return g(g(g(g(uw.extrude(v1 - v0)).rotate([90, 0, 0])).mirror([0, 1, 0])).translate([u, v0, 0]));
   }
 
+  // O pé da haste e o furo em T são feitos de muitas fatias e só mudam com a haste e a espessura: ficam prontos, com o
+  // eixo da haste em (0, 0), para a base responder rápido quando o amigurumi muda de lugar.
+  const prontas = new Map();
+  function pronta(tipo, args, fazer) {
+    const k = JSON.stringify([tipo, ...args]);
+    if (!prontas.has(k)) {
+      if (prontas.size >= 24) { const [k0, v0] = prontas.entries().next().value; v0.delete(); prontas.delete(k0); }
+      const m = fazer(); m.isEmpty(); prontas.set(k, m);
+    }
+    return prontas.get(k);
+  }
+  const torrePronta = (rod, h, tipo) => pronta('torre', [rod, h, tipo], () => P().torre(rod, h, 0, tipo));
+  const pegadaPronta = (rod, h, tipo) => pronta('pegada', [rod, h, tipo], () => P().pegada(rod, h, tipo));
+  const furoPronto = (rod, zt, prof, tampa) => pronta('furo', [rod, zt, prof, tampa], () => P().furoT(rod, zt, prof, 0, tampa));
+
   // ---------- montagem ----------
-  // p: { modelo, tams: [t0, t1], J: [jt[t0], jt[t1]], dist, segura, tampa, tipoPe, nomes, data, arcoAlt, postes,
-  //      lados: [{ pesc, garraH, hasteH, central, vao, pesE, pesD, off }], texto }
+  // p: { modelo, tams: [t0, t1], J: [jt[t0], jt[t1]], fundo, segura, tampa, tipoPe, nomes, data, arcoAlt, postes, estacas,
+  //      lados: [{ cx, frente, giro, giroGarra, passo, pesc, garraH, hasteH, central, vao, pesE, pesD, off }], texto }
   // Devolve { m (a base sem o selo), t, topo, contorno, areaSelo, centroSelo, lados, extras, info, avisos, erros }.
-  // lados[i]: { x, pts, alts, cortes, prof, furo, fioD } nos pinos; { x, haste: { x, y, zt, prof, L, rod, off } } na garra.
+  // lados[i]: { x, y, ang, angG } (ang: giro no mundo, em graus; angG: o da garra com a haste) e, nos pinos, { pts, alts, cortes, prof, furo, fioD }; na garra, { haste: { x, y, zt, prof, L, rod, off } } na garra.
   // extras: [{ id, nome, montada, impressa }] (cerca, colunas e arco), impressas deitadas a partir de z = 0.
   function montar(p) {
     const g = lixeira(), J = p.J, garra = p.segura === 'garra', modelo = p.modelo;
-    const t = espessura(modelo, J, p.segura), xs = posicoes(J, p.dist), Rmax = Math.max(J[0].R, J[1].R);
+    const estacas = garra && modelo === 'c_cerca' && !!p.estacas;   // garras nas estacas da cerca: sem avanço e sem giro
+    const lugar = p.lados.map((L, i) => ({ x: i ? L.cx : -L.cx, y: estacas ? 0 : -L.frente, ang: estacas ? 0 : i ? -L.giro : L.giro }));
+    lugar.forEach((q, i) => { const gg = p.lados[i].giroGarra || 0; q.angG = estacas ? 0 : q.ang + (i ? -gg : gg); });
+    const dist = lugar[1].x - lugar[0].x, espaco = p.fundo;
+    // (dx, dy) no amigurumi que olha para a frente → no lugar dele, já virado
+    const noLugar = (q, dx, dy, ang = q.ang) => { const a = ang * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a); return [q.x + c * dx - sn * dy, q.y + sn * dx + c * dy]; };
+    const t = espessura(modelo, J, p.segura), Rmax = Math.max(J[0].R, J[1].R);
     const hMax = Math.max(ALTURA[p.tams[0]], ALTURA[p.tams[1]]);
-    const avisos = [], erros = [], info = { modelo, t };
+    const avisos = [], erros = [], info = { modelo, t, dist, estacas };
     const tipoPe = p.tipoPe || P().peAtual();
 
     // ----- o que a base precisa conter: os dois palanques, os furos e os pés das hastes -----
-    const req = J.map((j, i) => g(circ(j.R, xs[i], 0, 160))), exclui = [], cortes = [], somas = [];
-    const lados = xs.map((x, i) => {
+    const req = J.map((j, i) => g(circ(j.R, lugar[i].x, lugar[i].y, 160))), ocupados = [], exclui = [], cortes = [], somas = [];
+    const lados = lugar.map((q, i) => {
       const L = p.lados[i], j = J[i];
-      if (garra) return { x };
+      if (garra) return { ...q };
       // pino central ou pinos nos pés (o esquerdo é o do amigurumi, que olha para a frente: fica em +x)
-      const pts = p.segura === 'central' ? [[x, 0]] : [[x + L.vao / 2, 0], [x - L.vao / 2, 0]];
+      const pts = p.segura === 'central' ? [[q.x, q.y]] : [noLugar(q, L.vao / 2, -(L.passo || 0) / 2), noLugar(q, -L.vao / 2, (L.passo || 0) / 2)];
       const alts = p.segura === 'central' ? [L.central] : [L.pesE, L.pesD];
       const fioD = j.fio, furo = fioD + 0.25, W = Math.min(FURO_MAX, Math.max(t - CHAO_T, t - CHAO_FIO));
-      return { x, pts, alts, fioD, furo, prof: W, zt: t, cortes: alts.map(a => Math.round(a + W)) };
+      return { ...q, pts, alts, fioD, furo, prof: W, zt: t, cortes: alts.map(a => Math.round(a + W)) };
     });
-    for (const l of lados) for (const [x, y] of l.pts || []) exclui.push(g(circ(l.furo / 2 + 2.5, x, y, 32)));
+    lados.forEach((l, i) => { for (const [x, y] of l.pts || []) {
+      exclui.push(g(circ(l.furo / 2 + 2.5, x, y, 32)));
+      req.push(g(circ(l.furo / 2 + 2.5, x, y, 32)));
+      ocupados.push({ i, nome: `o pino da ${LADO[i]}`, cs: g(circ(l.furo / 2 + PAREDE / 2, x, y, 32)) });
+    } });
     // haste em T atrás de cada pescoço, com o pé das bases finas (o mesmo do gerador: Mt no app.js)
-    const hastes = garra && modelo !== 'c_cerca' ? lados.map((l, i) => {
+    const hastes = garra && !estacas ? lados.map((l, i) => {
       const j = J[i], rod = j.rod, re = rod === 5 ? 14 : 12, W = Math.min(re, t - CHAO_T), torre = W < 10;
       const zt = torre ? re + CHAO_T : t, prof = torre ? re : W, off = p.lados[i].off;
-      const h = { i, x: l.x, y: off, zt, prof, torre, rod, off, L: p.lados[i].hasteH + prof - (zt - t) };
-      h.pegada = torre ? g(g(g(P().pegada(rod, zt - t, tipoPe)).rotate(180)).translate([l.x, off])) : g(retR(2 * P().meiaFuro(rod) + 3.2, 2 * P().meiaFuro(rod) + 3.2, 1, l.x, off));
+      const [hx, hy] = noLugar(l, 0, off, l.angG), h = { i, x: hx, y: hy, zt, prof, torre, rod, off, L: p.lados[i].hasteH + prof - (zt - t) };
+      h.pegada = torre ? g(g(pegadaPronta(rod, zt - t, tipoPe).rotate(180 + l.angG)).translate([hx, hy])) : g(g(retR(2 * P().meiaFuro(rod) + 3.2, 2 * P().meiaFuro(rod) + 3.2, 1)).rotate(l.angG).translate([hx, hy]));
+      ocupados.push({ i, nome: `a haste da ${LADO[i]}`, cs: g(h.pegada.offset(0.6, 'Round', 2, 32)) });
       req.push(g(h.pegada.offset(1.5, 'Round', 2, 32)));
       exclui.push(g(h.pegada.offset(2, 'Round', 2, 32)));
       return l.haste = h;
     }) : [];
 
     // ----- nomes e data, na frente dos amigurumis -----
-    const span = p.dist + J[0].R + J[1].R;
+    const span = 2 * Math.max(...lugar.map((q, i) => Math.abs(q.x) + J[i].R));
     const bloco = blocoTexto(p.nomes, p.data, Math.max(40, span - 16), p.texto, g);
     if (bloco) avisos.push(...bloco.avisos);
-    let textoY = -(0.7 * Rmax + 1), topo = t;
+    // na frente dos dois, dos pinos e dos pés das hastes (que mudam de lugar com o giro)
+    let textoY = Math.min(...lugar.map((q, i) => q.y - 0.7 * J[i].R), ...ocupados.map(o => o.cs.bounds().min[1] - 1)) - 1, topo = t;
     const reqTexto = () => bloco && req.push(g(ret(bloco.x0 - 3, textoY - bloco.h - 3, bloco.x0 + bloco.w + 3, textoY + 3)));
 
     let contorno = null, solido = null;
     const extras = [];
     if (modelo === 'c_cerca') {
-      // cerca atrás dos dois, encaixada num rasgo do ressalto; na garra, as duas estacas altas fazem as vezes da haste
-      const T = P().medidasT(Math.max(J[0].rod || 4, J[1].rod || 4)), F = offs(modelo, J)[0].off0;
-      const yf = garra ? F - T.tot / 2 : F;                           // face da frente da cerca
+      // cerca atrás dos dois, encaixada num rasgo do ressalto; com p.estacas, as duas estacas altas fazem as vezes da haste
+      const T = P().medidasT(Math.max(J[0].rod || 4, J[1].rod || 4)), F = estacas ? offs(modelo, J, true)[0].off0 : espaco;
+      const yf = estacas ? F - T.tot / 2 : F;                           // face da frente da cerca
       const len = Math.min(170, Math.round(span));
       const largRes = Math.max(9, CERCA + 2 * FOLGA + 6), compRes = len + 8, yRes = yf + CERCA / 2;
+      ocupados.push({ i: -1, nome: 'a cerca', cs: g(retR(compRes, largRes, 3, 0, yRes)), dica: 'Aumentar a distância até a cerca.' });
+      if (!estacas) lugar.forEach((q, i) => { if (q.y + 0.6 * J[i].R > yf) avisos.push(`O amigurumi da ${LADO[i]} pode encostar na cerca.`); });
       req.push(g(retR(compRes + 6, largRes + 6, 3, 0, yRes)));
       reqTexto();
       const u = g(M.CrossSection.union(req)), bb = u.bounds();
-      contorno = g(retR(bb.max[0] - bb.min[0], bb.max[1] - bb.min[1], Math.min(14, (bb.max[0] - bb.min[0]) / 4, (bb.max[1] - bb.min[1]) / 4), (bb.min[0] + bb.max[0]) / 2, (bb.min[1] + bb.max[1]) / 2));
+      const Wc = 2 * Math.max(-bb.min[0], bb.max[0]), Dc = bb.max[1] - bb.min[1];
+      contorno = g(retR(Wc, Dc, Math.min(14, Wc / 4, Dc / 4), 0, (bb.min[1] + bb.max[1]) / 2));
       solido = laje(contorno, t, 2, g);
       somas.push(g(g(laje(g(retR(compRes, largRes, 3, 0, yRes)), RESSALTO + 0.01, 1.5, g)).translate([0, 0, t - 0.01])));
       const zRes = t + RESSALTO, fundo = zRes - RASGO;
@@ -307,9 +360,9 @@
       // a cerca no plano (u ao longo da cerca, v para cima a partir do topo do ressalto)
       const T0 = lados.map((l, i) => p.lados[i].garraH - 3.6 - CURSO - RESSALTO);   // onde começa o T de cada estaca
       let hf = 0.42 * hMax;
-      if (garra) hf = Math.min(hf, Math.min(...T0) - 8);
+      if (estacas) hf = Math.min(hf, Math.min(...T0) - 8);
       hf = Math.max(12, hf);
-      if (garra && Math.min(...T0) < hf + 6) erros.push('As garras ficam baixas demais para a cerca. Aumentar a altura das garras.');
+      if (estacas && Math.min(...T0) < hf + 6) erros.push('As garras ficam baixas demais para a cerca. Aumentar a altura das garras.');
       const partes = [g(ret(-len / 2, -RASGO, len / 2, 5))];
       for (const fr of [0.3, 0.68]) partes.push(g(ret(-len / 2, fr * hf - 2.5, len / 2, fr * hf + 2.5)));
       const nP = 1 + Math.floor((len - 8) / 11);
@@ -319,10 +372,10 @@
       }
       const hg = 0.82 * hf;                                           // portão no meio, com um coração vazado
       partes.push(g(M.CrossSection.union([g(ret(-9, 0, 9, hg - 9)), g(circ(9, 0, hg - 9, 64))])));
-      const estacas = [];
-      if (garra) lados.forEach((l, i) => {
+      const altas = [];
+      if (estacas) lados.forEach((l, i) => {
         const v0 = Math.max(hf + 6, T0[i]), vTop = p.lados[i].hasteH - RESSALTO;
-        estacas.push({ i, u: l.x, v0, vTop, rod: J[i].rod });
+        altas.push({ i, u: l.x, v0, vTop, rod: J[i].rod });
         partes.push(g(M.CrossSection.union([g(ret(l.x - 6, 0, l.x + 6, v0 - 6)), g(circ(6, l.x, v0 - 6, 64))])));
         l.estaca = { x: l.x, y: F, inicioT: v0 + zRes, topo: vTop + zRes, off: F };
       });
@@ -330,7 +383,7 @@
       const sC = Math.min(1.2, (hg - 9) / 8.3), yC = Math.min(0.55 * hf, hg - 2 - 3.8 * sC);
       if (sC > 0.5) face = g(face.subtract(g(g(g(poligono(PORTAO)).scale([sC, sC])).translate([0, Math.max(yC, 7 + 4.5 * sC)]))));
       let cerca = g(face.extrude(CERCA));
-      for (const e of estacas) cerca = g(cerca.add(prismaT(e.rod, e.u, 0.3, e.vTop, g)));
+      for (const e of altas) cerca = g(cerca.add(prismaT(e.rod, e.u, 0.3, e.vTop, g)));
       const bbC = cerca.boundingBox();
       info.cerca = { yf, len, hf, altura: bbC.max[1] - bbC.min[1] };
       extras.push({ id: 'cerca', nome: 'cerca', montada: emPe(cerca, 0, yf, zRes, g), impressa: g(cerca.translate([-bbC.min[0], -bbC.min[1], 0])) });
@@ -339,10 +392,11 @@
       // dois postinhos de amarração nos cantos de trás, longe dos amigurumis e dos pés das hastes
       const posteR = 5, faixaR = 5.8;
       const W = Math.round(Math.max(span + 4, bloco ? bloco.w + 16 : 0, 2 * (9 + faixaR) + 8));
-      let atras = Math.max(Rmax + 2, ...hastes.map(h => { const b = h.pegada.bounds(); return b.max[1] + 4; }));
+      // + 5 mm: as pontas de trás são desencontradas, e a mais curta ainda respeita o espaço pedido
+      let atras = Math.max(espaco + 5, ...lugar.map((q, i) => q.y + J[i].R + 2), ...hastes.map(h => { const b = h.pegada.bounds(); return b.max[1] + 4; }));
       if (p.postes) {
         const xP = W / 2 - 9, obst = [
-          ...lados.map((l, i) => [l.x, 0, 0.75 * J[i].R]),
+          ...lados.map((l, i) => [l.x, l.y, 0.75 * J[i].R]),
           ...hastes.map(h => { const b = h.pegada.bounds(); return [h.x, h.y, Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1]) / 2 + 1.5]; }),
           ...lados.flatMap(l => (l.pts || []).map(([x, y]) => [x, y, l.furo / 2 + 1.5])),
         ];
@@ -354,7 +408,7 @@
         atras = Math.max(atras, yP + 9);
       }
       const tabua = bloco ? bloco.h + 8 : 0;
-      const frente = bloco ? textoY - bloco.h - 7 : -(Rmax + 2), D = atras - frente, yB = atras;
+      const frente = bloco ? textoY - bloco.h - 7 : Math.min(...lugar.map((q, i) => q.y - J[i].R)) - 2, D = atras - frente, yB = atras;
       const pw = W / 9, k = D / 110, ofs = [0, 5, -3, 7, 2, -4, 6, -2, 0].map(o => o * k);
       contorno = g(M.CrossSection.union(ofs.map((o, i) => g(retR(pw + 0.4, D + o, 1.5, (i - 4) * pw, frente + (D + o) / 2)))));
       solido = laje(contorno, t, 1, g);
@@ -384,10 +438,11 @@
       let px = 0, py = 0;
       const tp = COLUNA.esp;
       if (modelo === 'c_arco') {
-        px = p.dist / 2 + 0.8 * Rmax + 2 + COLUNA.larg / 2;
-        py = Math.round(0.2 * Rmax);
+        px = Math.max(...lugar.map((q, i) => Math.abs(q.x) + 0.8 * J[i].R)) + 2 + COLUNA.larg / 2;
+        py = espaco;
         for (const s of [-1, 1]) req.push(g(ret(s * px - COLUNA.larg / 2 - FOLGA - 2, py - tp / 2 - FOLGA - 2, s * px + COLUNA.larg / 2 + FOLGA + 2, py + tp / 2 + FOLGA + 2)));
-      }
+        [-1, 1].forEach((s, i) => ocupados.push({ i: -1, nome: `a coluna da ${LADO[i]}`, cs: g(retR(COLUNA.larg + 2 * (FOLGA + PAREDE), tp + 2 * (FOLGA + PAREDE), 0, s * px, py)), dica: 'Mudar a distância até o arco ou a posição do amigurumi.' }));
+      } else for (const q of lugar) req.push(g(ret(q.x - 1, 0, q.x + 1, Math.max(1, espaco - 2.5))));   // espaço atrás de cada um
       reqTexto();
       const u = g(M.CrossSection.union(req)), bb = u.bounds();
       const cy0 = (bb.min[1] + bb.max[1]) / 2, H = bb.max[1] - bb.min[1];
@@ -396,8 +451,8 @@
       const cys = Array.from({ length: 41 }, (_, k) => cy0 + ((k - 20) / 20) * 0.4 * H);
       let forma, melhor = null;
       if (modelo === 'c_coracao') {
-        forma = (s, cy) => g(g(g(poligono(CORACAO)).scale([s, s])).translate([0, cy]));
-        raiosCoracao = raiosCoracao || raios(CORACAO);
+        forma = (s, cy) => g(g(g(poligono(coracao())).scale([s, s])).translate([0, cy]));
+        raiosCoracao = raiosCoracao || raios(coracao());
         for (const cy of cys) { const s = escalaMin(raiosCoracao, pts, cy); if (!melhor || s < melhor.s) melhor = { s, cy }; }
       } else {
         const ks = modelo === 'c_arco' ? [0.5, 0.75] : [0.64, 0.78];   // profundidade ÷ largura
@@ -443,9 +498,9 @@
 
     // ----- fixação: pé da haste e furo em T (como Mt no app.js, girado para trás), ou os furos do arame (como M) -----
     for (const h of hastes) {
-      const gira = m => g(g(g(m).rotate([0, 0, 180])).translate([h.x, 0, 0]));
-      if (h.torre) somas.push(gira(P().torre(h.rod, h.zt - t + 0.01, h.off, tipoPe).translate([0, 0, t - 0.01])));
-      cortes.push(gira(P().furoT(h.rod, h.zt, h.prof, h.off, !!p.tampa)));
+      const gira = (m, z = 0) => g(g(m.rotate([0, 0, 180 + lados[h.i].angG])).translate([h.x, h.y, z]));
+      if (h.torre) somas.push(gira(torrePronta(h.rod, h.zt - t + 0.01, tipoPe), t - 0.01));
+      cortes.push(gira(furoPronto(h.rod, h.zt, h.prof, !!p.tampa)));
     }
     for (const l of lados) for (const [x, y] of l.pts || []) {
       const h = p.tampa ? l.prof - TAMPA : l.prof + 1;
@@ -469,22 +524,30 @@
     const centroSelo = [0, (bC.min[1] + bC.max[1]) / 2];
 
     // ----- conferências -----
+    for (let a = 0; a < ocupados.length; a++) for (let b = a + 1; b < ocupados.length; b++) {
+      const A = ocupados[a], B = ocupados[b];
+      if (A.i === B.i || g(A.cs.intersect(B.cs)).area() < 0.01) continue;
+      erros.push(`${A.nome.replace(/^./, c => c.toUpperCase())} encosta n${B.nome}. ${B.dica || 'Afastar os amigurumis ou diminuir o giro.'}`);
+    }
     const caber = (m, nome, dica) => {
       const bb = m.boundingBox(), l = bb.max[0] - bb.min[0], a = bb.max[1] - bb.min[1];
       if (l <= MESA && a <= MESA) return;
       if (cabeNaDiagonal(m)) return;
       erros.push(`${nome} fica com ${fmt(l)} × ${fmt(a)} mm e não cabe na mesa da A1 mini. ${dica}`.trim());
     };
-    caber(solido, 'A base', `Diminuir a distância entre os amigurumis${p.dist > sugestao(J) ? ` (até ${sugestao(J)} mm)` : ''} ou usar tamanhos menores.`);
+    caber(solido, 'A base', `Diminuir a distância entre os amigurumis${dist > sugestao(J) ? ` (até ${sugestao(J)} mm)` : ''} ou usar tamanhos menores.`);
     for (const e of extras) caber(e.impressa, e.nome === 'cerca' ? 'A cerca' : e.nome === 'arco' ? 'O arco' : `A ${e.nome}`, e.nome === 'cerca' ? 'Diminuir a altura das hastes ou a distância entre os amigurumis.' : e.nome === 'arco' ? 'Diminuir a distância entre os amigurumis.' : 'Diminuir a altura das colunas.');
     const encosta = 0.75 * (J[0].R + J[1].R);
-    if (p.dist < encosta) avisos.push(`Com ${fmt(p.dist)} mm entre os centros, os amigurumis podem se encostar.`);
+    const entre = Math.hypot(dist, lugar[1].y - lugar[0].y);
+    if (entre < encosta) avisos.push(`Com ${fmt(entre)} mm entre os centros, os amigurumis podem se encostar.`);
 
     const manter = [solido, contorno, areaSelo, ...extras.flatMap(e => [e.montada, e.impressa])];
     g.limpar(...manter);
     lados.forEach(l => { if (l.haste) delete l.haste.pegada; });
     return { m: solido, t, topo, contorno, areaSelo, centroSelo, lados, extras, info, avisos: [...new Set(avisos)], erros: [...new Set(erros)] };
   }
+  // solta da memória o que montar() devolveu
+  const soltar = r => { for (const x of [r.m, r.contorno, r.areaSelo, ...r.extras.flatMap(e => [e.montada, e.impressa])]) try { x.delete(); } catch { } };
   const fmt = x => String(Math.round(x * 10) / 10).replace('.', ',');
   const sugestao = J => Math.max(Math.round(Math.max(J[0].R, J[1].R)), Math.floor(150 - J[0].R - J[1].R));
 
@@ -554,10 +617,37 @@
 
   function erro(p) {
     const ok = (v, a, b) => Number.isFinite(v) && v >= a && v <= b;
-    if (!ok(p.dist, 20, 200)) return 'distância entre os amigurumis: informar de 20 a 200 mm';
+    for (const [i, L] of p.lados.entries()) {
+      if (!ok(L.cx, -60, 150)) return `distância ao centro da base (${LADO[i]}): informar de -60 a 150 mm`;
+      if (!ok(L.frente, -60, 100)) return `avanço para a frente (${LADO[i]}): informar de -60 a 100 mm`;
+      if (!ok(L.giro, -90, 90)) return `giro (${LADO[i]}): informar de -90 a 90 graus`;
+      if (!ok(L.giroGarra || 0, -120, 120)) return `giro da garra (${LADO[i]}): informar de -120 a 120 graus`;
+      if (!ok(L.passo || 0, -40, 40)) return `pé esquerdo à frente (${LADO[i]}): informar de -40 a 40 mm`;
+    }
+    if (!ok(p.lados[0].cx + p.lados[1].cx, 20, 200)) return 'distância entre os amigurumis: a soma das distâncias ao centro deve ficar entre 20 e 200 mm';
+    if (!ok(p.fundo, 0, 120)) return 'espaço atrás dos amigurumis: informar de 0 a 120 mm';
     if (p.modelo === 'c_arco' && !ok(p.arcoAlt, 40, 300)) return 'altura das colunas: informar de 4 a 30 cm';
     return '';
   }
 
-  root.SinintCasal = { init, MODELOS, eh, ALTURA, LADO, MESA, FOLGA, RASGO, CERCA, espessura, posicoes, distanciaPadrao, arcoPadrao, offPadrao, offs, montar, arrumar, cabeNaDiagonal, partesFinas, erro };
+  // ---------- amigurumi de exemplo, só para a prévia ----------
+  // olha para -y, com os pés em z = 0 e o pescoço em zPesc; dá para ver o lado para onde cada um está virado
+  function boneco(tam, j, zPesc, vao) {
+    const H = ALTURA[tam], n = Math.max(0.4 * H, Math.min(0.8 * H, zPesc || 0.67 * H)), rc = (H - n) / 2 + 1, R = j.R, S = M.Manifold.sphere, C = M.Manifold.cylinder;
+    const quadril = 0.3 * n, rp = 0.17 * R, dp = Math.max(rp + 0.3, Math.min((vao || 0) / 2, 0.36 * R)), partes = [
+      S(rc, 40).translate([0, 0, n + rc - 1]),
+      C(n - quadril, 0.52 * R, 0.24 * R, 40).translate([0, 0, quadril]),
+      ...[-1, 1].flatMap(l => [
+        C(quadril + 1, rp, rp, 24).translate([l * dp, 0, 0]),
+        S(rp * 1.15, 24).scale([1, 1.5, 0.8]).translate([l * dp, -0.5 * rp, 0.92 * rp]),
+        C(0.42 * n, 0.12 * R, 0.1 * R, 20).rotate([0, -l * 14, 0]).translate([l * 0.64 * R, 0, 0.5 * n]),
+      ]),
+    ];
+    const rosto = [-1, 1].map(l => S(0.12 * rc, 20).translate([l * 0.36 * rc, -0.92 * rc, n + 0.95 * rc]));
+    const corpo = M.Manifold.union(partes), olhos = M.Manifold.union(rosto);
+    partes.forEach(x => x.delete()); rosto.forEach(x => x.delete());
+    return { corpo, olhos };
+  }
+
+  root.SinintCasal = { init, MODELOS, eh, ALTURA, LADO, MESA, FOLGA, RASGO, CERCA, espessura, posicoes, distanciaPadrao, lugaresPadrao, fundoPadrao, boneco, arcoPadrao, offPadrao, offs, montar, soltar, arrumar, cabeNaDiagonal, partesFinas, erro };
 })(globalThis);
