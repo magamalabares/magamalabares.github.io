@@ -173,15 +173,16 @@ const LEITURA = 'mg-painel-leitura';
 { let l = ''; try { l = localStorage.getItem(LEITURA); } catch (e) {} todos('input[name=leitura]').forEach(r => { r.checked = r.value == (l == 'circular' ? l : 'volta'); r.onchange = () => { try { localStorage.setItem(LEITURA, r.value); } catch (e) {} }; }); }
 const script = src => new Promise((ok, erro) => { const s = cria('script', { src, onload: ok, onerror: () => { s.remove(); erro(Error('arquivo não carregado: ' + src)); } }); document.head.append(s); });
 $('pdf').onclick = async () => {
-  const b = $('pdf'), t = b.textContent; if (!G || b.disabled) return; b.disabled = true; b.textContent = 'gerando o pdf…';
+  const b = $('pdf'), t = b.textContent; if (!G || b.disabled) return;
+  const op = await PdfFormato.perguntar(); if (!op) return; b.disabled = true; b.textContent = 'gerando o pdf…';
   try {
-    if (!window.PdfSinint) await script('../assets/pdf-sinint.js');
-    await PdfSinint.carregar('../'); if (!window.PainelPDF) await script('js/receita-pdf.js');
+    await PdfFormato.carregar('../', op.formato); if (!window.PainelPDF) await script('js/receita-pdf.js');
     const doc = await PainelPDF.gerar({
+      ...op,
       grafico: { ...G, c: G.c.slice() }, conta: conta(), tamanho: tam(G.w * G.pontoL, G.h * G.pontoA), circular: document.querySelector('input[name=leitura]:checked').value == 'circular',
-      confirma: n => n <= 40 || caixa({ titulo: 'o pdf terá ' + n + ' páginas', texto: 'reduzir o número de pontos ou de cores diminui o número de páginas', ok: 'gerar o pdf', cancelar: 'cancelar' })
+      confirma: n => n <= 40 || caixa({ titulo: 'o pdf terá ' + (PdfFormato.compacto(op.formato) ? 'cerca de ' : '') + n + ' páginas', texto: 'reduzir o número de pontos ou de cores diminui o número de páginas', ok: 'gerar o pdf', cancelar: 'cancelar' })
     });
-    if (doc) doc.save('gráfico de tapeçaria, ' + G.w + ' × ' + G.h + ' pontos.pdf');
+    if (doc) doc.save(PdfFormato.arquivo('gráfico de tapeçaria, ' + G.w + ' × ' + G.h + ' pontos', op.formato));
   } catch (e) { console.error(e); caixa({ titulo: 'não foi possível gerar o pdf', texto: 'Tentar novamente. Se o erro continuar, recarregar a página.' }); }
   finally { b.disabled = false; b.textContent = t; }
 };

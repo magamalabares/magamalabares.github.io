@@ -323,9 +323,10 @@
   });
   async function baixarPdf() {
     const b = $("pdf"); if (b.disabled) return;
+    const op = await globalThis.PdfFormato.perguntar(); if (!op) return;
     const rotulo = b.textContent; b.disabled = true; b.textContent = "gerando o pdf…";
     try {
-      await script("../assets/pdf-sinint.js"); await globalThis.PdfSinint.carregar("../"); await script("js/receita-pdf.js");
+      await globalThis.PdfFormato.carregar("../", op.formato); await script("js/receita-pdf.js");
       await new Promise(r => setTimeout(r, 30));                           // deixa o botão mudar antes das imagens
       const G = globalThis.GatinhosVistas.foto, q = 1000;
       const vistas = gato && {
@@ -337,8 +338,8 @@
         cima: G(1.25, 0, q, q, 38, 1.2)
       };
       const modelo = limpo(modeloAtual());
-      const doc = await globalThis.GatinhosPDF.gerar({ receita: R.comMateriais(receita, modelo), modelo, vistas, mapa: globalThis.GatinhosVistas.mapa(), limiteFio: ajustes.limite });
-      doc.save(`${modelo.nome} - receita.pdf`);
+      const doc = await globalThis.GatinhosPDF.gerar({ receita: R.comMateriais(receita, modelo), modelo, vistas, mapa: globalThis.GatinhosVistas.mapa(), limiteFio: ajustes.limite, ...op });
+      doc.save(globalThis.PdfFormato.arquivo(`${modelo.nome} - receita`, op.formato));
     } catch (e) {
       console.error(e); await avisar("não foi possível gerar o pdf", "Tentar novamente. Se o erro continuar, recarregar a página.");
     } finally { b.disabled = false; b.textContent = rotulo; }

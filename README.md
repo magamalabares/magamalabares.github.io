@@ -32,10 +32,13 @@ assets/
   magamalabares.css     ← cores, fontes, componentes e imagens do cursor
   cursor.js             ← cursor de morango, brilhos e a caixa "configurações"
   pacote.js             ← abre o pacote .zip de "configurações" e guarda cada dado na ferramenta dele
-  pdf-sinint.js         ← layout Sinint dos PDFs de receita: capa, cabeçalho, carreiras, quadros e quebra de página;
+  pdf-formato.js        ← a caixa "formato do pdf", aberta em "baixar pdf": a4 em pé, a4 deitado, celular ou computador,
+                          com foto opcional na capa dos dois compactos
+  pdf-modelo.js         ← layout compacto dos PDFs de receita: celular (420 × 747 pt, 1 coluna) e computador (1080 × 764 pt, 2 colunas)
+  pdf-sinint.js         ← layout Sinint dos PDFs de receita, em A4 em pé ou deitado: capa, cabeçalho, carreiras, quadros e quebra de página;
                           as bibliotecas e as fontes só são carregadas no clique de "baixar pdf"
   testes/               ← testes no Node, sem instalar nada: node assets/testes/testar.js (pacote de dados)
-                          e node assets/testes/pdf.js (toda carreira da tela está no PDF, com o mesmo total)
+                          e node assets/testes/pdf.js (toda carreira da tela está no PDF, com o mesmo total, nos 4 formatos)
   banner-dia.svg
 modelo/index.html       ← base para uma ferramenta nova
 vendas/
@@ -219,7 +222,7 @@ As páginas em `vendas/` têm uma cópia do CSS e do `cursor.js` embutida para f
 1. Copiar `modelo/` para uma pasta com nome curto em minúsculas.
 2. Usar o próximo número de variedade livre (nº 13, nº 14…), no título da aba e em `.mg-numero`. Título com o nome da ferramenta; subtítulo de uma linha com o que ela faz e o que entrega.
 3. Limites em um bloco curto; regras, fontes e textos longos dentro de `details.mg-sanfona.mg-letrinha`.
-4. Se a ferramenta produz uma receita, gerar o PDF com `assets/pdf-sinint.js` e incluir o caso em `assets/testes/pdf.js`.
+4. Se a ferramenta produz uma receita, perguntar o formato com `assets/pdf-formato.js`, gerar o PDF com `assets/pdf-sinint.js` e `assets/pdf-modelo.js` e incluir o caso em `assets/testes/pdf.js`.
 5. Adicionar a linha na tabela acima e um pacote (`.mg-semente`) no grupo correspondente do `index.html`, com nome e descrição.
 
 ## Créditos

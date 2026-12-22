@@ -181,6 +181,23 @@ dialog.mg-dialogo::backdrop { background: rgba(36, 25, 18, .55); }
 .mg-dialogo-corpo p { margin: 0; font-size: 15px; line-height: 1.5; }
 .mg-dialogo-acoes { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 22px 20px; }
 
+/* Caixa do formato do PDF (pdf-formato.js) */
+.mg-pdf-formatos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0; }
+.mg-pdf-formatos label { position: relative; cursor: var(--mg-cursor-mao); }
+.mg-pdf-formatos input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: var(--mg-cursor-mao); }
+.mg-pdf-formatos span { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px; text-align: center; line-height: 1.25; border: 2px solid var(--mg-borda); border-radius: 6px; background: var(--mg-campo); }
+.mg-pdf-formatos svg { fill: var(--mg-superficie); stroke: var(--mg-suave); stroke-width: 2; margin-bottom: 4px; }
+.mg-pdf-formatos b { font-size: 15px; }
+.mg-pdf-formatos small { font-size: 13px; color: var(--mg-suave); }
+.mg-pdf-formatos input:checked + span { border-color: var(--mg-destaque); background: var(--mg-nota); }
+.mg-pdf-formatos input:checked + span svg { stroke: var(--mg-destaque); }
+.mg-pdf-formatos input:checked + span b { color: var(--mg-destaque); }
+.mg-pdf-formatos input:focus-visible + span { outline: 3px solid var(--mg-verde); outline-offset: 2px; }
+.mg-pdf-foto { display: flex; flex-direction: column; gap: 4px; }
+.mg-pdf-foto label { font-size: 15px; font-weight: 800; }
+.mg-pdf-foto input { max-width: 100%; font: inherit; font-size: 14px; }
+.mg-dialogo-corpo .mg-pdf-erro { color: var(--mg-negativo); font-weight: 700; }
+
 /* Segmentado */
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 800; }

@@ -595,6 +595,25 @@ function fotos(posicoesDaCamera) {
     return posicoesDaCamera.map(([rx, ry]) => { c.ver({ rx, ry, d, o: [0, m.alt / 2, 0], zoom: 1, alt: m.alt }); return recorta(n); });
   } finally { if (tres) largaTres(n); n.remove(); }
 }
+/* imagem de cada peca sozinha, para o lado do titulo nos formatos compactos; so no 3D */
+function fotosDasPecas() {
+  const S = {}; if (!cena || cena.tipo !== '3d') return S;
+  const n = telaNova(); n.style.cssText = 'position:fixed;left:-3000px;top:0;width:400px;height:400px'; document.body.append(n);
+  try {
+    const c = Cena(n), J = forma(rec).J, t = Math.tan(11 * Math.PI / 180), doRosto = peca('cabeca') ? 'cabeca' : 'corpo';
+    rec.pecas.filter(p => p.id !== 'orelha').forEach(p => {
+      const novo = new Map(), pts = []; /* pernas e bracos: so o de um lado */
+      J.pts.forEach((q, i) => { if ((q.pc === p.id || p.id === 'cabeca' && q.pc === 'orelha') && (!['perna', 'braco'].includes(p.id) || q.p[0] > 0)) { novo.set(i, pts.length); pts.push(q); } });
+      const firmes = pts.filter(q => q.op !== 'corr'); if (!firmes.length) return;
+      const faces = J.faces.filter(f => f.every(i => novo.has(i))).map(f => f.map(i => novo.get(i))), lim = d => { const v = firmes.map(q => q.p[d]); return [Math.min(...v), Math.max(...v)]; }, [x0, x1] = lim(0), [y0, y1] = lim(1);
+      const b = c.boneco({ pts, faces, med: J.med, ex: p.id === doRosto ? J.ex : { olhos: [] } }, { x: 0, y: 0, e: 1 }, rec.cores, rec.mm, rec.olhos.mm, Object.assign({}, rec.rosto, { anat: false }));
+      b.g.children.forEach(m => { if (m.geometry && m.geometry.type === 'PlaneGeometry') m.visible = false; }); /* sem a sombra do chao */
+      c.ver({ rx: .12, ry: p.id === 'braco' ? 0 : -.3, d: Math.max(y1 - y0 + 1.6, x1 - x0 + 1.6) / 2 / t * 1.08 + 5, o: [(x0 + x1) / 2, (y0 + y1) / 2, 0], zoom: 1, alt: J.med.alt });
+      S[p.id] = recorta(n); b.fora();
+    });
+  } catch (e) { console.warn(e); /* o PDF sai sem os desenhos das pecas */ } finally { largaTres(n); n.remove(); }
+  return S;
+}
 function recorta(n) {
   const o = document.createElement('canvas'), w = o.width = n.width, h = o.height = n.height, g = o.getContext('2d'); g.drawImage(n, 0, 0);
   const b = g.getImageData(0, 0, w, h).data; let x0 = w, x1 = 0, y0 = h, y1 = 0;
@@ -610,14 +629,14 @@ $('pdf').onclick = async () => {
     const l = conta.L.filter(x => x.erro).map(x => `${peca(x.peca).nome}, ${nome(x)}: ${x.erro}.`);
     await caixa({ titulo: 'corrigir a contagem antes de gerar o pdf', texto: l.length > 6 ? [...l.slice(0, 6), `Há mais ${l.length - 6} com erro.`] : l, botoes: [['', 'fechar']] }); return;
   }
+  const op = await PdfFormato.perguntar(); if (!op) return;
   b.disabled = true; b.textContent = 'gerando o pdf…';
   try {
-    if (!window.PdfSinint) await script('../assets/pdf-sinint.js');
-    await PdfSinint.carregar('../'); if (!window.CorpinhosPDF) await script('js/receita-pdf.js');
+    await PdfFormato.carregar('../', op.formato); if (!window.CorpinhosPDF) await script('js/receita-pdf.js');
     await new Promise(r => setTimeout(r, 30));
     const a = aberta(), sub = a ? a.k === 'o' ? '' : a.nome : 'versão não salva', J = forma(rec).J, [capa, frente, lado, costas] = fotos([[.1, .32], [.08, 0], [.05, 1.5708], [.08, 3.1416]]);
-    const doc = await CorpinhosPDF.gerar({ rec, linhas: conta.L.map(x => ({ peca: x.peca, rotulo: nome(x), cor: x.row.cor || 0, texto: x.uniao ? uniao(x) : x.row.t, rep: x.uniao ? 1 : x.row.rep, da: x.da, nota: x.row.nota || '' })), sub, medidas: medidas(rec, conta, J), posicoes: posicoes(), rosto: ROSTO.filter(([k]) => (rec.rosto || {})[k] !== false).map(x => x[1]), fotos: { capa, frente, lado, costas } });
-    doc.save(`${rec.nome}${sub ? ', ' + sub : ''} - receita.pdf`);
+    const doc = await CorpinhosPDF.gerar({ ...op, rec, linhas: conta.L.map(x => ({ peca: x.peca, rotulo: nome(x), cor: x.row.cor || 0, texto: x.uniao ? uniao(x) : x.row.t, rep: x.uniao ? 1 : x.row.rep, da: x.da, nota: x.row.nota || '' })), sub, medidas: medidas(rec, conta, J), posicoes: posicoes(), rosto: ROSTO.filter(([k]) => (rec.rosto || {})[k] !== false).map(x => x[1]), fotos: { capa, frente, lado, costas, pecas: PdfFormato.compacto(op.formato) ? fotosDasPecas() : {} } });
+    doc.save(PdfFormato.arquivo(`${rec.nome}${sub ? ', ' + sub : ''} - receita`, op.formato));
   } catch (e) {
     console.error(e); await caixa({ titulo: 'não foi possível gerar o pdf', texto: 'Tentar novamente. Se o erro continuar, recarregar a página.', botoes: [['', 'fechar']] });
   } finally { b.disabled = false; b.textContent = t; }
