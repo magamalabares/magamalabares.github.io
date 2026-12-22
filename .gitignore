@@ -7,3 +7,7 @@
 
 # pacotes soltos na raiz (os .zip das utilidades, dentro das pastas, continuam no repositório)
 /*.zip
+
+# arquivos de impressão 3D soltos na raiz
+/*.stl
+/*.3mf
