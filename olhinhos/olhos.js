@@ -498,7 +498,7 @@
    *   brilho: "redondo" (com um pontinho do outro lado) | "ponto" (um só) | "estrela" | "coracao" | "flor" | "nenhum"; posBrilho: "esq" | "dir" | "baixo"
    *   palpebra: quanto cobre (0 a 0,6); incl: + canto de fora caído (meigo), − canto de fora erguido (atrevido)
    *   cilio: espessura do traço de cima
-   * O brilho é reflexo da luz: fica do mesmo lado nos dois olhos, mesmo no modo espelhado.
+   * No modo espelhado ("nariz", "fora"), o brilho vai para o lado para onde cada olho olha: no vesgo, os dois ficam voltados para o centro.
    * ===================================================================== */
   const OLHAR_PADRAO = { x: .7, y: 0, modo: "juntos", tam: .7, oval: 1, pupila: .5, corPupila: "#14100F", contorno: .4, fundo: ["#FFFFFF", "#FFFFFF"],
     brilho: "redondo", posBrilho: "esq", tamBrilho: 1, corBrilho: "#FFFFFF", palpebra: 0, corPalpebra: "#F3C6B4", incl: 0, cilio: 0, corCilio: "#1A1312" };
@@ -557,7 +557,8 @@
     for (let i = 1; i <= 6; i++) o.palpebra > 0 ? tampa(th * .7 + i * .035 * r) : arcoTopo(th + i * .035 * r, 0);
     // brilho, já no lugar da íris e sem encostar na borda nem sumir debaixo da pálpebra
     if (o.brilho !== "nenhum") {
-      const R = .27 * Ri * o.tamBrilho, [lx, ly] = { esq: [-.36, -.36], dir: [.36, -.36], baixo: [.32, .38] }[o.posBrilho];
+      const R = .27 * Ri * o.tamBrilho, [px0, ly] = { esq: [-.36, -.36], dir: [.36, -.36], baixo: [.32, .38] }[o.posBrilho];
+      const lx = o.modo === "espelho" && gx !== 0 ? Math.sign(gx) * Math.abs(px0) : px0;
       const por = (x, y, R) => { let dx = x - r, dy = y - r; const m = r * .88 - R, k = Math.hypot(dx, dy); if (k > m) { dx *= m / k; dy *= m / k; } return [r + dx, r + dy]; };
       let [bx, by] = por(cx + lx * Ri, cy + ly * Ri, R);
       if (o.palpebra > 0) by = Math.max(by, yM - .1 * r + th * .8 + R * 1.05);
