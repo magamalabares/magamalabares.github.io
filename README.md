@@ -29,7 +29,6 @@ O site é um catálogo de sementes: cada ferramenta é uma variedade numerada, c
 ```
 index.html              ← página inicial: expositor com um pacote de sementes por variedade, em três grupos
 assets/
-  sementes/             ← desenho da planta de cada variedade no pacote da página inicial (nº-planta.svg)
   magamalabares.css     ← cores, fontes, componentes e imagens do cursor
   cursor.js             ← cursor de morango, brilhos e a caixa "configurações"
   pacote.js             ← abre o pacote .zip de "configurações" e guarda cada dado na ferramenta dele
@@ -218,7 +217,7 @@ As páginas em `vendas/` têm uma cópia do CSS e do `cursor.js` embutida para f
 2. Usar o próximo número de variedade livre (nº 13, nº 14…), no título da aba e em `.mg-numero`. Título com o nome da ferramenta; subtítulo de uma linha com o que ela faz e o que entrega.
 3. Limites em um bloco curto; regras, fontes e textos longos dentro de `details.mg-sanfona.mg-letrinha`.
 4. Se a ferramenta produz uma receita, gerar o PDF com `assets/pdf-sinint.js` e incluir o caso em `assets/testes/pdf.js`.
-5. Adicionar a linha na tabela acima e um pacote (`.mg-semente`) no grupo correspondente do `index.html`, com o desenho da planta em `assets/sementes/`: SVG de 200 × 214, sem fundo nem terra (a terra vem do CSS), com a base da planta em y ≈ 200.
+5. Adicionar a linha na tabela acima e um pacote (`.mg-semente`) no grupo correspondente do `index.html`, com nome e descrição.
 
 ## Créditos
 

@@ -366,7 +366,7 @@ details.mg-letrinha .mg-sanfona-corpo { padding: 0 14px 14px; gap: 0; }
 
 /* ---------- Página inicial: expositor de pacotes de sementes ----------
    Toldo xadrez no topo; cada grupo é uma tábua; cada variedade é um pacote pendurado,
-   com aba serrilhada, furo, desenho da planta (assets/sementes/) e a ficha no verso. */
+   com aba serrilhada, furo, nome e descrição. */
 .mg-toldo {
   height: 56px; background-color: var(--mg-superficie);
   background-image: linear-gradient(90deg, var(--mg-xadrez) 50%, transparent 50%), linear-gradient(var(--mg-xadrez) 50%, transparent 50%);
@@ -397,24 +397,10 @@ details.mg-letrinha .mg-sanfona-corpo { padding: 0 14px 14px; gap: 0; }
 .mg-semente-aba { flex: 0 0 22px; background-color: var(--mg-superficie);
   background-image: linear-gradient(90deg, var(--mg-xadrez) 50%, transparent 50%), linear-gradient(var(--mg-xadrez) 50%, transparent 50%);
   background-size: 11px 11px; clip-path: polygon(100% 0, 0px 0%, 5px 5.56%, 0px 11.11%, 5px 16.67%, 0px 22.22%, 5px 27.78%, 0px 33.33%, 5px 38.89%, 0px 44.44%, 5px 50%, 0px 55.56%, 5px 61.11%, 0px 66.67%, 5px 72.22%, 0px 77.78%, 5px 83.33%, 0px 88.89%, 5px 94.44%, 0px 100%, 100% 100%); }
-.mg-semente-frente { display: flex; flex: 1; min-width: 0; background: var(--mg-superficie); }
-.mg-semente-imagem {
-  display: flex; justify-content: center; flex: 0 0 104px; min-height: 116px;
-  border-left: 2px solid var(--mg-linha); border-right: 2px solid var(--mg-linha);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 18' preserveAspectRatio='none'%3E%3Cpath d='M0 4C20 0 40 3 60 2S100 0 120 4V18H0Z' fill='%237b4d2c'/%3E%3Cpath d='M0 4C20 0 40 3 60 2S100 0 120 4' fill='none' stroke='%2394603a' stroke-width='3'/%3E%3Cellipse cx='24' cy='12' rx='3.5' ry='2' fill='%235e3a1f'/%3E%3Cellipse cx='86' cy='14' rx='3' ry='1.8' fill='%235e3a1f'/%3E%3C/svg%3E") bottom / 64px 9px repeat-x, var(--mg-campo-cor, #cfe3d3);
-}
-.mg-semente-imagem img { display: block; width: auto; max-width: 100%; height: 116px; align-self: flex-end; object-fit: contain; object-position: bottom; }
-.mg-campo-verde { --mg-campo-cor: #cfe3d3; }
-.mg-campo-rosa { --mg-campo-cor: #f3d3cf; }
-.mg-campo-amarelo { --mg-campo-cor: #f6e0a6; }
-.mg-campo-azul { --mg-campo-cor: #cde1ea; }
+.mg-semente-frente { display: flex; flex: 1; min-width: 0; background: var(--mg-superficie); border-left: 2px solid var(--mg-linha); }
 .mg-semente-corpo { display: flex; flex-direction: column; justify-content: center; gap: 4px; flex: 1; min-width: 0; padding: 10px 14px; }
 .mg-semente-titulo { font-family: var(--mg-fonte-marca); font-size: 20px; line-height: 1.1; color: var(--mg-destaque); }
-.mg-semente-sub { display: none; font-size: 15px; line-height: 1.45; }
-.mg-semente-ficha { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; margin: 0; font-size: 14px; line-height: 1.4; }
-.mg-semente-ficha dt { color: var(--mg-suave); }
-.mg-semente-ficha dd { margin: 0; }
-.mg-semente-ficha dd:first-of-type { font-weight: 800; color: var(--mg-verde); }
+.mg-semente-sub { font-size: 15px; line-height: 1.45; }
 @media (min-width: 560px) {
   .mg-toldo { height: 64px; }
   .mg-sementes { padding: 14px 16px 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 22px; }
@@ -428,22 +414,14 @@ details.mg-letrinha .mg-sanfona-corpo { padding: 0 14px 14px; gap: 0; }
     clip-path: polygon(0% 6px, 2.27% 0px, 4.55% 6px, 6.82% 0px, 9.09% 6px, 11.36% 0px, 13.64% 6px, 15.91% 0px, 18.18% 6px, 20.45% 0px, 22.73% 6px, 25% 0px, 27.27% 6px, 29.55% 0px, 31.82% 6px, 34.09% 0px, 36.36% 6px, 38.64% 0px, 40.91% 6px, 43.18% 0px, 45.45% 6px, 47.73% 0px, 50% 6px, 52.27% 0px, 54.55% 6px, 56.82% 0px, 59.09% 6px, 61.36% 0px, 63.64% 6px, 65.91% 0px, 68.18% 6px, 70.45% 0px, 72.73% 6px, 75% 0px, 77.27% 6px, 79.55% 0px, 81.82% 6px, 84.09% 0px, 86.36% 6px, 88.64% 0px, 90.91% 6px, 93.18% 0px, 95.45% 6px, 97.73% 0px, 100% 6px, 100% 100%, 0 100%);
   }
   .mg-semente-aba::after { content: ""; width: 44px; height: 11px; border-radius: 99px; background: var(--mg-madeira-escura); }
-  .mg-semente-frente { flex-direction: column; border-top: 2px solid var(--mg-linha); }
-  .mg-semente-imagem { flex: 0 0 auto; height: 220px; border: 0; border-bottom: 2px solid var(--mg-linha); background-size: 120px 17px, auto; }
-  .mg-semente-imagem img { height: 100%; }
+  .mg-semente-frente { flex-direction: column; border-left: 0; border-top: 2px solid var(--mg-linha); }
   .mg-semente-corpo { justify-content: flex-start; gap: 6px; padding: 14px 18px 18px; }
   .mg-semente-titulo { font-size: 23px; }
-  .mg-semente-sub { display: block; }
-  .mg-semente-ficha { margin-top: auto; padding-top: 10px; border-top: 2px dashed var(--mg-borda); }
-  .mg-semente-sub + .mg-semente-ficha { margin-top: auto; }
 }
 @media (min-width: 1000px) {
   .mg-sementes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .mg-sementes-largas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mg-sementes-largas .mg-semente-aba { clip-path: polygon(0% 6px, 1.09% 0px, 2.17% 6px, 3.26% 0px, 4.35% 6px, 5.43% 0px, 6.52% 6px, 7.61% 0px, 8.7% 6px, 9.78% 0px, 10.87% 6px, 11.96% 0px, 13.04% 6px, 14.13% 0px, 15.22% 6px, 16.3% 0px, 17.39% 6px, 18.48% 0px, 19.57% 6px, 20.65% 0px, 21.74% 6px, 22.83% 0px, 23.91% 6px, 25% 0px, 26.09% 6px, 27.17% 0px, 28.26% 6px, 29.35% 0px, 30.43% 6px, 31.52% 0px, 32.61% 6px, 33.7% 0px, 34.78% 6px, 35.87% 0px, 36.96% 6px, 38.04% 0px, 39.13% 6px, 40.22% 0px, 41.3% 6px, 42.39% 0px, 43.48% 6px, 44.57% 0px, 45.65% 6px, 46.74% 0px, 47.83% 6px, 48.91% 0px, 50% 6px, 51.09% 0px, 52.17% 6px, 53.26% 0px, 54.35% 6px, 55.43% 0px, 56.52% 6px, 57.61% 0px, 58.7% 6px, 59.78% 0px, 60.87% 6px, 61.96% 0px, 63.04% 6px, 64.13% 0px, 65.22% 6px, 66.3% 0px, 67.39% 6px, 68.48% 0px, 69.57% 6px, 70.65% 0px, 71.74% 6px, 72.83% 0px, 73.91% 6px, 75% 0px, 76.09% 6px, 77.17% 0px, 78.26% 6px, 79.35% 0px, 80.43% 6px, 81.52% 0px, 82.61% 6px, 83.7% 0px, 84.78% 6px, 85.87% 0px, 86.96% 6px, 88.04% 0px, 89.13% 6px, 90.22% 0px, 91.3% 6px, 92.39% 0px, 93.48% 6px, 94.57% 0px, 95.65% 6px, 96.74% 0px, 97.83% 6px, 98.91% 0px, 100% 6px, 100% 100%, 0 100%); }
-  .mg-sementes-largas .mg-semente-frente { flex-direction: row; }
-  .mg-sementes-largas .mg-semente-imagem { flex: 0 0 216px; height: auto; border-bottom: 0; border-right: 2px solid var(--mg-linha); background-size: 114px 16px, auto; }
-  .mg-sementes-largas .mg-semente-imagem img { height: 206px; }
 }
 
 /* ---------- Cursor, brilhos e configurações (assets/cursor.js) ----------
