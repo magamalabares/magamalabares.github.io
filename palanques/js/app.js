@@ -29218,7 +29218,21 @@ void main() {
       // SinintCasal: distância entre os amigurumis e altura das colunas do arco, a partir dos dois tamanhos
       uc = function() {
         let C = globalThis.SinintCasal, a = f("tam"), b = f("tam2");
-        C && a && b && (C.lugaresPadrao(jt[a], jt[b]).forEach((q, k) => { let sf = k ? "2" : ""; e("cx" + sf).value = q.cx, e("frente" + sf).value = q.frente, e("giro" + sf).value = q.giro, e("giroG" + sf).value = 0, e("passo" + sf).value = 0 }), fundoDe = "", ucf(), e("arcoAlt").value = C.arcoPadrao(a, b) / 10)
+        C && a && b && (C.lugaresPadrao(jt[a], jt[b]).forEach((q, k) => { let sf = k ? "2" : ""; e("cx" + sf).value = q.cx, e("frente" + sf).value = q.frente, e("giro" + sf).value = q.giro, e("giroG" + sf).value = 0, e("passo" + sf).value = 0 }), fundoDe = "", ucf(), e("espelhar").checked && igualar(), e("arcoAlt").value = C.arcoPadrao(a, b) / 10)
+      },
+      // SinintCasal: com "espelhar", copia o lugar e os giros de um lado (de: "" ou "2") para o outro. O passo troca de
+      // sinal: no espelho, o pé esquerdo de um é o direito do outro. Tamanho, garra e distância entre os pés não mudam.
+      espelha = function(de) {
+        if (!e("espelhar").checked) return;
+        let pa = de ? "" : "2";
+        for (let c of ["cx", "frente", "giro", "giroG"]) e(c + pa).value = e(c + de).value;
+        let v = s(e("passo" + de));
+        e("passo" + pa).value = isFinite(v) ? -v || 0 : ""
+      },
+      // ao ligar o espelho, vale a maior distância ao centro (a que cabe para os dois) e o resto vem da esquerda
+      igualar = function() {
+        let a = s(e("cx")), b = s(e("cx2"));
+        e("cx").value = Math.max(10, isFinite(a) ? a : 10, isFinite(b) ? b : 10), espelha("")
       },
       fundoDe = "", // SinintCasal: o modelo para o qual a distância até o fundo foi preenchida (cada modelo tem a sua)
       ucf = function() {
@@ -29513,7 +29527,7 @@ void main() {
       },
       b = "sinint-gerador-v2",
       P = ["garraH", "hasteH", "pesc", "central", "vao", "pesE", "pesD", "nome", "ano", "pHas", "supVao", "supDist", "supPata", "supCorpo", "garraH2", "hasteH2", "pesc2", "central2", "vao2", "pesE2", "pesD2", "cx", "cx2", "frente", "frente2", "giro", "giro2", "giroG", "giroG2", "passo", "passo2", "fundo", "nomes", "data", "arcoAlt"],
-      g = ["link", "linkPes", "pPal", "pGar", "pPin", "tampa", "postes", "pExt", "estacas", "verBonecos"],
+      g = ["link", "linkPes", "pPal", "pGar", "pPin", "tampa", "postes", "pExt", "estacas", "verBonecos", "espelhar"],
       E = null;
     try {
       E = JSON.parse(localStorage.getItem(b) || "null")
@@ -29619,6 +29633,15 @@ void main() {
     }
     {
       let sv = e("planta"), ponto = M => { let q = new DOMPoint(M.clientX, M.clientY).matrixTransform(sv.getScreenCTM().inverse()); return [q.x, q.y] }, lim = (v, a, b) => Math.max(a, Math.min(b, v));
+      // leva os campos de um lado para o desenho, sem esperar a base ficar pronta
+      let por = k => {
+        let g = sv.querySelector(`[data-lado="${k}"]`), sf = k ? "2" : "", l = k ? 1 : -1, v = c => s(e(c + sf)) || 0;
+        if (!g) return;
+        g.setAttribute("transform", `translate(${l * v("cx")} ${v("frente")}) rotate(${l * v("giro")})`), g.querySelector(".pl-pl-garra")?.setAttribute("transform", `rotate(${l * v("giroG")})`);
+        g.querySelectorAll("[data-alca=pino]").forEach(c => { let q = +c.dataset.n ? -.5 : .5; c.setAttribute("cx", q * v("vao")), c.setAttribute("cy", q * v("passo")) })
+      };
+      e("espelhar").addEventListener("change", M => { M.target.checked && igualar() });
+      e("ficha").addEventListener("input", M => { let q = /^(?:cx|frente|giro|giroG|passo)(2?)$/.exec(M.target.id); q && espelha(q[1]) });
       sv.addEventListener("pointerdown", M => {
         let g = M.target.closest(".pl-pl-boneco");
         if (!g || g.classList.contains("pl-pl-preso")) return;
@@ -29633,16 +29656,15 @@ void main() {
         if (plArr.alca === "giro") e("giro" + sf).value = lim(graus(x - X, y - Y), -90, 90) || 0;
         else if (plArr.alca === "garra") {
           let v = lim(((graus(X - x, Y - y) - gi + 540) % 360 + 360) % 360 - 180, -120, 120) || 0;
-          e("giroG" + sf).value = v, plArr.g.querySelector(".pl-pl-garra")?.setAttribute("transform", `rotate(${lado * v})`)
+          e("giroG" + sf).value = v
         } else if (plArr.alca === "pino") { // os dois pinos se movem juntos, um de cada lado do centro
           let a = -lado * gi * Math.PI / 180, dx = x - X, dy = y - Y, u = dx * Math.cos(a) - dy * Math.sin(a), v = dx * Math.sin(a) + dy * Math.cos(a), sn = plArr.n ? -1 : 1;
-          e("vao" + sf).value = lim(Math.round(2 * sn * u), 4, 2 * jt[f(k ? "tam2" : "tam")].R - 10), e("passo" + sf).value = lim(Math.round(2 * sn * v), -40, 40) || 0;
-          plArr.g.querySelectorAll("[data-alca=pino]").forEach(c => { let q = +c.dataset.n ? -.5 : .5; c.setAttribute("cx", q * s(e("vao" + sf))), c.setAttribute("cy", q * s(e("passo" + sf))) })
+          e("vao" + sf).value = lim(Math.round(2 * sn * u), 4, 2 * jt[f(k ? "tam2" : "tam")].R - 10), e("passo" + sf).value = lim(Math.round(2 * sn * v), -40, 40) || 0
         } else {
           let outro = s(e("cx" + (k ? "" : "2")));
-          e("cx" + sf).value = lim(Math.round(plArr.cx + lado * (x - plArr.p0[0])), Math.max(-60, 20 - outro), Math.min(150, 200 - outro)), e("frente" + sf).value = lim(Math.round(plArr.fr + y - plArr.p0[1]), -60, 100)
+          e("cx" + sf).value = lim(Math.round(plArr.cx + lado * (x - plArr.p0[0])), e("espelhar").checked ? 10 : Math.max(-60, 20 - outro), e("espelhar").checked ? 100 : Math.min(150, 200 - outro)), e("frente" + sf).value = lim(Math.round(plArr.fr + y - plArr.p0[1]), -60, 100)
         }
-        plArr.g.setAttribute("transform", `translate(${lado * s(e("cx" + sf))} ${s(e("frente" + sf))}) rotate(${lado * s(e("giro" + sf))})`), ze()
+        espelha(sf), por(0), por(1), ze()
       });
       for (let ev of ["pointerup", "pointercancel"]) sv.addEventListener(ev, M => { plArr && M.pointerId === plArr.id && (plArr = null, ze()) });
       e("plantaVolta").addEventListener("click", () => {

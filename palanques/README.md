@@ -37,6 +37,7 @@ Cinco modelos para dois amigurumis lado a lado na mesma base: **oval**, **deque 
 
 - Cada amigurumi ocupa o círculo do palanque do seu tamanho (`R` da tabela `jt`); os dois círculos ficam centrados em x = 0. A distância de partida é R + R + 12 mm, sem passar de 158 − R − R (para a base caber na mesa).
 - **Lugar e giro:** cada amigurumi tem a distância ao centro da base, o avanço para a frente (−60 a 100 mm) e o giro (−90 a 90°, positivo para o par). A **garra** pode girar em volta do pescoço (`giroGarra`, −120 a 120°) sem virar o amigurumi: a haste, o pé e o furo em T vão junto. Nos **pinos dos pés**, além da distância entre eles, o `passo` deixa um pé à frente do outro. A planta da ficha (vista de cima) muda tudo isso arrastando; os campos valem para o teclado. A base se ajusta em volta e os nomes ficam na frente de tudo.
+- **Espelhar** (`espelhar`): o lugar, o giro, o giro da garra e o passo de um lado são copiados para o outro (o passo com o sinal trocado). Ao ligar, vale a maior das duas distâncias ao centro. Tamanho e distância entre os pés continuam de cada um.
 - **Espaço atrás** (`fundo`), a partir da linha y = 0: até a cerca (de partida, R + 10 mm), até o arco (0,2 R) ou até a borda de trás (R + 2 mm; é um mínimo, porque a base ainda precisa conter o resto).
 - Hastes, pinos, cerca e colunas que se encostam viram erro, com a dica do que mudar.
 - A prévia mostra amigurumis de exemplo translúcidos (`boneco`), que não vão para o .zip.
