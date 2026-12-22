@@ -296,7 +296,8 @@ const paleta = w => el('div', { className: 'co-cores', role: 'group', 'aria-labe
   b.style.setProperty('--c', c[1]); return b;
 }));
 const nome = x => x.de === x.ate ? 'R' + x.de : `R${x.de} a R${x.ate}`;
-const uniao = x => `${x.tem} pb na 1ª perna, ${x.row.n} pb nas corr, ${x.tem} pb na 2ª perna, ${x.row.n} pb nas corr`;
+const uniao = x => x.row.n ? comCorr(x) : x.row.antes ? `${x.row.antes} pb na 2ª perna, ${x.tem} pb na 1ª perna, ${x.tem - x.row.antes} pb na 2ª perna` : `${x.tem} pb na 1ª perna, ${x.tem} pb na 2ª perna`;
+const comCorr = x => `${x.tem} pb na 1ª perna, ${x.row.n} pb nas corr, ${x.tem} pb na 2ª perna, ${x.row.n} pb nas corr`;
 
 function linha(x, antes) {
   const w = x.row, aberta = sel === w.id, o = antes && antes.get(w.id), marca = x.uniao || !antes ? '' : !o ? 'nova' : o.t !== w.t || o.rep !== w.rep ? 'alterada' : '';
@@ -306,7 +307,7 @@ function linha(x, antes) {
       el('b', {}, nome(x)), el('span', {}, bola(w), texto, marca ? el('small', {}, marca) : null), el('em', {}, x.da != null ? `(${x.da})` : '')));
   if (x.erro) li.append(conserto(x));
   if (aberta) li.append(x.uniao
-    ? el('div', { className: 'co-edita' }, passo('corr', 'correntinhas entre as pernas', w.n, d => muda(() => w.n += d), w.n <= 1, w.n >= 12), paleta(w))
+    ? el('div', { className: 'co-edita' }, passo('corr', 'correntinhas entre as pernas', w.n, d => muda(() => w.n += d), w.n <= 0, w.n >= 12), paleta(w), w.nota ? el('p', {}, w.nota) : null)
     : edita(x));
   return li;
 }
@@ -351,7 +352,8 @@ function ancorado(css, f) {
 const comeco = p => p.ini.t === 'corr' ? p.ini.n + ' correntinhas' : p.ini.t === 'uniao' ? 'continua a partir da 2ª perna' : '';
 function desenhaLista() {
   const o = orig(), antes = o && new Map(o.pecas.flatMap(p => p.R.map(w => [w.id, w])));
-  refeita($('lista'), rec.pecas.map(p => el('section', {}, el('h2', {}, p.nome, el('small', {}, [p.vezes, comeco(p)].filter(Boolean).join(' · '))), el('ol', {}, conta.L.filter(x => x.peca === p.id).map(x => linha(x, antes))))));
+  refeita($('lista'), [...rec.pecas.map(p => el('section', {}, el('h2', {}, p.nome, el('small', {}, [p.vezes, comeco(p)].filter(Boolean).join(' · '))), el('ol', {}, conta.L.filter(x => x.peca === p.id).map(x => linha(x, antes)), (p.fim || []).map(f => el('li', { className: 'co-fim' }, el('b', {}, f.r || 'fim'), el('span', {}, f.t)))))),
+    ...[['materiais', rec.materiais], ['montagem', rec.montagem]].filter(x => x[1]).map(([n, l]) => el('section', {}, el('h2', {}, n), el('ul', { className: 'co-notas' }, l.map(t => el('li', {}, t)))))]);
 }
 /* digitar no campo e tocar direto num botao: sair do campo refaz a lista antes do clique chegar.
    O toque vai para o botao igual da lista nova */
@@ -554,6 +556,7 @@ function escrita() {
   const L = conta.L, a = aberta(), s = [rec.nome + (!a ? ' · versão não salva' : a.k === 'o' ? '' : ' · ' + a.nome)], varias = new Set(L.map(x => x.row.cor || 0)).size > 1;
   if (!rec.propria && rec.autora) s.push('receita base de ' + rec.autora + ' · uso pessoal');
   s.push('');
+  if (rec.materiais) s.push('materiais', ...rec.materiais, '');
   rec.pecas.forEach(p => {
     s.push(p.nome.toLowerCase() + ' · ' + p.vezes);
     if (p.ini.t === 'corr') s.push('Comece com ' + p.ini.n + ' corr');
@@ -561,6 +564,7 @@ function escrita() {
       s.push(`${nome(x)}  ${varias ? '[' + cor(x.row)[0] + '] ' : ''}${x.uniao ? uniao(x) : x.row.t}  (${x.da})${x.erro ? '  (conferir: ' + x.erro + ')' : ''}`);
       if (x.row.nota) s.push('     ' + x.row.nota);
     });
+    (p.fim || []).forEach(f => s.push(`${f.r || 'fim'}  ${f.t}`));
     s.push('');
   });
   s.push(...posicoes());
@@ -569,7 +573,7 @@ function escrita() {
 /* onde ficam os olhos e os bracos, no texto copiado e no PDF */
 function posicoes() {
   const L = conta.L, pr = peca('cabeca') ? 'cabeca' : 'corpo', re = M.acha(L, rec.olhos.ref, pr), rb = M.acha(L, rec.braco, 'corpo');
-  return [`Olhos de ${rec.olhos.mm} mm entre a R${re} e a R${re + 1}${pr === 'cabeca' ? ' da cabeça' : ''}, com ${virgula(rec.olhos.dist)} pontos entre eles.`, `Braços nas laterais do corpo, entre a R${rb} e a R${rb + 1}.`];
+  return [`Olhos de ${rec.olhos.mm} mm entre a R${re} e a R${re + 1}${pr === 'cabeca' ? ' da cabeça' : ''}, com ${virgula(rec.olhos.dist)} pontos entre eles.`, `Braços nas laterais do corpo, entre a R${rb} e a R${rb + 1}.`, ...(rec.montagem || [])];
 }
 $('copiar').onclick = async () => {
   const b = $('copiar'), t = escrita(); let foi = false;

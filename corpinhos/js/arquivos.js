@@ -19,6 +19,12 @@ function confereReceita(r) {
   s.mm = numero(r.mm, .5, 30, 'a largura do ponto');
   if (r.carr != null) s.carr = numero(r.carr, .5, 1.5, 'a altura da carreira');
   if (r.rosto && typeof r.rosto === 'object') { s.rosto = {}; ['cilios', 'sobr', 'blush', 'branco', 'reta'].forEach(k => { if (typeof r.rosto[k] === 'boolean') s.rosto[k] = r.rosto[k]; }); }
+  if (s.rosto && r.rosto.nariz === true) s.rosto.nariz = true;/* blush tambem no nariz e nas palpebras */
+  if (s.rosto && r.rosto.corSobr != null) s.rosto.corSobr = /^#[0-9a-f]{6}$/i.test(r.rosto.corSobr) ? r.rosto.corSobr.toLowerCase() : cai('a cor da sobrancelha é inválida');
+  if (s.rosto && r.rosto.corNariz != null) s.rosto.corNariz = /^#[0-9a-f]{6}$/i.test(r.rosto.corNariz) ? r.rosto.corNariz.toLowerCase() : cai('a cor do nariz é inválida');
+  if (s.rosto && r.rosto.brancoFora === true) s.rosto.brancoFora = true;
+  const frases = (v, max) => (Array.isArray(v) ? v : []).map(x => texto(x, 400)).filter(Boolean).slice(0, max);
+  ['materiais', 'montagem'].forEach(k => { const l = frases(r[k], 20); if (l.length) s[k] = l; });
   if (!Array.isArray(r.cores) || !r.cores.length || r.cores.length > 24) cai('não tem as cores dos fios');
   s.cores = r.cores.map((c, i) => Array.isArray(c) && /^#[0-9a-f]{6}$/i.test(c[1]) ? [texto(c[0], 18) || 'fio ' + (i + 1), c[1].toLowerCase()] : cai(`a cor do fio ${i + 1} é inválida`));
 
@@ -31,7 +37,9 @@ function confereReceita(r) {
     const ini = p.ini || {}, nome = texto(p.nome, 40) || id, q = { id, nome, vezes: texto(p.vezes, 40) }, onde = `o começo da peça “${nome}”`;
     if (id === 'corpo') {
       if (ini.t !== 'uniao') cai(onde + ' tem um valor inválido');
-      q.ini = { t: 'uniao', n: inteiro(ini.n, 1, 30, onde), id: linhaNova(ident(ini.id, 'a união das pernas')), cor: ini.cor == null ? 0 : inteiro(ini.cor, 0, s.cores.length - 1, 'a cor da união') };
+      q.ini = { t: 'uniao', n: inteiro(ini.n, 0, 30, onde), id: linhaNova(ident(ini.id, 'a união das pernas')), cor: ini.cor == null ? 0 : inteiro(ini.cor, 0, s.cores.length - 1, 'a cor da união') };
+      if (ini.antes) q.ini.antes = inteiro(ini.antes, 1, 100, onde);
+      if (texto(ini.nota, 400)) q.ini.nota = texto(ini.nota, 400);
     } else if (ini.t === 'corr' && id !== 'orelha') q.ini = { t: 'corr', n: inteiro(ini.n, 3, 60, onde) };
     else if (ini.t === 'am') q.ini = { t: 'am' };
     else cai(onde + ' tem um valor inválido');
@@ -41,14 +49,21 @@ function confereReceita(r) {
       const o = `a carreira ${i + 1} da peça “${nome}”`; if (!w || typeof w.t !== 'string' || !w.t.trim() || w.t.length > 600) cai(o + ' está vazia ou é inválida');
       const x = { id: linhaNova(ident(w.id, o)), t: w.t.trim(), rep: w.rep == null ? 1 : inteiro(w.rep, 1, 200, o), cor: w.cor == null ? 0 : inteiro(w.cor, 0, s.cores.length - 1, 'a cor d' + o) };
       if (texto(w.nota, 400)) x.nota = texto(w.nota, 400);
-      if (w.aba) x.aba = true;
+      if (w.aba) x.aba = w.aba === 'pbx' ? 'pbx' : true;
       return x;
     });
     if (id === 'cabeca' || Array.isArray(p.dentro)) q.dentro = (Array.isArray(p.dentro) ? p.dentro : []).filter(d => q.R.some(w => w.id === d));
     if (q.dentro && q.dentro.length === q.R.length) cai(`a peça “${nome}” está inteira na parte interna`);
     if (p.fecha === 'ponta' || p.fecha === 'reta') q.fecha = p.fecha;
     if (p.oco) q.oco = true;
-    if (['solto', 'arame', 'curto'].includes(p.pose)) q.pose = p.pose;
+    if (id === 'cabeca' && p.sentido === 'cima') q.sentido = 'cima';
+    if (id === 'cabeca' && p.redonda) q.redonda = numero(p.redonda, 0, 1, 'o arredondado da cabeça');
+    if (id === 'cabeca' && p.entra != null) q.entra = inteiro(p.entra, 0, 60, 'a parte do pescoço dentro da cabeça');
+    if (id === 'orelha' && p.dist != null) q.dist = numero(p.dist, 0, 30, 'a distância das orelhas');
+    if (id === 'orelha' && p.desce) q.desce = numero(p.desce, -10, 10, 'a altura das orelhas');
+    /* passos escritos depois da última carreira: fechamento, borda. Não entram na conta */
+    const fim = (Array.isArray(p.fim) ? p.fim : []).slice(0, 10).map(f => ({ r: texto(f && f.r, 12), t: texto(f && f.t, 400) })).filter(f => f.t); if (fim.length) q.fim = fim;
+    if (['solto', 'arame', 'curto', 'caido'].includes(p.pose)) q.pose = p.pose;
     por.set(id, q);
   });
   for (const k in NOMES) if (!por.has(k)) cai('não tem ' + NOMES[k]);
@@ -57,6 +72,8 @@ function confereReceita(r) {
   s.braco = ref(r.braco, 'os braços');
   const o = r.olhos || {};
   s.olhos = { ref: ref(o.ref, 'os olhos'), dist: numero(o.dist, .5, 60, 'a distância dos olhos'), mm: numero(o.mm, 1, 60, 'o tamanho dos olhos') };
+  if (r.sobr) s.sobr = { alt: numero(r.sobr.alt, 0, 20, 'a altura da sobrancelha'), desce: numero(r.sobr.desce, -10, 10, 'a sobrancelha'), meio: numero(r.sobr.meio, 0, 40, 'a sobrancelha'), larg: numero(r.sobr.larg, .5, 20, 'a sobrancelha') };
+  if (Array.isArray(r.blush)) s.blush = r.blush.slice(0, 20).map(b => { const o = 'uma mancha do blush', f = numero(b && b.f, 0, 1, o); return b.peca ? { peca: ORDEM.includes(b.peca) ? b.peca : cai(o + ' está em uma peça desconhecida'), de: inteiro(b.de, 1, 400, o), ate: inteiro(b.ate, 1, 400, o), ...(b.frente ? { frente: true } : {}), f } : { r: numero(b.r, 1, 400, o), pt: numero(b.pt, 0, 60, o), alt: numero(b.alt, .1, 20, o), larg: numero(b.larg, .1, 20, o), f }; });
   if (r.nariz) s.nariz = numero(r.nariz, -20, 20, 'o lugar do nariz');
   /* se a conta fecha, a forma tem de sair inteira */
   const M = G.Motor, c = M.confere(s);

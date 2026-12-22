@@ -19,9 +19,9 @@ async function gerar({ rec, linhas, sub, medidas, posicoes, rosto, fotos }) {
 
   /* 2 · materiais e abreviacoes */
   P.pagina(); P.titulo('materiais e abreviações', null, 44);
-  P.materiais(usados.map(i => ({ chave: i, uso: P.eLista([...onde[i]]) })), [`Olhos de ${rec.olhos.mm} mm`, 'Enchimento']);
-  const tudo = linhas.map(x => x.texto).join(' '), corr = rec.pecas.some(p => p.ini.t === 'corr') || /corr/.test(tudo);
-  P.abreviacoes([[/ am\b/.test(tudo), 'am', 'anel mágico'], [corr, 'corr', 'correntinha'], [true, 'pb', 'ponto baixo'], [/aum/.test(tudo), 'aum', 'aumento (2 pb no mesmo ponto)'], [/dim/.test(tudo), 'dim', 'diminuição (2 pontos juntos)'],
+  P.materiais(usados.map(i => ({ chave: i, uso: P.eLista([...onde[i]]) })), rec.materiais || [`Olhos de ${rec.olhos.mm} mm`, 'Enchimento']);
+  const tudo = [...linhas.map(x => x.texto), ...rec.pecas.flatMap(p => (p.fim || []).map(f => f.t)), ...linhas.map(x => x.nota || '')].join(' '), corr = rec.pecas.some(p => p.ini.t === 'corr') || /corr/.test(tudo);
+  P.abreviacoes([[/ am\b/.test(tudo), 'am', 'anel mágico'], [corr, 'corr', 'correntinha'], [true, 'pb', 'ponto baixo'], [/\bpbx\b/.test(tudo), 'pbx', 'ponto baixíssimo'], [/FLO/.test(tudo), 'FLO', 'somente na alça da frente'], [/aum/.test(tudo), 'aum', 'aumento (2 pb no mesmo ponto)'], [/dim/.test(tudo), 'dim', 'diminuição (2 pontos juntos)'],
     [/BLO/.test(tudo), 'BLO', 'somente na alça de trás'], [true, 'R', 'carreira'], [true, '( ) × N', 'repita o grupo N vezes'], [true, '(40)', 'total de pontos']].filter(x => x[0]).map(x => x.slice(1)));
   P.quadro('método', 'Trabalhe em espiral, sem fechar as carreiras, e marque o 1º ponto. Na troca de cor, a cor nova entra na última laçada do ponto anterior.');
 
@@ -43,6 +43,7 @@ async function gerar({ rec, linhas, sub, medidas, posicoes, rosto, fotos }) {
     if (p.ini.t === 'corr') P.nota(`Comece com ${p.ini.n} correntinhas.`);
     if (p.ini.t === 'uniao') P.nota('Continue a partir da 2ª perna.');
     linhas.filter(x => x.peca === p.id).forEach(x => P.linha(x.rotulo, [{ cor: x.cor, texto: x.texto + (x.rep > 1 ? ` (${x.rep} carreiras)` : '') }], x.da, x.nota));
+    (p.fim || []).forEach(f => P.nota((f.r ? f.r + ': ' : '') + f.t));
   });
 
   /* 5 · montagem */
