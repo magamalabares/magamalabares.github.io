@@ -6,7 +6,8 @@
   "scripts": {
     "validar": "node validar-fea.mjs",
     "pinca": "node testar-pinca.mjs 12 19",
-    "hastes": "node testar-hastes.mjs"
+    "hastes": "node testar-hastes.mjs",
+    "casal": "node testar-casal.mjs"
   },
   "dependencies": {
     "manifold-3d": "^3.5.5"

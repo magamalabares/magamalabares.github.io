@@ -380,60 +380,74 @@
       try { localStorage.setItem(CH, JSON.stringify({ estiloGarra: estiloAtual(), firmezaGarra: firmezaAtual(), peHaste: peAtual() })); } catch { }
     });
   }
-  let atual = null, emCurso = null, aguardando = [];
+  // SinintCasal: uma garra por lado (0 = a única ou a da esquerda, 1 = a da direita). As contas rodam uma de
+  // cada vez, na ordem pedida; a que deixou de ser pedida por algum lado sai da fila sem ser calculada.
+  let atuais = [], quer = [], fila = [], emCurso = null, aguardando = [];
+  const desejada = chave => quer.includes(chave);
+  const avisar = () => { if (!emCurso && !fila.length) { const f = aguardando; aguardando = []; f.forEach(x => x()); } };
+  function proxima() {
+    if (emCurso) return;
+    fila = fila.filter(t => desejada(t.chave) && !cache[t.chave]);
+    const tarefa = fila.shift();
+    if (!tarefa) { avisar(); return; }
+    emCurso = tarefa;
+    afinar(tarefa.cfg).then(r => {
+      const { mapa, ...semMapa } = r;
+      cache[tarefa.chave] = { ...semMapa, mapa: mapa && { pts: Array.from(mapa.pts, v => +v.toFixed(3)), tris: Array.from(mapa.tris), vm: mapa.vm.map(v => +v.toFixed(2)) } };
+      salvar();
+    }).catch(e => {
+      console.error(e);
+      cache[tarefa.chave] = { ...tarefa.provisorio, erro: String(e.message || e) };
+    }).finally(() => {
+      emCurso = null;
+      // quem esperava por essa conta passa a usar o resultado
+      atuais.forEach((a, i) => { if (a && a.chave === tarefa.chave) atuais[i] = { ...a, r: cache[tarefa.chave], provisorio: false }; });
+      proxima();
+      avisar();
+      api.onUpdate && api.onUpdate();
+    });
+  }
   const api = {
     ESTILOS, FIRMEZAS, BASE, init, layout, corte2D, meiaPeca, afinar, garra3D, perfilT, hasteDeitada, hasteEmPe, furoT, torreLado, meiaFuro, medidasT, PES, torre, pegada, peAtual,
     usarSimulador(fn) { simular = fn; },
     onUpdate: null,
-    get pendente() { return !!emCurso; },
+    get pendente() { return !!emCurso || fila.some(t => desejada(t.chave) && !cache[t.chave]); },
+    // quantas garras o gerador está usando (1, ou 2 no suporte para casal)
+    lados(n) { atuais.length = Math.min(atuais.length, n); quer.length = Math.min(quer.length, n); },
     // chamado pelo gerador ao montar: devolve o afastamento da haste (já ajustado, se houver conta pronta)
-    off(tam, pesc, rod, off0, offMax) {
+    off(tam, pesc, rod, off0, offMax, lado = 0) {
       const cfg = { estilo: estiloAtual(), firmeza: firmezaAtual(), F: FIRMEZAS[firmezaAtual()].F, pesc: +pesc, rod, off0: +off0.toFixed(2), offMax: +Math.max(off0, offMax).toFixed(2) };
       const chave = JSON.stringify(cfg);
-      if (cache[chave]) { atual = { cfg, r: cache[chave], provisorio: false }; return atual.r.off; }
+      quer[lado] = chave;
+      if (cache[chave]) { atuais[lado] = { cfg, chave, r: cache[chave], provisorio: false }; return atuais[lado].r.off; }
       const est = ESTILOS[cfg.estilo];
-      atual = { cfg, provisorio: true, r: { off: off0, faixa: est.faixa0, esp: 4.8, aperto: APERTO * escala(rod), avisos: [], k: 0, F: 0, sigma: 0 } };
-      if (!emCurso || emCurso.chave !== chave) {
-        const tarefa = { chave };
-        emCurso = tarefa;
-        tarefa.promessa = afinar(cfg).then(r => {
-          const { mapa, ...semMapa } = r;
-          cache[chave] = { ...semMapa, mapa: mapa && { pts: Array.from(mapa.pts, v => +v.toFixed(3)), tris: Array.from(mapa.tris), vm: mapa.vm.map(v => +v.toFixed(2)) } };
-          salvar();
-        }).catch(e => {
-          console.error(e);
-          cache[chave] = { ...atual.r, erro: String(e.message || e) };
-        }).finally(() => {
-          if (emCurso === tarefa) {
-            emCurso = null;
-            const fila = aguardando; aguardando = [];
-            fila.forEach(f => f());
-          }
-          api.onUpdate && api.onUpdate();
-        });
-      }
+      const provisorio = { off: off0, faixa: est.faixa0, esp: 4.8, aperto: APERTO * escala(rod), avisos: [], k: 0, F: 0, sigma: 0 };
+      atuais[lado] = { cfg, chave, provisorio: true, r: provisorio };
+      if (!(emCurso && emCurso.chave === chave) && !fila.some(t => t.chave === chave)) fila.push({ chave, cfg, provisorio });
+      proxima();
       return off0;
     },
-    garra(tam, pesc, off, rod) {
-      const r = atual ? atual.r : null;
-      const cfg = atual ? atual.cfg : { estilo: estiloAtual(), pesc, rod };
+    garra(tam, pesc, off, rod, lado = 0) {
+      const a = atuais[lado], r = a ? a.r : null;
+      const cfg = a ? a.cfg : { estilo: estiloAtual(), pesc, rod };
       return garra3D({ estilo: cfg.estilo, pesc: +pesc, rod }, { ...r, off });
     },
-    pronto() { return emCurso ? new Promise(res => aguardando.push(res)) : Promise.resolve(); },
-    resumo() {
-      if (!atual) return null;
-      return { provisorio: atual.provisorio, estilo: ESTILOS[atual.cfg.estilo].nome, firmeza: FIRMEZAS[atual.cfg.firmeza].nome, ...atual.r };
+    pronto() { return api.pendente ? new Promise(res => aguardando.push(res)) : Promise.resolve(); },
+    resumo(lado = 0) {
+      const a = atuais[lado];
+      if (!a) return null;
+      return { provisorio: a.provisorio, estilo: ESTILOS[a.cfg.estilo].nome, firmeza: FIRMEZAS[a.cfg.firmeza].nome, ...a.r };
     },
     // linhas do LEIA-ME
-    textoLeiaMe() {
-      const r = api.resumo();
+    textoLeiaMe(lado = 0, nome = 'Garra') {
+      const r = api.resumo(lado);
       const v = x => String(Math.round(x * 100) / 100).replace('.', ',');
-      const out = [`Garra ${r ? r.estilo + ', ' + r.firmeza.toLowerCase() : ''}: a haste entra pelo lado de baixo da garra (a face que ficou na mesa, com o chanfro maior). A altura é ajustada manualmente.`];
+      const out = [`${nome} ${r ? r.estilo + ', ' + r.firmeza.toLowerCase() : ''}: a haste entra pelo lado de baixo da garra (a face que ficou na mesa, com o chanfro maior). A altura é ajustada manualmente.`];
       if (r && !r.provisorio && r.k) out.push(`Mola calculada: chapa ${v(r.esp)} mm, aperto ${v(r.aperto)} mm na nervura, força ~${v(r.F)} N de cada lado (${v(r.Fmin)} a ${v(r.Fmax)} com o erro da impressora), tensão ~${Math.round(r.sigma)} MPa.`);
       if (r && r.avisos) r.avisos.forEach(a => out.push(a));
       return out;
     },
-    // preenche o quadrinho da mola e desenha o mapa de tensão
+    // preenche o quadrinho da mola e desenha o mapa de tensão (no casal, o mapa é o da garra da esquerda)
     mostrar() {
       if (typeof document === 'undefined') return;
       const info = document.getElementById('molaInfo'), cv = document.getElementById('molaMapa');
@@ -441,10 +455,16 @@
       const r = api.resumo();
       if (!r) return;
       const v = x => String(Math.round(x * 10) / 10).replace('.', ',');
-      if (r.provisorio || !r.k) {
-        info.textContent = 'calculando a mola da garra…';
-      } else if (r.erro) {
-        info.textContent = 'Não foi possível calcular a mola. Foram usadas as medidas padrão da garra. ' + r.erro;
+      const r2 = atuais.length > 1 && atuais[1].chave !== atuais[0].chave ? api.resumo(1) : null;
+      if (r.provisorio || !r.k || (r2 && (r2.provisorio || !r2.k))) {
+        info.textContent = r2 ? 'calculando a mola das garras…' : 'calculando a mola da garra…';
+      } else if (r.erro || (r2 && r2.erro)) {
+        info.textContent = 'Não foi possível calcular a mola. Foram usadas as medidas padrão da garra. ' + (r.erro || r2.erro);
+      } else if (r2) {
+        info.innerHTML = '';
+        const linha = (q, lado) => `${lado}: ~${v(q.F)} N de cada lado da nervura, chapa de ${v(q.esp)} mm, aperto de ${String(q.aperto).replace('.', ',')} mm, ~${Math.round(q.sigma)} MPa.`;
+        const linhas = [linha(r, 'Esquerda'), linha(r2, 'Direita'), ...r.avisos.map(a => 'Esquerda: ' + a), ...r2.avisos.map(a => 'Direita: ' + a)];
+        linhas.forEach((t, i) => { const d = document.createElement('span'); d.textContent = t; d.style.display = 'block'; if (i >= 2) d.className = 'warn'; info.append(d); });
       } else {
         info.innerHTML = '';
         const linhas = [

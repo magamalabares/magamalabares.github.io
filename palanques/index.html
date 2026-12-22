@@ -36,6 +36,7 @@
           <label><input type="radio" name="vista" value="garra"><span>garra</span></label>
           <label><input type="radio" name="vista" value="haste"><span>haste</span></label>
           <label hidden><input type="radio" name="vista" value="pinos"><span>pinos</span></label>
+          <label hidden><input type="radio" name="vista" value="extra"><span id="vistaExtra">cerca</span></label>
         </div>
         <div class="pl-fig" id="fig">
           <canvas id="cv"></canvas>
@@ -59,11 +60,39 @@
 
       <!-- ===================== FICHA ===================== -->
       <form class="pl-ficha" id="ficha" autocomplete="off">
-        <fieldset><legend>altura do amigurumi</legend><div class="chips" id="tamanhos" role="radiogroup" aria-label="altura do amigurumi"></div></fieldset>
-        <fieldset><legend>modelo da base</legend><div class="chips" id="modelos" role="radiogroup" aria-label="modelo da base"></div></fieldset>
-        <fieldset><legend>modelos temáticos <small>(impressão sem suportes)</small></legend>
+        <div class="mg-segmento pl-abas" role="radiogroup" aria-label="tipo de suporte">
+          <label><input type="radio" name="aba" value="padrao" checked><span>suportes padrão</span></label>
+          <label><input type="radio" name="aba" value="fixo"><span>modelo fixo</span></label>
+          <label><input type="radio" name="aba" value="casal"><span>suportes de casal</span></label>
+        </div>
+
+        <fieldset id="fsTam"><legend id="tamTitulo">altura do amigurumi</legend>
+          <p class="pl-sub pl-sub-tam" id="tamSub1" hidden>amigurumi da esquerda</p>
+          <div class="chips" id="tamanhos" role="radiogroup" aria-label="altura do amigurumi"></div>
+          <div id="casalTam" hidden>
+            <p class="pl-sub pl-sub-tam">amigurumi da direita</p>
+            <div class="chips" id="tamanhos2" role="radiogroup" aria-label="altura do amigurumi da direita"></div>
+          </div>
+        </fieldset>
+        <fieldset id="fsModelos"><legend>modelo da base</legend><div class="chips" id="modelos" role="radiogroup" aria-label="modelo da base"></div></fieldset>
+        <fieldset id="fsFixos" hidden><legend>modelo <small>(ajustáveis: a altura e a posição dos pinos)</small></legend><div class="chips" id="fixos" role="radiogroup" aria-label="modelo fixo"></div></fieldset>
+        <fieldset id="fsTematicos"><legend>modelos temáticos <small>(impressão sem suportes)</small></legend>
           <div class="chips" id="tematicos" role="radiogroup" aria-label="modelos temáticos"></div>
           <p class="pl-dica warn" id="avisoTema" hidden>neste tamanho, os detalhes finos podem não aparecer na impressão</p>
+        </fieldset>
+        <fieldset id="fsCasais" hidden><legend>modelo da base <small>(dois amigurumis na mesma base)</small></legend>
+          <div class="chips" id="casais" role="radiogroup" aria-label="suportes para casal"></div>
+          <div class="pl-opcoes" id="opCasal" hidden>
+            <div class="row"><label for="dist">distância entre os amigurumis<small>de centro a centro</small></label><div class="unit"><input id="dist" type="number" inputmode="decimal" step="1"><span>mm</span></div></div>
+            <div class="row" id="rowArco"><label for="arcoAlt">altura das colunas<small>acima do topo da base</small></label><div class="unit"><input id="arcoAlt" type="number" inputmode="decimal" step="0.5"><span>cm</span></div></div>
+            <label class="mg-check" id="rowPostes"><input type="checkbox" id="postes" checked><span>postes de amarração nos cantos de trás</span></label>
+            <p class="pl-sub">gravação na frente da base <small>(opcional)</small></p>
+            <div class="pl-nome-ano pl-casal-nomes">
+              <input class="pl-txt" id="nomes" maxlength="30" value="Ana &amp; João" aria-label="nomes" placeholder="nomes">
+              <input class="pl-txt" id="data" maxlength="12" inputmode="numeric" value="" aria-label="data" placeholder="data">
+            </div>
+            <p class="pl-dica warn" id="casalAviso" hidden></p>
+          </div>
         </fieldset>
 
         <fieldset><legend id="seguraTitulo">forma de fixação</legend>
@@ -74,10 +103,11 @@
           </div>
 
           <div class="pl-opcoes" id="opGarra">
-            <div class="row"><label for="garraH">altura da garra<small>do topo da base ao pescoço</small></label><div class="unit"><input id="garraH" type="number" inputmode="decimal" step="0.1"><span>cm</span></div></div>
-            <div class="row"><label for="hasteH">altura da haste<small>do topo da base à ponta da haste</small></label><div class="unit"><input id="hasteH" type="number" inputmode="decimal" step="0.1"><span>cm</span></div></div>
+            <div class="row pl-lados" aria-hidden="true"><span></span><span>esquerda</span><span>direita</span></div>
+            <div class="row"><label for="garraH">altura da garra<small>do topo da base ao pescoço</small></label><div class="unit"><input id="garraH" type="number" inputmode="decimal" step="0.1"><span>cm</span></div><div class="unit pl-dir"><input id="garraH2" type="number" inputmode="decimal" step="0.1" aria-label="altura da garra, amigurumi da direita"><span>cm</span></div></div>
+            <div class="row"><label for="hasteH">altura da haste<small>do topo da base à ponta da haste</small></label><div class="unit"><input id="hasteH" type="number" inputmode="decimal" step="0.1"><span>cm</span></div><div class="unit pl-dir"><input id="hasteH2" type="number" inputmode="decimal" step="0.1" aria-label="altura da haste, amigurumi da direita"><span>cm</span></div></div>
             <label class="mg-check"><input type="checkbox" id="link" checked><span>manter a haste 3 mm acima da garra</span></label>
-            <div class="row"><label for="pesc">diâmetro do pescoço</label><div class="unit"><input id="pesc" type="number" inputmode="decimal" step="0.5"><span>mm</span></div></div>
+            <div class="row"><label for="pesc">diâmetro do pescoço</label><div class="unit"><input id="pesc" type="number" inputmode="decimal" step="0.5"><span>mm</span></div><div class="unit pl-dir"><input id="pesc2" type="number" inputmode="decimal" step="0.5" aria-label="diâmetro do pescoço, amigurumi da direita"><span>mm</span></div></div>
             <p class="pl-sub">estilo da garra</p>
             <div class="chips" role="radiogroup" aria-label="estilo da garra">
               <label><input type="radio" name="estiloGarra" value="coracao" checked>coração<small>janela de coração</small></label>
@@ -106,13 +136,15 @@
           </div>
 
           <div class="pl-opcoes" id="opCentral">
-            <div class="row"><label for="central">altura do pino<small>acima do topo da base</small></label><div class="unit"><input id="central" type="number" inputmode="decimal" step="0.1"><span>cm</span></div></div>
+            <div class="row pl-lados" aria-hidden="true"><span></span><span>esquerda</span><span>direita</span></div>
+            <div class="row"><label for="central">altura do pino<small>acima do topo da base</small></label><div class="unit"><input id="central" type="number" inputmode="decimal" step="0.1"><span>cm</span></div><div class="unit pl-dir"><input id="central2" type="number" inputmode="decimal" step="0.1" aria-label="altura do pino, amigurumi da direita"><span>cm</span></div></div>
           </div>
 
           <div class="pl-opcoes" id="opPes">
-            <div class="row"><label for="vao">distância entre os pés<small>de centro a centro</small></label><div class="unit"><input id="vao" type="number" inputmode="decimal" step="0.5"><span>mm</span></div></div>
-            <div class="row"><label for="pesE">pino do pé esquerdo</label><div class="unit"><input id="pesE" type="number" inputmode="decimal" step="0.1"><span>cm</span></div></div>
-            <div class="row"><label for="pesD">pino do pé direito</label><div class="unit"><input id="pesD" type="number" inputmode="decimal" step="0.1"><span>cm</span></div></div>
+            <div class="row pl-lados" aria-hidden="true"><span></span><span>esquerda</span><span>direita</span></div>
+            <div class="row"><label for="vao">distância entre os pés<small>de centro a centro</small></label><div class="unit"><input id="vao" type="number" inputmode="decimal" step="0.5"><span>mm</span></div><div class="unit pl-dir"><input id="vao2" type="number" inputmode="decimal" step="0.5" aria-label="distância entre os pés, amigurumi da direita"><span>mm</span></div></div>
+            <div class="row"><label for="pesE">pino do pé esquerdo</label><div class="unit"><input id="pesE" type="number" inputmode="decimal" step="0.1"><span>cm</span></div><div class="unit pl-dir"><input id="pesE2" type="number" inputmode="decimal" step="0.1" aria-label="pino do pé esquerdo, amigurumi da direita"><span>cm</span></div></div>
+            <div class="row"><label for="pesD">pino do pé direito</label><div class="unit"><input id="pesD" type="number" inputmode="decimal" step="0.1"><span>cm</span></div><div class="unit pl-dir"><input id="pesD2" type="number" inputmode="decimal" step="0.1" aria-label="pino do pé direito, amigurumi da direita"><span>cm</span></div></div>
             <label class="mg-check"><input type="checkbox" id="linkPes" checked><span>usar a mesma altura nos dois pinos</span></label>
           </div>
 
@@ -142,9 +174,10 @@
           <label class="mg-check"><input type="checkbox" id="pPal" checked><span>base</span></label>
           <div class="pl-opcoes pl-sem-borda" id="pecasGarra">
             <label class="mg-check"><input type="checkbox" id="pGar" checked><span>garra</span></label>
-            <div class="row"><label for="pHas">hastes<small>a segunda é reserva</small></label><select class="pl-select" id="pHas"><option value="0">nenhuma</option><option value="1">1</option><option value="2" selected>2</option></select></div>
+            <div class="row" id="rowHas"><label for="pHas">hastes<small id="hasSub">a segunda é reserva</small></label><select class="pl-select" id="pHas"><option value="0">nenhuma</option><option value="1">1</option><option value="2" selected>2</option></select></div>
           </div>
           <label class="mg-check" id="pecasSuporte" hidden><input type="checkbox" id="pPin" checked><span>pinos</span></label>
+          <label class="mg-check" id="pecasExtra" hidden><input type="checkbox" id="pExt" checked><span id="pExtNome">cerca</span></label>
         </fieldset>
 
         <div class="pl-downloads">
@@ -158,10 +191,13 @@
               <button class="mg-botao-sec mg-mini-botao" id="baixarHas" type="button" disabled>haste</button>
             </span>
             <button class="mg-botao-sec mg-mini-botao" id="baixarPin" type="button" disabled hidden>pinos</button>
+            <button class="mg-botao-sec mg-mini-botao" id="baixarExt" type="button" disabled hidden>cerca</button>
           </div>
         </div>
 
         <aside class="mg-nota" id="arame" hidden><b>arame dos pinos</b><ul id="arameLista"></ul></aside>
+
+        <aside class="mg-nota" id="notaCasal" hidden><b>suportes para casal: ainda não testados</b><span>As bases para casal ainda não foram impressas. Os encaixes novos (rasgo da cerca, colunas e arco, com 0,2 mm de folga de cada lado) e a firmeza da cerca de 2,4 mm segurando as garras ainda não foram testados: imprimir antes um teste dos encaixes. Suporte para exposição: os pinos, as estacas e as hastes finas podem quebrar e virar peças pequenas. Não usar em brinquedos para crianças menores de 3 anos.</span></aside>
 
         <aside class="mg-nota"><b>limites testados</b><span>A haste em T e a garra foram testadas na A1 mini com amigurumis de 17 a 20 cm. Para 25 e 30 cm, imprimir antes um teste com a garra e um trecho da haste.</span></aside>
 
@@ -207,6 +243,7 @@
 <script src="js/assets.js"></script>
 <script src="js/garra/pinca.js"></script>
 <script src="js/suporte.js"></script>
+<script src="js/casal.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

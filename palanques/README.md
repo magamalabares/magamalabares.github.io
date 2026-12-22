@@ -20,13 +20,34 @@ js/garra/pinca.js       garra-pinça, haste em T e furo em T + ajuste automátic
 js/garra/fea-core.js    simulador da mola (elementos finitos 2D, sem dependências de tela)
 js/garra/fea-worker.js  roda o simulador em segundo plano
 js/suporte.js           suporte 3 pinos: base redonda, pinos das patas e pino do corpo
+js/casal.js             suportes para casal: oval, deque de ripas, cerquinha, arco e coração
 js/vendor/malha.js      Delaunator + Constrainautor (malha triangular), num arquivo só
 testes/                 testes no Node (a página não usa)
 ```
 
 `js/app.js` é o gerador antigo (arquivo único) formatado. As únicas mudanças nele chamam `globalThis.SinintPinca` (busque por esse nome): furo do palanque, torre das bases finas, haste deitada e em pé, garra, afastamento da haste (`stMax`), prévia, download e textos do LEIA-ME. As marcadas com `SinintVista` (busque por esse nome) mostram cada peça sozinha na prévia (montado, base, garra, haste) e baixam o .stl de uma peça só.
 
-As marcadas com `SinintSuporte` ligam o suporte 3 pinos.
+As marcadas com `SinintSuporte` ligam o suporte 3 pinos. As marcadas com `SinintCasal` ligam os suportes para casal.
+
+A ficha tem três abas (`SinintAbas`): **suportes padrão** (os modelos de base e os temáticos, um amigurumi), **modelo fixo** (a base com 3 pinos, em que só a posição e a altura dos pinos mudam) e **suportes de casal**. A aba segue o modelo escolhido; ao trocar de aba, volta o último modelo usado nela (guardado no navegador).
+
+## Suportes para casal
+
+Cinco modelos para dois amigurumis lado a lado na mesma base: **oval**, **deque de ripas**, **cerquinha**, **arco** e **coração**. A ficha é a mesma do gerador: cada amigurumi escolhe a altura nas mesmas fichas (8 a 30 cm), a fixação é uma só para os dois (garra no pescoço, pino central ou pinos nos pés, com arame no furo) e as medidas da fixação aparecem em duas colunas, esquerda e direita (vistos de frente). A garra só aparece quando os dois tamanhos têm garra (12 cm ou mais).
+
+- Cada amigurumi ocupa o círculo do palanque do seu tamanho (`R` da tabela `jt`); os dois círculos ficam centrados em x = 0. A distância de partida é R + R + 12 mm, sem passar de 158 − R − R (para a base caber na mesa).
+- A base contém os dois círculos, os pés das hastes, os nomes e, no arco, os rasgos das colunas. O oval e o arco são a menor elipse que contém tudo (profundidade ÷ largura de 0,64 a 0,78 no oval e de 0,5 a 0,75 no arco); o coração é o contorno do projeto em CAD na menor escala que contém tudo.
+- Espessura: a do palanque fino do maior amigurumi + 2 mm (oval e cerquinha) ou + 4 mm (os outros); com pinos, ao menos 7 mm (furo de 5,5 mm).
+- Garra: a haste em T e o furo em T do gerador, atrás de cada pescoço, com o pé das bases finas (o escolhido na ficha). Cada garra tem a mola calculada para o seu pescoço e a sua haste: o `pinca.js` guarda uma garra por lado e faz as contas uma de cada vez.
+- Pinos: furo de Ø fio + 0,25 mm, com a profundidade e os cortes do arame do gerador. O pé esquerdo é o do amigurumi (que olha para a frente).
+- Cerquinha: cerca de 2,4 mm impressa deitada, encaixada num rasgo de 8 mm do ressalto de trás, com portão vazado em coração. Na garra, as duas estacas altas da cerca têm o T da haste (aba virada para os amigurumis) a partir de 12 mm abaixo da garra, e as duas hastes ficam à mesma distância dos pescoços (a maior das duas).
+- Arco: duas colunas de 12 × 5 mm com folhas, encaixadas em rasgos da base, e meio arco com coração no alto, encaixado nas espigas das colunas. Altura das colunas de partida: a do maior amigurumi + 1 cm, até 20 cm.
+- Deque: 9 tábuas com as pontas de trás desencontradas e juntas de 0,8 mm (que param antes dos furos e dos postes), tábua dos nomes na frente e dois postes de amarração (opcionais).
+- Nomes e data (opcionais) gravados 0,6 mm na frente do tampo, na Fredoka: 6 mm e 4,5 mm, menores ou em duas linhas quando não cabem. Os caracteres que a fonte não tem são avisados e não são gravados.
+- Selo: o do gerador, procurado em volta do centro da base, fora dos furos e dos pés das hastes.
+- O .zip traz um .3mf por mesa (a peça que só cabe na diagonal vai numa mesa própria, girada 45°), um .stl de cada peça e o LEIA-ME. Quando a base ou uma peça não cabe na mesa, a página avisa e sugere o que mudar.
+
+Ainda não testado: as bases para casal não foram impressas; as folgas dos encaixes novos (0,2 mm de cada lado no rasgo da cerca, nos rasgos das colunas e nas espigas do arco) e a firmeza da cerca de 2,4 mm segurando as garras. A página e o LEIA-ME avisam, junto com o aviso de peças pequenas (não usar em brinquedos para crianças menores de 3 anos).
 
 ## Suporte 3 pinos
 
@@ -86,6 +107,7 @@ node validar-fea.mjs        # simulador do navegador × referência em Python (k
 node testar-pinca.mjs 12 19 # ajuste para pescoço 12 mm, haste a 19 mm do centro
 node testar-hastes.mjs      # haste em T cabe no furo do palanque
 node testar-suporte.mjs     # suporte 3 pinos × peças originais, e outras medidas
+node testar-casal.mjs       # suportes para casal: 5 modelos × fixações × pares de tamanhos (~7 min; "rapido" para alguns pares)
 ```
 
 Resultado em 06/12/2026: rigidez +1,6 a +2,3% e tensão −3 a −7% em relação ao Python (por isso o `FATOR_TENSAO` de 1,07).

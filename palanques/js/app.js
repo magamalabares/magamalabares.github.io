@@ -28463,7 +28463,7 @@ void main() {
     };
 
   function pp(n, e) {
-    globalThis.SinintPinca && globalThis.SinintPinca.init(n), globalThis.SinintSuporte.init(n);
+    globalThis.SinintPinca && globalThis.SinintPinca.init(n), globalThis.SinintSuporte.init(n), globalThis.SinintCasal && globalThis.SinintCasal.init(n); // SinintCasal
     let {
       CrossSection: t,
       Manifold: r,
@@ -29027,9 +29027,33 @@ void main() {
       return globalThis.SinintPinca.garra(y, x, D, jt[y].rod)
     }
 
-    let seloDe = M => Ne(M.selo.modo, M.modelo, M.tam, M.selo.nome, M.selo.ano, M.segura === "suporte" ? globalThis.SinintSuporte.areaSelo(M.sup) : null);
+    let casalUlt = null; // SinintCasal: a última base para casal montada (o selo e a prévia do fundo usam o contorno dela)
+    let seloDe = M => M.casal ? seloCasal(M, casalUlt) : Ne(M.selo.modo, M.modelo, M.tam, M.selo.nome, M.selo.ano, M.segura === "suporte" ? globalThis.SinintSuporte.areaSelo(M.sup) : null);
+    // SinintCasal: o selo do gerador, procurado em volta do centro da base, fora dos furos e dos pés das hastes
+    function seloCasal(M, r) {
+      if (!r) return { cs: null, tipo: "sem selo", aviso: "" };
+      let [cx, cy] = r.centroSelo, s = Ne(M.selo.modo, M.modelo, "casal", M.selo.nome, M.selo.ano, r.areaSelo.translate([-cx, -cy]));
+      return s.cs ? { ...s, cs: s.cs.translate([cx, cy]) } : s
+    }
+    // SinintCasal: nomes e data na fonte arredondada (Fredoka), sem os caracteres que a fonte não tem
+    function textoCasal(y, x, D) {
+      let N = [...y].filter(I => I !== " " && R.charToGlyph(I).index === 0),
+        X = d(R, [...y].filter(I => !N.includes(I)).join(""), x, D);
+      return { cs: X.polys.length ? new t(X.polys, "NonZero") : new t([]), w: X.w, faltando: N }
+    }
+    // SinintCasal: dois amigurumis na mesma base, cada um com o tamanho, a garra ou os pinos do gerador
+    function montarCasal(y, x) {
+      let C = globalThis.SinintCasal, Pn = globalThis.SinintPinca, c = y.casal, J = [jt[y.tam], jt[c.tam2]], gar = y.segura === "garra", o = C.offs(y.modelo, J);
+      gar && Pn.lados(2);
+      let lados = c.lados.map((L, i) => ({ ...L, pesc: L.pescD, off: gar ? Pn.off(i ? c.tam2 : y.tam, L.pescD, J[i].rod, o[i].off0, o[i].offMax, i) : 0 })),
+        r = C.montar({ modelo: y.modelo, tams: [y.tam, c.tam2], J, dist: c.dist, segura: y.segura, tampa: !!y.tampa, tipoPe: Pn && Pn.peAtual(), nomes: c.nomes, data: c.data, arcoAlt: c.arcoAlt, postes: c.postes, lados, texto: textoCasal });
+      jt.casal = { R: Math.max(20, Math.min(r.info.base.W, r.info.base.D) / 2) }, casalUlt = r;
+      let selo = x ? seloCasal(y, r) : { cs: null, tipo: "sem selo", aviso: "" };
+      return { m: x && selo.cs ? ve(r.m, selo.cs) : r.m, info: { top: r.t, zt: r.t, casal: r }, selo }
+    }
 
     function Ze(y, x = !0) {
+      if (y.casal) return montarCasal(y, x);
       if (y.segura === "suporte") {
         let S = globalThis.SinintSuporte, m = S.base(y.sup), selo = x ? seloDe(y) : { cs: null, tipo: "sem selo", aviso: "" };
         return { m: x ? ve(m, selo.cs) : m, info: { top: S.TOPO, zt: S.TOPO + S.COLAR }, selo }
@@ -29042,6 +29066,7 @@ void main() {
           top: X
         };
       if (y.segura === "garra") {
+        globalThis.SinintPinca.lados(1); // SinintCasal: só a garra do lado 0
         let W = globalThis.SinintPinca.off(y.tam, y.pescD, D.rod, st(y.modelo, y.tam), stMax(y.modelo, y.tam)),
           le = Mt(I, X, y.tam, !!y.tampa, W);
         I = le.m;
@@ -29098,6 +29123,8 @@ void main() {
       haste: ge,
       hasteEmPe: Se,
       garra: yt,
+      garraLado: (y, x, D, N) => globalThis.SinintPinca.garra(y, x, D, jt[y].rod, N), // SinintCasal
+      casal: () => casalUlt,
       alturaBase: Tt,
       viva: ze,
       gravarSelo: ve,
@@ -29183,29 +29210,48 @@ void main() {
     xp = `<?xml version="1.0" encoding="UTF-8"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>`;
   {
-    let u = function(M) {
+    let u = function(M, sf = "") { // SinintCasal: sf = "2" preenche as medidas do amigurumi da direita
         let ve = jt[M],
           ge = hp[M];
-        ve.garra && (e("garraH").value = ve.hGarra / 10, e("hasteH").value = (ve.hGarra + 3) / 10, e("pesc").value = ve.pesc), ge && (e("central").value = ge.central / 10, e("vao").value = ge.vao, e("pesE").value = ge.pes / 10, e("pesD").value = ge.pes / 10)
+        ve.garra && (e("garraH" + sf).value = ve.hGarra / 10, e("hasteH" + sf).value = (ve.hGarra + 3) / 10, e("pesc" + sf).value = ve.pesc), ge && (e("central" + sf).value = ge.central / 10, e("vao" + sf).value = ge.vao, e("pesE" + sf).value = ge.pes / 10, e("pesD" + sf).value = ge.pes / 10)
+      },
+      // SinintCasal: distância entre os amigurumis e altura das colunas do arco, a partir dos dois tamanhos
+      uc = function() {
+        let C = globalThis.SinintCasal, a = f("tam"), b = f("tam2");
+        C && a && b && (e("dist").value = C.distanciaPadrao(jt[a], jt[b]), e("arcoAlt").value = C.arcoPadrao(a, b) / 10)
       },
       d = function() {
-        let M = jt[f("tam")],
+        let cas = !!globalThis.SinintCasal?.eh(f("modelo")), // SinintCasal: a fixação tem que servir para os dois tamanhos
+          M = jt[f("tam")],
+          M2 = cas ? jt[f("tam2")] : M,
           ve = {
-            garra: M.garra,
-            central: M.pinos,
-            pes: M.pinos
+            garra: M.garra && M2.garra,
+            central: M.pinos && M2.pinos,
+            pes: M.pinos && M2.pinos
           };
         for (let Oe of document.querySelectorAll("input[name=segura]")) Oe.disabled = !ve[Oe.value];
-        ve[f("segura")] || h("segura", M.garra ? "garra" : "pes");
+        ve[f("segura")] || h("segura", ve.garra ? "garra" : "pes");
         let ge = seg(), sup = ge === "suporte"; // SinintSuporte: o tamanho da boneca e o jeito de prender não valem
         for (let Oe of document.querySelectorAll("input[name=tam]")) Oe.disabled = sup;
         e("segura").hidden = sup, e("seguraTampa").hidden = sup, e("opSuporte").hidden = !sup, e("pecasSuporte").hidden = !sup, e("seguraTitulo").textContent = sup ? "medidas do suporte" : "forma de fixação";
-        e("opGarra").hidden = ge !== "garra", e("opCentral").hidden = ge !== "central", e("opPes").hidden = ge !== "pes", e("pecasGarra").hidden = ge !== "garra", e("nomeAno").hidden = f("selo") !== "peca", e("avisoTema").hidden = !(dp(f("modelo")) && ["8", "10"].includes(f("tam"))), typeof marcarVistas == "function" && marcarVistas()
+        e("opGarra").hidden = ge !== "garra", e("opCentral").hidden = ge !== "central", e("opPes").hidden = ge !== "pes", e("pecasGarra").hidden = ge !== "garra", e("nomeAno").hidden = f("selo") !== "peca", e("avisoTema").hidden = !(dp(f("modelo")) && ["8", "10"].includes(f("tam")));
+        { // SinintAbas: cada aba mostra os próprios grupos de modelos
+          let ab = abaDe(f("modelo"));
+          ultimos[ab] = f("modelo"), h("aba", ab), e("fsTam").hidden = ab === "fixo", e("fsModelos").hidden = e("fsTematicos").hidden = ab !== "padrao", e("fsFixos").hidden = ab !== "fixo", e("fsCasais").hidden = ab !== "casal"
+        }
+        { // SinintCasal
+          let md = f("modelo"), cerca = md === "c_cerca";
+          e("ficha").classList.toggle("pl-casal", cas), e("tamSub1").hidden = !cas, e("casalTam").hidden = !cas, e("opCasal").hidden = !cas, e("notaCasal").hidden = !cas, e("rowArco").hidden = md !== "c_arco", e("rowPostes").hidden = md !== "c_deque", e("tamTitulo").textContent = cas ? "altura dos amigurumis" : "altura do amigurumi";
+          e("rowHas").hidden = cas && cerca, e("hasSub").textContent = cas ? "uma para cada amigurumi; a segunda é reserva" : "a segunda é reserva", e("pecasExtra").hidden = !(cas && (cerca || md === "c_arco")), e("pExtNome").textContent = cerca ? "cerca" : "colunas e arco"
+        }
+        typeof marcarVistas == "function" && marcarVistas()
       },
       p = function() {
         try {
           let M = {
             tam: f("tam"),
+            tam2: f("tam2"), // SinintCasal
+            ultimos, // SinintAbas
             modelo: f("modelo"),
             segura: f("segura"),
             selo: f("selo")
@@ -29218,11 +29264,26 @@ void main() {
           M = ve === "suporte" ? "suporte" : f("tam"),
           sup = { vao: s(e("supVao")), dist: s(e("supDist")), pata: s(e("supPata")) * 10, corpo: s(e("supCorpo")) * 10 };
         ve === "suporte" && (jt.suporte = { R: globalThis.SinintSuporte.erro(sup) ? 60 : globalThis.SinintSuporte.lugares(sup.vao, sup.dist).R });
-        if (e("link").checked) {
-          let ge = s(e("garraH"));
-          isFinite(ge) && (e("hasteH").value = Math.round((ge + .3) * 10) / 10)
+        for (let sf of ["", "2"]) { // SinintCasal: as duas colunas de medidas seguem as mesmas caixas de marcar
+          if (e("link").checked) {
+            let ge = s(e("garraH" + sf));
+            isFinite(ge) && (e("hasteH" + sf).value = Math.round((ge + .3) * 10) / 10)
+          }
+          e("linkPes").checked && (e("pesD" + sf).value = e("pesE" + sf).value), e("hasteH" + sf).disabled = e("link").checked, e("pesD" + sf).disabled = e("linkPes").checked
         }
-        return e("linkPes").checked && (e("pesD").value = e("pesE").value), e("hasteH").disabled = e("link").checked, e("pesD").disabled = e("linkPes").checked, {
+        let lado = sf => ({ garraH: s(e("garraH" + sf)) * 10, hasteH: s(e("hasteH" + sf)) * 10, pescD: s(e("pesc" + sf)), central: s(e("central" + sf)) * 10, vao: s(e("vao" + sf)), pesE: s(e("pesE" + sf)) * 10, pesD: s(e("pesD" + sf)) * 10 }),
+          md = f("modelo"),
+          cas = globalThis.SinintCasal?.eh(md) ? {
+            tam2: f("tam2"),
+            dist: s(e("dist")),
+            nomes: e("nomes").value.replace(/[^\p{L}\p{N} &+'.\-]/gu, "").replace(/\s+/g, " ").slice(0, 30),
+            data: e("data").value.replace(/[^\p{N} .\/\-]/gu, "").slice(0, 12),
+            arcoAlt: s(e("arcoAlt")) * 10,
+            postes: e("postes").checked,
+            lados: [lado(""), lado("2")]
+          } : null;
+        return {
+          casal: cas,
           tam: M,
           modelo: f("modelo"),
           segura: ve,
@@ -29243,13 +29304,23 @@ void main() {
           },
           pPal: e("pPal").checked,
           pGar: ve === "garra" && e("pGar").checked,
-          nHas: ve === "garra" ? +e("pHas").value : 0
+          nHas: ve === "garra" && !(cas && md === "c_cerca") ? +e("pHas").value : 0,
+          pExt: !!cas && ["c_cerca", "c_arco"].includes(md) && e("pExt").checked
         }
       },
       S = function(M) {
         let ve = jt[M.tam],
           ge = Oe => Number.isFinite(Oe);
         if (M.segura === "suporte") return globalThis.SinintSuporte.erro(M.sup) || (M.pPal || M.pPin ? "" : "selecionar ao menos uma peça");
+        if (M.casal) { // SinintCasal: as mesmas conferências, para cada amigurumi
+          let ce = globalThis.SinintCasal.erro({ ...M.casal, modelo: M.modelo });
+          if (ce) return ce;
+          for (let [k, L] of M.casal.lados.entries()) {
+            let me = S({ ...M, ...L, casal: null, tam: k ? M.casal.tam2 : M.tam, pPal: !0 });
+            if (me) return me.replace(/^([^:]+):/, `$1 (${k ? "direita" : "esquerda"}):`).replace(/^(a haste)/, `$1 da ${k ? "direita" : "esquerda"}`)
+          }
+          return !M.pPal && !M.pGar && !M.nHas && !M.pExt ? "selecionar ao menos uma peça" : ""
+        }
         if (M.segura === "garra") {
           let Oe = 224 - (ve.rod === 5 ? 14 : 12);
           if (!ge(M.garraH) || M.garraH < 30 || M.garraH > 212) return "altura da garra: informar de 3 a 21,2 cm";
@@ -29306,6 +29377,12 @@ void main() {
         R.setSize(M, ve, !1), w.aspect = M / ve, w.updateProjectionMatrix()
       },
       ue = function(M, ve) {
+        if (M.casal) { // SinintCasal: o contorno da base para casal, centrado
+          let rc = we.casal(), [cx, cy] = rc.centroSelo, b = rc.contorno.bounds(), k = 44 / Math.max(b.max[0] - cx, cx - b.min[0], b.max[1] - cy, cy - b.min[1]),
+            pth = Z => Z.toPolygons().map(y => "M" + y.map(([x, D]) => ((x - cx) * k).toFixed(2) + "," + (-(D - cy) * k).toFixed(2)).join("L") + "Z").join("");
+          e("seloSvg").innerHTML = `<path d="${pth(rc.contorno)}" style="fill:light-dark(#fff8ec,#3a1820)" stroke="#B3122E" stroke-width="0.9"/>` + (ve.cs ? `<path d="${pth(ve.cs)}" fill="#6E1530" fill-rule="evenodd"/>` : '<text x="0" y="2" text-anchor="middle" font-size="6" fill="#9a7c83" font-family="Nunito">sem selo</text>'), e("seloTipo").textContent = ve.tipo, e("seloAviso").hidden = !ve.aviso, e("seloAviso").textContent = ve.aviso || "";
+          return
+        }
         let ge = we.contorno(M.modelo, M.tam),
           Oe = jt[M.tam].R,
           Se = 44 / Oe,
@@ -29319,6 +29396,13 @@ void main() {
           let yt = document.createElement("li");
           yt.textContent = Se, ge.append(yt)
         };
+        if (M.casal) { // SinintCasal: os cortes de cada amigurumi
+          let rc = ve.casal, L0 = rc.lados[0];
+          Oe(`arame galvanizado liso n\xBA 18 BWG (${String(L0.fioD).replace(".",",")} mm), do tipo usado em articulações.`);
+          rc.lados.forEach((L, k) => Oe(`${k ? "direita" : "esquerda"}: ${M.segura === "central" ? `1 pedaço de ${L.cortes[0]} mm (pino de ${i(M.casal.lados[k].central)} cm acima da base)` : L.cortes[0] === L.cortes[1] ? `2 pedaços de ${L.cortes[0]} mm (pinos de ${i(M.casal.lados[k].pesE)} cm)` : `pé esquerdo ${L.cortes[0]} mm, pé direito ${L.cortes[1]} mm`}.`));
+          Oe(`Furos de ${String(Math.round(L0.prof*10)/10).replace(".",",")} mm de profundidade. Usar cola instantânea.`), M.tampa && Oe("Os furos são impressos fechados. Abrir a cobertura com o arame aquecido ou com uma agulha."), Oe("Lixar a ponta em cone, sem deixá-la afiada.");
+          return
+        }
         Oe(`arame galvanizado liso n\xBA 18 BWG (${String(ve.fioD).replace(".",",")} mm), do tipo usado em articulações.`), M.segura === "central" ? Oe(`1 peda\xE7o de ${ve.cortes[0]} mm (pino de ${i(M.central)} cm acima da base).`) : ve.cortes[0] === ve.cortes[1] ? Oe(`2 peda\xE7os de ${ve.cortes[0]} mm (pinos de ${i(M.pesE)} cm).`) : (Oe(`pé esquerdo: ${ve.cortes[0]} mm.`), Oe(`pé direito: ${ve.cortes[1]} mm.`)), ve.prof < 8 && Oe(`Base fina: o furo tem ${String(Math.round(ve.prof*10)/10).replace(".",",")} mm de profundidade. Usar cola instantânea.`), M.tampa && Oe("Os furos são impressos fechados. Abrir a cobertura com o arame aquecido ou com uma agulha."), Oe("Lixar a ponta em cone, sem deixá-la afiada. Aplicar uma gota de cola instantânea no furo.")
       },
       ze = function() {
@@ -29328,9 +29412,10 @@ void main() {
           let M = z();
           p();
           let ve = S(M);
-          if (r(ve), e("baixar").disabled = !!ve, ["baixarStl", "baixarGar", "baixarHas", "baixarPin"].forEach(k => e(k).disabled = !!ve), ve) return;
-          let ge = we.montar(M, !1),
-            Oe = jt[M.tam],
+          if (r(ve), e("baixar").disabled = !!ve, ["baixarStl", "baixarGar", "baixarHas", "baixarPin", "baixarExt"].forEach(k => e(k).disabled = !!ve), ve) return;
+          let ge = we.montar(M, !1);
+          if (M.casal) return previaCasal(M, ge); // SinintCasal
+          let Oe = jt[M.tam],
             Se = [],
             yt = ge.info.zt + 10,
             pv = vistaPrevia(M.segura), // SinintVista: peça sozinha, como vai para a mesa
@@ -29406,22 +29491,25 @@ void main() {
     try {
       new FontFace("SinintFredoka", o.buffer.slice(0)).load().then(ve => document.fonts.add(ve)).catch(() => {})
     } catch {}
-    e("tamanhos").innerHTML = a.map(M => `<label><input type="radio" name="tam" value="${M}">${M} cm<small>\xD8 ${String(jt[M].R*2/10).replace(".",",")} cm</small></label>`).join(""), e("modelos").innerHTML = zf.map(M => `<label><input type="radio" name="modelo" value="${M.id}">${M.nome}</label>`).join(""), e("tematicos").innerHTML = Of.map(M => `<label><input type="radio" name="modelo" value="${M.id}">${M.nome}</label>`).join("");
-    let l = [...zf, ...Of],
+    e("tamanhos").innerHTML = a.map(M => `<label><input type="radio" name="tam" value="${M}">${M} cm<small>\xD8 ${String(jt[M].R*2/10).replace(".",",")} cm</small></label>`).join(""), e("tamanhos2").innerHTML = a.map(M => `<label><input type="radio" name="tam2" value="${M}">${M} cm<small>\xD8 ${String(jt[M].R*2/10).replace(".",",")} cm</small></label>`).join(""), e("casais").innerHTML = (globalThis.SinintCasal?.MODELOS || []).map(M => `<label><input type="radio" name="modelo" value="${M.id}">${M.nome}</label>`).join(""), /* SinintCasal */  e("fixos").innerHTML = zf.filter(M => M.id === "suporte").map(M => `<label><input type="radio" name="modelo" value="${M.id}">${M.nome}</label>`).join(""), e("modelos").innerHTML = zf.filter(M => M.id !== "suporte").map(M => `<label><input type="radio" name="modelo" value="${M.id}">${M.nome}</label>`).join(""), e("tematicos").innerHTML = Of.map(M => `<label><input type="radio" name="modelo" value="${M.id}">${M.nome}</label>`).join("");
+    let l = [...zf, ...Of, ...(globalThis.SinintCasal?.MODELOS || [])], // SinintCasal
       f = M => document.querySelector(`input[name=${M}]:checked`)?.value,
       seg = () => f("modelo") === "suporte" ? "suporte" : f("segura"), // SinintSuporte
+      abaDe = M => M === "suporte" ? "fixo" : globalThis.SinintCasal?.eh(M) ? "casal" : "padrao", // SinintAbas
+      ultimos = { padrao: "ruby", fixo: "suporte", casal: "c_oval" },
       h = (M, ve) => {
         let ge = document.querySelector(`input[name=${M}][value="${ve}"]`);
         ge && !ge.disabled && (ge.checked = !0)
       },
       b = "sinint-gerador-v2",
-      P = ["garraH", "hasteH", "pesc", "central", "vao", "pesE", "pesD", "nome", "ano", "pHas", "supVao", "supDist", "supPata", "supCorpo"],
-      g = ["link", "linkPes", "pPal", "pGar", "pPin", "tampa"],
+      P = ["garraH", "hasteH", "pesc", "central", "vao", "pesE", "pesD", "nome", "ano", "pHas", "supVao", "supDist", "supPata", "supCorpo", "garraH2", "hasteH2", "pesc2", "central2", "vao2", "pesE2", "pesD2", "dist", "nomes", "data", "arcoAlt"],
+      g = ["link", "linkPes", "pPal", "pGar", "pPin", "tampa", "postes", "pExt"],
       E = null;
     try {
       E = JSON.parse(localStorage.getItem(b) || "null")
     } catch {}
-    h("tam", E && jt[E.tam] ? E.tam : "17\u201320"), h("modelo", E && l.some(M => M.id === E.modelo) ? E.modelo : "ruby"), u(f("tam")), E && (P.forEach(M => {
+    E && E.ultimos && Object.keys(ultimos).forEach(M => { let ve = E.ultimos[M]; typeof ve == "string" && l.some(ge => ge.id === ve) && abaDe(ve) === M && (ultimos[M] = ve) }); // SinintAbas
+    h("tam", E && jt[E.tam] ? E.tam : "17\u201320"), h("tam2", E && jt[E.tam2] ? E.tam2 : "12"), h("modelo", E && l.some(M => M.id === E.modelo) ? E.modelo : "ruby"), u(f("tam")), u(f("tam2"), "2"), uc(), E && (P.forEach(M => {
       typeof E[M] == "string" && E[M] !== "" && (e(M).value = E[M])
     }), g.forEach(M => {
       typeof E[M] == "boolean" && (e(M).checked = E[M])
@@ -29459,13 +29547,62 @@ void main() {
       J = new Ur;
     H && H.add(J);
     var vistaSel = "tudo"; // SinintVista
-    function temVista(sg, v) { return ["tudo", "palanque", ...(sg === "garra" ? ["garra", "haste"] : sg === "suporte" ? ["pinos"] : [])].includes(v) }
+    // SinintCasal: prévia da base para casal (montada ou uma peça só), com os avisos e os erros da montagem
+    function previaCasal(M, ge) {
+      let rc = ge.info.casal, pv = vistaPrevia(M.segura), Se = [], gar = M.segura === "garra", tams = [M.tam, M.casal.tam2], mm = v => String(Math.round(v * 10) / 10).replace(".", ",");
+      e("casalAviso").hidden = !rc.avisos.length, e("casalAviso").textContent = rc.avisos.join(" ");
+      rc.erros.length && (r(rc.erros[0]), ["baixar", "baixarStl", "baixarGar", "baixarHas", "baixarPin", "baixarExt"].forEach(k => e(k).disabled = !0));
+      gar && globalThis.SinintPinca.mostrar();
+      let linhas = [];
+      if (pv !== "tudo") {
+        let pc = pecaSo(pv, M, ge), bb = pc.boundingBox(), pt = pc.translate([-(bb.min[0] + bb.max[0]) / 2, -(bb.min[1] + bb.max[1]) / 2, -bb.min[2]]), pd = bb.max.map((v, k) => v - bb.min[k]);
+        Se.push([ie(pt), B.ruby]), $(Se);
+        let rr = Math.hypot(...pd) / 2, ck = "v:" + pv + ":" + Math.round(rr);
+        if (w && ck !== fe) { fe = ck; let dd = rr * 4.3 + 4; T.target.set(0, 0, pd[2] / 2), w.position.set(dd * .6, -dd * .7, pd[2] / 2 + dd * .38), w.far = dd * 8, w.updateProjectionMatrix() }
+        linhas.push([{ palanque: "base", garra: "garras", haste: "hastes", extra: e("vistaExtra").textContent }[pv], pd.map(mm).join(" × ") + " mm"])
+      } else {
+        let alto = rc.t;
+        Se.push([ie(ge.m), B.ruby]);
+        for (let x of rc.extras) Se.push([ie(x.montada), B.ruby]), alto = Math.max(alto, x.montada.boundingBox().max[2]);
+        rc.lados.forEach((L, k) => {
+          let ld = M.casal.lados[k];
+          if (gar) {
+            let off = L.estaca ? L.estaca.off : L.haste.off;
+            L.haste && Se.push([ie(we.hasteEmPe(tams[k], L.haste.zt - L.haste.prof, L.haste.L, L.haste.off).rotate([0, 0, 180]).translate([L.x, 0, 0])), B.ruby]);
+            let G = we.garraLado(tams[k], ld.pescD, off, k);
+            G = G.rotate([0, 0, 180]).translate([L.x, 0, rc.t + ld.garraH - G.boundingBox().max[2] / 2]), Se.push([ie(G), B.ruby]), alto = Math.max(alto, rc.t + ld.hasteH)
+          } else L.pts.forEach(([x, y], n) => {
+            let h = L.alts[n], I = new ja(L.fioD / 2, L.fioD / 2, h, 16);
+            I.rotateX(Math.PI / 2), I.translate(x, y, rc.t + h / 2), Se.push([I, B.aco]), alto = Math.max(alto, rc.t + h)
+          })
+        });
+        $(Se), Q(Math.max(rc.info.base.W, rc.info.base.D) / 2.2, alto);
+        linhas.push(["base", `${mm(rc.info.base.W)} × ${mm(rc.info.base.D)} mm \xB7 ${mm(rc.t)} mm`]);
+        gar ? linhas.push([rc.lados[0].haste ? "hastes inteiras" : "estacas", rc.lados[0].haste ? rc.lados.map(L => i(L.haste.L)).join(" e ") + " cm" : rc.lados.map(L => i(L.estaca.topo - rc.t)).join(" e ") + " cm acima da base"]) : linhas.push(["arame", rc.lados.map(L => L.cortes.join(" e ")).join(" · ") + " mm"])
+      }
+      ge.m.delete?.(), ue(M, we.selo(M)), be(M, ge.info), e("dims").innerHTML = "";
+      for (let [x, D] of linhas) { let N = document.createElement("div"), X = document.createElement("b"); N.append(x + ": "), X.textContent = D, N.append(X), e("dims").append(N) }
+    }
+    function casalVista() { let md = f("modelo"); return globalThis.SinintCasal?.eh(md) ? { cerca: md === "c_cerca", extra: md === "c_cerca" || md === "c_arco" } : null } // SinintCasal
+    function temVista(sg, v) { let cv = casalVista(); return ["tudo", "palanque", ...(sg === "garra" ? ["garra", ...(cv && cv.cerca ? [] : ["haste"])] : sg === "suporte" ? ["pinos"] : []), ...(cv && cv.extra ? ["extra"] : [])].includes(v) }
     function vistaPrevia(sg) { return temVista(sg, vistaSel) ? vistaSel : "tudo" }
-    function pecaSo(q, M, ge) { return q === "pinos" ? globalThis.SinintSuporte.pinos(M.sup) : q === "palanque" ? ge.m : q === "garra" ? we.garra(M.tam, M.pescD, ge.info.off) : we.haste(M.tam, ge.info.L) }
+    // SinintCasal: as peças dos dois amigurumis lado a lado (garras, hastes, cerca ou colunas e arco)
+    function ladoALado(lista) {
+      let x = 0, out = [];
+      for (let m of lista) { let b = m.boundingBox(); out.push(m.translate([x - b.min[0], -b.min[1], -b.min[2]])), x += b.max[0] - b.min[0] + 5 }
+      return out.length === 1 ? out[0] : Ie.Manifold.compose(out)
+    }
+    function pecasCasal(q, M, ge) {
+      let rc = ge.info.casal, tams = [M.tam, M.casal.tam2];
+      return q === "garra" ? rc.lados.map((L, k) => we.garraLado(tams[k], M.casal.lados[k].pescD, L.estaca ? L.estaca.off : L.haste.off, k)) : q === "haste" ? rc.lados.map((L, k) => we.haste(tams[k], L.haste.L)) : q === "extra" ? rc.extras.map(x => x.impressa) : []
+    }
+    function pecaSo(q, M, ge) { if (M.casal && q !== "palanque") return ladoALado(pecasCasal(q, M, ge)); return q === "pinos" ? globalThis.SinintSuporte.pinos(M.sup) : q === "palanque" ? ge.m : q === "garra" ? we.garra(M.tam, M.pescD, ge.info.off) : we.haste(M.tam, ge.info.L) }
     function marcarVistas() {
       let sg = seg(), v = vistaPrevia(sg);
       for (let x of document.querySelectorAll("input[name=vista]")) x.closest("label").hidden = !temVista(sg, x.value), x.checked = x.value === v;
-      e("stlGarra").hidden = sg !== "garra", e("baixarPin").hidden = sg !== "suporte"
+      e("stlGarra").hidden = sg !== "garra", e("baixarPin").hidden = sg !== "suporte";
+      let cv = casalVista(), nx = cv && cv.cerca ? "cerca" : "colunas e arco"; // SinintCasal
+      e("baixarHas").hidden = !!(cv && cv.cerca), e("baixarExt").hidden = !(cv && cv.extra), e("baixarExt").textContent = nx, e("vistaExtra").textContent = nx
     }
     for (let x of document.querySelectorAll("input[name=vista]")) x.addEventListener("change", () => { vistaSel = x.value, fe = "", marcarVistas(), ze() });
     let j = "sinint-gerador-cor";
@@ -29492,15 +29629,16 @@ void main() {
         }), Ie.setup(), we = pp(Ie, {
           fredoka: ff.parse(o.buffer.slice(0)),
           nunito: ff.parse(c.buffer.slice(0))
-        }), R ? e("load").hidden = !0 : e("load").textContent = "A prévia 3D não está disponível neste dispositivo. O gerador funciona normalmente.", e("baixar").disabled = !1, ["baixarStl", "baixarGar", "baixarHas", "baixarPin"].forEach(k => e(k).disabled = !1), ze()
+        }), R ? e("load").hidden = !0 : e("load").textContent = "A prévia 3D não está disponível neste dispositivo. O gerador funciona normalmente.", e("baixar").disabled = !1, ["baixarStl", "baixarGar", "baixarHas", "baixarPin", "baixarExt"].forEach(k => e(k).disabled = !1), ze()
       } catch (M) {
         console.error(M), e("load").textContent = "Não foi possível carregar o gerador. Recarregar a página."
       }
     }
     let Ne = 0;
     globalThis.SinintPinca && (globalThis.SinintPinca.onUpdate = () => ze());
+    for (let M of document.querySelectorAll("input[name=aba]")) M.addEventListener("change", () => { h("modelo", ultimos[M.value]), fe = "" }); // SinintAbas: volta ao último modelo usado na aba
     e("ficha").addEventListener("input", ze), e("ficha").addEventListener("change", M => {
-      M.target.name === "tam" && (u(f("tam")), fe = ""), ze()
+      M.target.name === "tam" && (u(f("tam")), fe = ""), M.target.name === "tam2" && (u(f("tam2"), "2"), fe = ""), (M.target.name === "tam" || M.target.name === "tam2") && uc(), M.target.name === "modelo" && (fe = ""), ze() // SinintCasal
     });
     let mmv = v => String(Math.round(v * 10) / 10).replace(".", ",");
     let We = M => M.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
@@ -29509,7 +29647,7 @@ void main() {
           ve = new Uint8Array(5);
         return crypto.getRandomValues(ve), [...ve].map(ge => M[ge % M.length]).join("")
       },
-      ct = M => "sinint-" + [M.selo.modo === "peca" && M.selo.nome ? We(M.selo.nome) : "", ...(M.segura === "suporte" ? ["suporte-3-pinos"] : [We(M.tam) + "cm", M.modelo.replace(/^t_/, "")]), M.segura === "suporte" ? "" : M.segura === "garra" ? "garra" : M.segura === "central" ? "pino-central" : "pinos-pes"].filter(Boolean).join("-"),
+      ct = M => M.casal ? "sinint-" + [M.selo.modo === "peca" && M.selo.nome ? We(M.selo.nome) : "", "casal", M.modelo.replace(/^c_/, ""), We(M.tam) + "cm", We(M.casal.tam2) + "cm", M.segura === "garra" ? "garra" : M.segura === "central" ? "pino-central" : "pinos-pes"].filter(Boolean).join("-") : "sinint-" + [M.selo.modo === "peca" && M.selo.nome ? We(M.selo.nome) : "", ...(M.segura === "suporte" ? ["suporte-3-pinos"] : [We(M.tam) + "cm", M.modelo.replace(/^t_/, "")]), M.segura === "suporte" ? "" : M.segura === "garra" ? "garra" : M.segura === "central" ? "pino-central" : "pinos-pes"].filter(Boolean).join("-"),
       Tt = M => wf({
         "[Content_Types].xml": Di(gp),
         _rels: {
@@ -29542,6 +29680,32 @@ void main() {
         Se = document.createElement("a");
       Se.href = Oe, Se.download = M, document.body.append(Se), Se.click(), Se.remove(), setTimeout(() => URL.revokeObjectURL(Oe), 3e4)
     }
+    // SinintCasal: .zip do suporte para casal: um .3mf por mesa, um .stl de cada peça e o LEIA-ME
+    async function zipCasal(M, ge) {
+      let rc = ge.info.casal, C = globalThis.SinintCasal, Pn = globalThis.SinintPinca, nome = ct(M), cod = at(), x = {}, D = {}, itens = [], gar = M.segura === "garra", cerca = M.modelo === "c_cerca", LD = C.LADO, tams = [M.tam, M.casal.tam2], md = l.find(W => W.id === M.modelo);
+      if (rc.erros.length) throw new Error(rc.erros[0]);
+      M.pPal && (itens.push({ nome: "base-" + cod, m: ge.m }), D[`base-${cod}.stl`] = qs(ge.m));
+      gar && M.pGar && pecasCasal("garra", M, ge).forEach((G, k) => { itens.push({ nome: "garra-" + LD[k], m: G }), D[`garra-${LD[k]}.stl`] = qs(G) });
+      gar && M.nHas && pecasCasal("haste", M, ge).forEach((H, k) => { D[`haste-${LD[k]}.stl`] = qs(H); for (let n = 0; n < M.nHas; n++) itens.push({ nome: `haste-${LD[k]}-${n+1}`, m: H }) });
+      M.pExt && rc.extras.forEach(X => { itens.push({ nome: X.id, m: X.impressa }), D[(X.grupo || X.id) + ".stl"] || (D[(X.grupo || X.id) + ".stl"] = qs(X.impressa)) });
+      let mesas = C.arrumar(itens), arqs = [];
+      mesas.forEach((ms, k) => { let a = mesas.length === 1 ? nome + ".3mf" : `${nome}-mesa-${k+1}.3mf`; x[a] = [Tt(ms.pecas.map(q => ({ name: q.nome, manifold: q.m }))), { level: 0 }], arqs.push(`${a}: ${ms.pecas.map(q => q.nome).join(", ")}${ms.diagonal ? " (na diagonal da mesa)" : ""}.`) });
+      let re = ["Sinint amigurumis \xB7 suporte para casal", `${md.nome} \xB7 amigurumis de ${tams[0]} cm (esquerda) e ${tams[1]} cm (direita), vistos de frente \xB7 ${mmv(M.casal.dist)} mm entre os centros \xB7 base de ${mmv(rc.info.base.W)} \xD7 ${mmv(rc.info.base.D)} mm`, `selo: ${ge.selo.tipo}${M.selo.modo==="peca"&&ge.selo.cs?" ("+M.selo.nome.toUpperCase()+" "+M.selo.ano+")":""}`];
+      (M.casal.nomes || M.casal.data) && re.push(`gravado na frente da base: ${[M.casal.nomes, M.casal.data].filter(Boolean).join(" \xB7 ")}`);
+      re.push(`código desta configuração: ${cod}`, "");
+      rc.lados.forEach((L, k) => {
+        let ld = M.casal.lados[k], Lado = k ? "Direita" : "Esquerda";
+        gar ? (re.push(`${Lado}: garra a ${i(ld.garraH)} cm do topo \xB7 pesco\xE7o \xD8 ${ld.pescD} mm \xB7 ${L.haste ? `haste ${i(ld.hasteH)} cm acima do topo (haste inteira ${i(L.haste.L)} cm, em T)` : `estaca da cerca até ${i(ld.hasteH)} cm acima do topo`}`), re.push(...Pn.textoLeiaMe(k, "Garra da " + LD[k]))) : re.push(`${Lado}: arame galvanizado liso n\xBA 18 BWG (${String(L.fioD).replace(".",",")} mm). Cortes: ${L.cortes.map(W=>W+" mm").join(" e ")}. Furo de ${String(Math.round(L.prof*10)/10).replace(".",",")} mm de profundidade. Fixar com cola instantânea. Lixar a ponta, sem deixá-la afiada.`)
+      });
+      M.tampa && (!gar || !cerca) && re.push(gar ? "Os furos das hastes são impressos com uma cobertura de 0,24 mm, que evita marcas de ironing. Abrir com estilete." : "Os furos dos pinos são impressos com uma cobertura de 0,24 mm. Abrir com o arame aquecido ou com uma agulha.");
+      cerca && re.push(gar ? "Montagem: encaixar a cerca no rasgo do ressalto, com a aba do T das estacas virada para os amigurumis. A garra de cada amigurumi entra pela ponta da estaca e desce até a altura do pescoço." : "Montagem: encaixar a cerca no rasgo do ressalto.");
+      M.modelo === "c_arco" && re.push("Montagem: encaixar as colunas nos rasgos da base e o arco nas espigas das colunas. Se ficar folgado, usar uma gota de cola.");
+      re.push("", "Mesas:", ...arqs, "", 'Abrir o .3mf no Bambu Studio e selecionar "Carregar apenas geometria".', "Base: 0,12 mm, 2 paredes, giroide 15%, topo Linha monot\xF4nica, 15 a 20 camadas de topo, linha do topo 0,35, p\xE9 de elefante 0,", "  uma parede na 1\xAA camada, pontes espessas ligado, costura Atr\xE1s.", "  Ironing: Retil\xEDneo, 50 mm/s, fluxo 18%, espa\xE7amento 0,15, recuo 0,21; ventilador do ironing 0.", ...(gar || M.pExt ? [`${[gar && "garras", gar && !cerca && "hastes", M.pExt && (cerca ? "cerca" : "colunas e arco")].filter(Boolean).join(", ").replace(/^./, W => W.toUpperCase()).replace(/, ([^,]+)$/, " e $1")}: ${!gar && cerca ? "deitada" : "deitados"}, 100% (padr\xE3o normal), sem brim, sem ironing.${gar && !cerca ? " Cortar as abas redondas da haste após a impressão." : ""}`] : []), "GTMax3D PLA Speed+: bico 205 \xB0C, mesa 60 \xB0C, filamento seco.", "");
+      re.push("Ainda não testado:", ...(cerca ? ["- a folga do rasgo da cerca (0,2 mm de cada lado);"] : []), ...(cerca && gar ? ["- a firmeza da cerca de 2,4 mm segurando as garras;"] : []), ...(M.modelo === "c_arco" ? ["- a folga dos rasgos das colunas e das espigas do arco (0,2 mm de cada lado);"] : []), "- a base para casal ainda não foi impressa. Imprimir antes um teste de um trecho com os encaixes.", ...(rc.lados.some((L, k) => jt[tams[k]].rod === 5) && gar ? ["- a haste em T e a garra maiores (25 e 30 cm)."] : []), "", "Suporte para exposição. Os pinos, as estacas e as hastes finas podem quebrar e virar peças pequenas: não usar em brinquedos para crianças menores de 3 anos.");
+      x["LEIA-ME.txt"] = Di(re.join(`\r\n`)), x["stl-separados"] = Object.fromEntries(Object.entries(D).map(([W, le]) => [W, [le, { level: 6 }]])), r("compactando os arquivos…"), await new Promise(W => setTimeout(W, 20));
+      let ae = wf(x);
+      r("confirmar o download no navegador"), await Mt(nome + ".zip", ae), r("arquivo baixado: " + nome + ".zip")
+    }
     e("ficha").addEventListener("submit", async M => {
       M.preventDefault();
       let ve = z(),
@@ -29553,8 +29717,9 @@ void main() {
       e("baixar").disabled = !0, r("gerando as peças…"), await new Promise(Oe => setTimeout(Oe, 40));
       try {
         let Oe = jt[ve.tam],
-          Se = await (async () => { let s = we.montar(ve, !0); if (globalThis.SinintPinca?.pendente) { r("calculando a mola da garra…"); await globalThis.SinintPinca.pronto(); s = we.montar(ve, !0) } return s })(),
-          yt = l.find(W => W.id === ve.modelo),
+          Se = await (async () => { let s = we.montar(ve, !0); if (globalThis.SinintPinca?.pendente) { r("calculando a mola da garra…"); await globalThis.SinintPinca.pronto(); s = we.montar(ve, !0) } return s })();
+        if (ve.casal) { await zipCasal(ve, Se); return } // SinintCasal
+        let yt = l.find(W => W.id === ve.modelo),
           Ze = ct(ve),
           y = at(),
           x = {},
@@ -29613,7 +29778,7 @@ void main() {
       } finally {
         e("baixar").disabled = !!S(z())
       }
-    }), [["baixarStl", "palanque"], ["baixarGar", "garra"], ["baixarHas", "haste"], ["baixarPin", "pinos"]].forEach(([id, q]) => e(id).addEventListener("click", async () => { // SinintVista: um .stl por peça
+    }), [["baixarStl", "palanque"], ["baixarGar", "garra"], ["baixarHas", "haste"], ["baixarPin", "pinos"], ["baixarExt", "extra"]].forEach(([id, q]) => e(id).addEventListener("click", async () => { // SinintVista: um .stl por peça
       let M = z(),
         ve = S(M);
       if (ve) {
@@ -29625,7 +29790,8 @@ void main() {
       try {
         let ge = await (async () => { let s = we.montar(M, !0); if (globalThis.SinintPinca?.pendente) { r("calculando a mola da garra…"); await globalThis.SinintPinca.pronto(); s = we.montar(M, !0) } return s })(),
           pc = pecaSo(q, M, ge),
-          Oe = q === "palanque" ? `${ct(M)}-${at()}.stl` : `${ct(M).replace(/-garra$/, "")}-${q}.stl`;
+          Oe = q === "palanque" ? `${ct(M)}-${at()}.stl` : `${ct(M).replace(/-garra$/, "")}-${q === "extra" ? We(e("baixarExt").textContent) : M.casal ? q + "s" : q}.stl`;
+        if (M.casal && ge.info.casal.erros.length) throw new Error(ge.info.casal.erros[0]); // SinintCasal
         r("confirmar o download no navegador"), await Mt(Oe, qs(pc), "model/stl"), r("arquivo baixado: " + Oe)
       } catch (ge) {
         console.error(ge);
