@@ -62,6 +62,7 @@
       <form class="pl-ficha" id="ficha" autocomplete="off">
         <div class="mg-segmento pl-abas" role="radiogroup" aria-label="tipo de suporte">
           <label><input type="radio" name="aba" value="padrao" checked><span>suportes padrão</span></label>
+          <label><input type="radio" name="aba" value="tematico"><span>temáticos</span></label>
           <label><input type="radio" name="aba" value="fixo"><span>modelo fixo</span></label>
           <label><input type="radio" name="aba" value="casal"><span>suportes de casal</span></label>
         </div>
@@ -73,11 +74,14 @@
             <p class="pl-sub pl-sub-tam">amigurumi da direita</p>
             <div class="chips" id="tamanhos2" role="radiogroup" aria-label="altura do amigurumi da direita"></div>
           </div>
+          <div class="row" id="rowLarg" style="margin-top:12px"><label for="larg">largura do amigurumi<small>na parte mais larga (opcional); a base só aumenta</small></label><div class="unit"><input id="larg" type="number" inputmode="decimal" step="0.5" min="1" aria-describedby="largInfo"><span>cm</span></div></div>
+          <p class="pl-dica" id="largInfo" aria-live="polite" style="margin-top:6px"></p>
         </fieldset>
         <fieldset id="fsModelos"><legend>modelo da base</legend><div class="chips" id="modelos" role="radiogroup" aria-label="modelo da base"></div></fieldset>
         <fieldset id="fsFixos" hidden><legend>modelo <small>(ajustáveis: a altura e a posição dos pinos)</small></legend><div class="chips" id="fixos" role="radiogroup" aria-label="modelo fixo"></div></fieldset>
-        <fieldset id="fsTematicos"><legend>modelos temáticos <small>(impressão sem suportes)</small></legend>
+        <fieldset id="fsTematicos" hidden><legend>modelos temáticos <small>(impressão sem suportes)</small></legend>
           <div class="chips" id="tematicos" role="radiogroup" aria-label="modelos temáticos"></div>
+          <div class="row" id="opEsp" hidden style="margin-top:12px"><label for="esp">espessura da madeira<small>do fundo ao tampo</small></label><div class="unit"><input id="esp" type="number" inputmode="decimal" step="1" min="4" max="30" value="12"><span>mm</span></div></div>
           <p class="pl-dica warn" id="avisoTema" hidden>neste tamanho, os detalhes finos podem não aparecer na impressão</p>
         </fieldset>
         <fieldset id="fsCasais" hidden><legend>modelo da base <small>(dois amigurumis na mesma base)</small></legend>

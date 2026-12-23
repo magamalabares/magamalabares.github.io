@@ -29,7 +29,15 @@ testes/                 testes no Node (a página não usa)
 
 As marcadas com `SinintSuporte` ligam o suporte 3 pinos. As marcadas com `SinintCasal` ligam os suportes para casal.
 
-A ficha tem três abas (`SinintAbas`): **suportes padrão** (os modelos de base e os temáticos, um amigurumi), **modelo fixo** (a base com 3 pinos, em que só a posição e a altura dos pinos mudam) e **suportes de casal**. A aba segue o modelo escolhido; ao trocar de aba, volta o último modelo usado nela (guardado no navegador).
+A ficha tem quatro abas (`SinintAbas`): **suportes padrão** (os modelos de base, um amigurumi), **temáticos** (um amigurumi), **modelo fixo** (a base com 3 pinos, em que só a posição e a altura dos pinos mudam) e **suportes de casal**. A aba segue o modelo escolhido; ao trocar de aba, volta o último modelo usado nela (guardado no navegador).
+
+## Aba de temáticos, largura do amigurumi e espessura
+
+- Busque por `SinintLargura` no `app.js`. A base só aumenta: `aplicarLargura` troca `R`, `off` e `pleats` da tabela `jt` (os valores de fábrica ficam em `jt0`), e furo, pé, mola, selo e validações seguem daí. Os temáticos crescem por igual nas três medidas, então nenhum detalhe fica menor e nenhum balanço piora.
+- Para um temático novo: `util` é a maior largura de amigurumi que cabe em cima e `caixa` é largura × profundidade, em mm, no desenho de Ø 6 cm.
+- O limite é a base caber na mesa (`MESA_BASE`, 170 mm). A largura só vale na aba temáticos; os suportes padrão usam sempre os valores de fábrica.
+- `SinintEspessura`: temáticos com `estica: [baixo, cima]` têm espessura ajustável (mm). Só o miolo da altura estica; a borda e os sulcos do tampo ficam iguais.
+- Temáticos de 22/12/2026 feitos para uma cor e bico de 0,4 mm. Fonte das malhas em Python, fora do site.
 
 ## Suportes para casal
 
