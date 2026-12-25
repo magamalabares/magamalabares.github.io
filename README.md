@@ -16,7 +16,7 @@ O site é um catálogo de sementes: cada ferramenta é uma variedade numerada, c
 | | **Peças para amigurumi** | | | |
 | 3 | folha de olhos para amigurumi | Monta folhas A4 com olhos de 6 a 14 mm para impressão em papel, em tamanho real | PDF, PNG, JPEG | [abrir](olhinhos/) |
 | 4 | gerador de suportes | Gera base, haste e garra, ou um suporte de 3 pinos para bichos de quatro patas | 3MF, STL | [abrir](palanques/) |
-| 5 | gerador de rostos | Gera olhos, bocas e focinhos para impressão 3D, com um STL por cor | .zip com STL | [abrir](carinhas/) |
+| 5 | gerador de rostos | Gera olhos, bocas e focinhos para impressão 3D, com um STL por cor, em mesas de rosto completo, só de olhos ou só de focinhos | .zip com STL | [abrir](carinhas/) |
 | 6 | gerador de cílios | Gera cílios com furo para a haste do olho de segurança, em 6 modelos | .zip com STL | [abrir](cilios/) |
 | 11 | gerador de escudos | Gera um escudo em relevo a partir de um SVG, com as pausas de troca de filamento marcadas, para a A1 mini com bico de 0,4 mm | 3MF, STL | [abrir](escudos/) |
 | 12 | gerador de óculos | Gera óculos planos em 4 modelos (redonda, gatinho, retangular e panto), com hastes encaixadas ou para colar | .zip com 3MF e STL | [abrir](oculos/) |

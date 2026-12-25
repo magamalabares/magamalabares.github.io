@@ -36,6 +36,15 @@
 
       <!-- ===================== FICHA ===================== -->
       <form class="ca-ficha" id="ficha" autocomplete="off" novalidate>
+        <fieldset><legend>peças na mesa</legend>
+          <div class="mg-segmento" role="radiogroup" aria-label="peças na mesa">
+            <label><input type="radio" name="modo" value="rosto" checked><span>rosto completo</span></label>
+            <label><input type="radio" name="modo" value="olhos"><span>só olhos</span></label>
+            <label><input type="radio" name="modo" value="focinhos"><span>só focinhos</span></label>
+          </div>
+          <p class="ca-linha" id="avisoModo" hidden>O tamanho continua sendo a largura do rosto completo. A medida de cada peça aparece abaixo da mesa. As sobrancelhas e os brilhos acompanham os olhos; a boca e a língua acompanham o focinho.</p>
+        </fieldset>
+
         <fieldset><legend>rostos <small>(um ou mais)</small></legend>
           <div class="ca-carinhas" id="carinhas"></div>
         </fieldset>
@@ -47,6 +56,13 @@
             <button class="mg-botao-sec mg-mini-botao" id="addTam" type="button">adicionar tamanho</button>
           </div>
           <p class="ca-linha warn" id="avisoTam" hidden></p>
+        </fieldset>
+
+        <fieldset><legend>cópias <small>(de cada rosto e tamanho)</small></legend>
+          <div class="ca-novo">
+            <div class="unit"><input id="copias" type="number" inputmode="numeric" step="1" min="1" value="1" aria-label="número de cópias"><span>×</span></div>
+            <button class="mg-botao-sec mg-mini-botao" id="encher" type="button">encher a mesa</button>
+          </div>
         </fieldset>
 
         <fieldset><legend>altura da camada</legend>

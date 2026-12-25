@@ -25,8 +25,12 @@
 .ca-cota-txt { fill: var(--mg-destaque); font-family: var(--mg-fonte-mono); font-size: 4.6px; }
 .ca-mesa-txt { fill: var(--mg-suave); font-family: var(--mg-fonte-mono); font-size: 4.4px; }
 .ca-lista { margin: 0; padding: 0; list-style: none; border-top: 2px dashed var(--mg-borda); }
-.ca-lista li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 14px; }
-.ca-lista li > :last-child { font-family: var(--mg-fonte-mono); font-size: 13px; color: var(--mg-suave); white-space: nowrap; }
+.ca-lista-titulo { margin: 0; font-size: 14px; font-weight: 800; }
+.ca-lista-titulo small { font-weight: 400; font-size: 13px; color: var(--mg-suave); }
+.ca-lista > li { padding: 8px 0 4px; font-size: 14px; }
+.ca-lista ul { margin: 0; padding: 0; list-style: none; }
+.ca-lista ul li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 14px; }
+.ca-lista ul li > :last-child { font-family: var(--mg-fonte-mono); font-size: 13px; color: var(--mg-suave); white-space: nowrap; }
 
 /* ---------- Ficha ---------- */
 .ca-ficha { display: flex; flex-direction: column; gap: 24px; min-width: 0; }

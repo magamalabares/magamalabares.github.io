@@ -225,6 +225,53 @@ const perto = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a
     for (const [cor, { solido }] of Object.entries(tudo)) { perto(soma[cor], solido.volume(), 1e-3, `${cor}: soma das partes`); solido.delete(); }
   });
 
+  caso("medidas separadas: olho, boca e focinho batem com o STL", () => {
+    for (const c of json.carinhas) for (const peca of c.pecas) {
+      const largura = c.largura_base_mm * 1.3;
+      const [m] = G.medidas(c, largura, [peca]);
+      const solido = G.gerarCarinha(M, c, largura, 0.2, p => p === peca)[peca.cor];
+      const { min, max } = solido.boundingBox();
+      perto(m.l, max[0] - min[0], 0.05, `${c.id} · ${peca.peca}: largura`); perto(m.a, max[1] - min[1], 0.05, `${c.id} · ${peca.peca}: altura`);
+      solido.delete();
+    }
+    for (const c of json.carinhas) assert.strictEqual(G.medidas(c, 60).reduce((n, m) => n + m.qtd, 0), c.pecas.length, `${c.id}: todas as peças`);
+    assert.deepStrictEqual(G.medidas(coelho, 30).map(m => [m.nome, m.qtd]), [["olho", 2], ["boca", 1], ["língua", 1]]);
+  });
+
+  caso("mesas só de olhos e só de focinhos: peças certas, sem sobreposição, com cópias", () => {
+    const unicos = json.carinhas.map(c => ({ carinha: c, largura: Math.max(30, G.minimoMostrado(c)) }));
+    for (const modo of ["olhos", "focinhos"]) {
+      const r = G.gerarMesas(M, G.repetir(unicos, 2), 0.2, undefined, modo);
+      let pecas = 0;
+      for (const [cor, { solido, mesa }] of Object.entries(r)) {
+        assert.ok(mesa.cabe, `${modo}-${cor} devia caber`);
+        const n = mesa.blocos.reduce((k, b) => k + b.pecas, 0), partes = solido.decompose();
+        assert.strictEqual(partes.length, n, `${modo}-${cor}: peças soltas`);
+        partes.forEach(p => p.delete());
+        const bb = solido.boundingBox();
+        perto(bb.max[0] - bb.min[0], mesa.largura, 0.05, `${modo}-${cor}: largura ocupada`);
+        perto(bb.max[1] - bb.min[1], mesa.altura, 0.05, `${modo}-${cor}: altura ocupada`);
+        for (const b of mesa.blocos) for (const p of b.lista) assert.ok(G.MODOS[modo].includes(G.parteDe(p)), `${p.peca} na mesa de ${modo}`);
+        for (const g of G.resumo(mesa)) assert.strictEqual(g.copias, 2, `${modo}-${cor} · ${g.carinha.id}: cópias`);
+        pecas += n;
+        solido.delete();
+      }
+      assert.strictEqual(pecas, 2 * json.carinhas.reduce((k, c) => k + G.pecasDoModo(c, modo).length, 0), `${modo}: total de peças`);
+    }
+  });
+
+  caso("encher a mesa: cabe com n cópias e não com n + 1", () => {
+    const p = [{ carinha: coelho, largura: 25 }];
+    const cabe = (n, modo) => Object.values(G.mesas(G.repetir(p, n), 0.2, modo)).every(m => m.cabe);
+    const ns = ["rosto", "olhos", "focinhos"].map(modo => {
+      const n = G.copiasQueCabem(p, 0.2, modo, 1000);
+      assert.ok(n > 0 && cabe(n, modo) && !cabe(n + 1, modo), `${modo}: ${n}`);
+      return `${modo} ${n}`;
+    });
+    assert.strictEqual(G.copiasQueCabem([{ carinha: coelho, largura: 400 }], 0.2, "rosto", 100), 0);
+    return ns.join(" · ");
+  });
+
   caso(".zip com CRC certo", () => {
     assert.strictEqual(G.crc32(new TextEncoder().encode("123456789")), 0xcbf43926);
     const z = G.zip([{ nome: "LEIA-ME.txt", dados: "olá" }]);

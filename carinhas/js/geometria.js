@@ -38,13 +38,24 @@
     peca.encaixe ? (/^brilho/i.test(peca.peca) ? "brilhos" : "lingua")
     : /^(olho|sobrancelha)/i.test(peca.peca) ? "olhos" : "boca";
 
+  // Modos da mesa: rosto completo, só olhos (com sobrancelhas e brilhos) ou só focinhos (com boca e língua).
+  const MODOS = { rosto: Object.keys(PARTES), olhos: ["olhos", "brilhos"], focinhos: ["boca", "lingua"] };
+  const pecasDoModo = (c, modo) => c.pecas.filter(p => MODOS[modo].includes(parteDe(p)));
+  // No rosto completo as peças ficam na posição do desenho. Nos outros modos cada lado do rosto vira
+  // um grupo solto, para a mesa não guardar o vão entre os olhos.
+  const ladoDe = peca => (/esquerd/i.test(peca.peca) ? "esquerdo" : /direit/i.test(peca.peca) ? "direito" : "meio");
+  function gruposDe(c, modo) {
+    const pecas = pecasDoModo(c, modo);
+    if (modo === "rosto") return [pecas];
+    return ["esquerdo", "direito", "meio"].map(l => pecas.filter(p => ladoDe(p) === l)).filter(g => g.length);
+  }
+
   // Caixa de uma carinha numa cor, nas coordenadas do desenho.
   // Peça com encaixe é o vão recuado pela folga: a caixa do vão encolhe a folga de cada lado.
-  function caixa(c, largura, cor) {
-    const s = escalaDe(c, largura);
+  const caixa = (c, largura, cor) => caixaPecas(c.pecas.filter(p => p.cor === cor), escalaDe(c, largura));
+  function caixaPecas(pecas, s) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const peca of c.pecas) {
-      if (peca.cor !== cor) continue;
+    for (const peca of pecas) {
       const recuo = peca.encaixe ? (peca.encaixe.folga_mm ?? FOLGA_PADRAO_MM) : 0;
       const contorno = peca.encaixe ? aneis(peca.encaixe.poligonos, s) : aneis(peca.niveis.flatMap(n => n.poligonos), s);
       for (const anel of contorno) for (const [x, y] of anel) {
@@ -55,12 +66,27 @@
     return { x0, y0, x1, y1, l: x1 - x0, a: y1 - y0 };
   }
 
-  const alturaMax = (c, camada, cor) =>
-    Math.max(...c.pecas.filter(p => p.cor === cor).flatMap(p => p.niveis.map(n => alturaNivel(n.camadas, camada))));
+  const alturaMax = (pecas, camada) =>
+    Math.max(...pecas.flatMap(p => p.niveis.map(n => alturaNivel(n.camadas, camada))));
+
+  // Medida de cada peça. O par igual dos dois lados vira uma linha só, com qtd 2. [{ nome, qtd, l, a }]
+  function medidas(c, largura, pecas = c.pecas) {
+    const s = escalaDe(c, largura);
+    const r = [];
+    for (const p of pecas) {
+      const { l, a } = caixaPecas([p], s);
+      const nome = p.peca.replace(/ (do olho )?(esquerd|direit)[oa]$/i, "");
+      const par = r.find(m => m.nome === nome && Math.abs(m.l - l) < 0.05 && Math.abs(m.a - a) < 0.05);
+      if (par) par.qtd++;
+      else r.push({ nome, inteiro: p.peca, qtd: 1, l, a });
+    }
+    // Lados com medidas diferentes ficam com o nome inteiro.
+    return r.map(({ nome, inteiro, ...m }) => ({ nome: r.filter(o => o.nome === nome).length > 1 ? inteiro : nome, ...m }));
+  }
 
   // ---------- Mesa ----------
   // Prateleiras: maiores primeiro, da esquerda para a direita, 6 mm entre blocos.
-  // Cada bloco é uma carinha num tamanho, com as peças na posição do desenho.
+  // Cada bloco é um grupo de peças de uma carinha num tamanho, na posição do desenho.
   function arrumar(blocos) {
     const ordem = blocos.map((b, i) => i).sort((i, j) => blocos[j].caixa.a - blocos[i].caixa.a || i - j);
     let x = 0, y = 0, alturaLinha = 0, larguraUsada = 0;
@@ -90,21 +116,48 @@
   }
 
   // pedidos: [{ carinha, largura }]. Devolve { cor: mesa } na ordem das cores.
-  function mesas(pedidos, camada) {
+  function mesas(pedidos, camada, modo = "rosto") {
     const porCor = {};
     for (const { carinha, largura } of pedidos) {
-      for (const cor of coresDe(carinha)) {
+      const s = escalaDe(carinha, largura);
+      for (const grupo of gruposDe(carinha, modo)) for (const cor of new Set(grupo.map(p => p.cor))) {
+        const lista = grupo.filter(p => p.cor === cor);
         (porCor[cor] ||= []).push({
-          carinha, largura, cor,
-          caixa: caixa(carinha, largura, cor),
-          altura: alturaMax(carinha, camada, cor),
-          pecas: carinha.pecas.filter(p => p.cor === cor).length,
+          carinha, largura, cor, lista,
+          caixa: caixaPecas(lista, s),
+          altura: alturaMax(lista, camada),
+          pecas: lista.length,
         });
       }
     }
     const r = {};
     for (const cor of Object.keys(porCor)) r[cor] = arrumar(porCor[cor]);
     return r;
+  }
+
+  // Uma linha por carinha e tamanho da mesa, com o número de cópias e as peças daquela cor.
+  function resumo(mesa) {
+    const r = new Map();
+    for (const b of mesa.blocos) {
+      const chave = `${b.carinha.id}|${b.largura}`;
+      if (!r.has(chave)) r.set(chave, { carinha: b.carinha, largura: b.largura, caixa: b.caixa, copias: 0, altura: 0, pecas: [] });
+      const g = r.get(chave);
+      for (const p of b.lista) if (!g.pecas.includes(p)) g.pecas.push(p);
+      if (b.lista.includes(g.pecas[0])) g.copias++;
+      g.altura = Math.max(g.altura, b.altura);
+    }
+    return [...r.values()];
+  }
+
+  // Maior número de cópias (até o limite) que ainda cabe em todas as mesas. 0 se nem uma cabe.
+  const repetir = (pedidos, copias) => pedidos.flatMap(p => Array(copias).fill(p));
+  function copiasQueCabem(pedidos, camada, modo, limite) {
+    let sim = 0, nao = limite + 1;
+    while (pedidos.length && nao - sim > 1) {
+      const n = (sim + nao) >> 1;
+      if (Object.values(mesas(repetir(pedidos, n), camada, modo)).every(m => m.cabe)) sim = n; else nao = n;
+    }
+    return sim;
   }
 
   // ---------- Sólidos ----------
@@ -147,13 +200,13 @@
 
   // Todas as carinhas pedidas, arrumadas na mesa. { cor: { solido, mesa } }
   // Com filtro, sai só parte das peças, cada uma no mesmo lugar da mesa completa.
-  function gerarMesas(M, pedidos, camada, filtro = () => true) {
-    const ms = mesas(pedidos, camada);
+  function gerarMesas(M, pedidos, camada, filtro = () => true, modo = "rosto") {
+    const ms = mesas(pedidos, camada, modo);
     const r = {};
     for (const [cor, mesa] of Object.entries(ms)) {
       const partes = [];
       for (const b of mesa.blocos) {
-        const solidos = gerarCarinha(M, b.carinha, b.largura, camada, p => p.cor === cor && filtro(p));
+        const solidos = gerarCarinha(M, b.carinha, b.largura, camada, p => b.lista.includes(p) && filtro(p));
         if (solidos[cor]) { partes.push(solidos[cor].translate([b.desloc[0], b.desloc[1], 0])); solidos[cor].delete(); }
       }
       if (!partes.length) continue;
@@ -246,6 +299,6 @@
 
   return {
     MESA_MM, VAO_MM, PARTES, parteDe, minimo, minimoMostrado, tamanhoValido, escalaDe, alturaNivel, aneis, coresDe,
-    caixa, mesas, gerarCarinha, gerarMesas, stl, zip, crc32,
+    MODOS, pecasDoModo, medidas, resumo, repetir, copiasQueCabem, caixa, mesas, gerarCarinha, gerarMesas, stl, zip, crc32,
   };
 });

@@ -9,6 +9,12 @@
   const CLARAS = new Set(["branco"]);
   // Partes que só algumas carinhas têm: o botão some quando nenhuma escolhida tem.
   const PARTES_OPCIONAIS = new Set(["lingua", "brilhos"]);
+  const COPIAS_MAX = 200;
+  const MODOS = {
+    rosto: { arquivo: "rostos", vao: "os rostos" },
+    olhos: { arquivo: "olhos", vao: "os olhos" },
+    focinhos: { arquivo: "focinhos", vao: "os focinhos" },
+  };
   const $ = id => document.getElementById(id);
   const NS = "http://www.w3.org/2000/svg";
 
@@ -19,13 +25,15 @@
   const porId = id => DADOS.carinhas.find(c => c.id === id);
 
   // ---------- Estado ----------
-  const estado = { ids: ["coelho"], tamanhos: [25], camada: 0.2 };
+  const estado = { ids: ["coelho"], tamanhos: [25], camada: 0.2, modo: "rosto", copias: 1 };
   try {
     const salvo = JSON.parse(localStorage.getItem("mg-carinhas") || "null");
     if (salvo) {
       if (Array.isArray(salvo.ids)) estado.ids = salvo.ids.filter(porId);
       if (Array.isArray(salvo.tamanhos)) estado.tamanhos = salvo.tamanhos.filter(t => typeof t === "number" && t > 0 && t <= 170);
       if (salvo.camada === 0.12 || salvo.camada === 0.2) estado.camada = salvo.camada;
+      if (Object.hasOwn(MODOS, salvo.modo)) estado.modo = salvo.modo;
+      if (Number.isInteger(salvo.copias) && salvo.copias >= 1 && salvo.copias <= COPIAS_MAX) estado.copias = salvo.copias;
     }
   } catch {}
   const guardar = () => { try { localStorage.setItem("mg-carinhas", JSON.stringify(estado)); } catch {} };
@@ -38,11 +46,10 @@
   }
 
   // Peças de uma carinha: níveis mais baixos primeiro e mais claros, a cor de cima por último.
-  function desenharCarinha(c, s, f, cor) {
+  function desenharCarinha(c, s, f, pecas = c.pecas) {
     let out = "";
     for (const corPeca of G.coresDe(c)) {
-      if (cor && corPeca !== cor) continue;
-      for (const peca of c.pecas.filter(p => p.cor === corPeca)) {
+      for (const peca of pecas.filter(p => p.cor === corPeca)) {
         const topo = Math.max(...peca.niveis.map(n => n.camadas));
         const niveis = [...peca.niveis].sort((a, b) => a.camadas - b.camadas);
         for (const n of niveis) {
@@ -121,11 +128,13 @@
   }
 
   // ---------- Mesas ----------
-  function pedidos() {
+  // Um pedido por rosto e tamanho, sem as cópias.
+  function pedidosUnicos() {
     const r = [];
     for (const c of selecionadas()) for (const t of estado.tamanhos) r.push({ carinha: c, largura: t });
     return r;
   }
+  const pedidos = () => G.repetir(pedidosUnicos(), estado.copias);
 
   function desenharMesa(cor, mesa) {
     const M = G.MESA_MM, mg = 14;
@@ -135,7 +144,7 @@
     for (let g = 30; g < M; g += 30) s += `<line class="ca-grade-l" x1="${g}" y1="0" x2="${g}" y2="${M}"/><line class="ca-grade-l" x1="0" y1="${g}" x2="${M}" y2="${g}"/>`;
     for (const b of mesa.blocos) {
       const sBloco = G.escalaDe(b.carinha, b.largura);
-      s += `<g><title>${esc(minusc(b.carinha.nome))} · ${fmt(b.largura)} mm</title>${desenharCarinha(b.carinha, sBloco, f(b), cor)}</g>`;
+      s += `<g><title>${esc(minusc(b.carinha.nome))} · ${fmt(b.largura)} mm</title>${desenharCarinha(b.carinha, sBloco, f(b), b.lista)}</g>`;
     }
     if (mesa.blocos.length && mesa.cabe) {
       // Cota da área ocupada
@@ -148,30 +157,38 @@
       s += `<line class="ca-cota" x1="${xc}" y1="${yTopo}" x2="${xc}" y2="${yBase}"/><line class="ca-cota" x1="${xc - 2}" y1="${yTopo}" x2="${xc + 2}" y2="${yTopo}"/><line class="ca-cota" x1="${xc - 2}" y1="${yBase}" x2="${xc + 2}" y2="${yBase}"/>`;
       s += `<text class="ca-cota-txt" transform="translate(${xc + 2.2} ${(yTopo + yBase) / 2}) rotate(90)" text-anchor="middle">${fmtFixo(mesa.altura)} mm</text>`;
     }
-    s += `<text class="ca-mesa-txt" x="${M / 2}" y="${M + 9}" text-anchor="middle">mesa 180 × 180 mm · 6 mm entre os rostos</text>`;
+    s += `<text class="ca-mesa-txt" x="${M / 2}" y="${M + 9}" text-anchor="middle">mesa 180 × 180 mm · 6 mm entre ${MODOS[estado.modo].vao}</text>`;
     return s + "</svg>";
   }
 
   function textoMesa(cor, mesa) {
     const pecas = mesa.blocos.reduce((n, b) => n + b.pecas, 0);
-    const carinhas = mesa.blocos.length;
+    const carinhas = estado.modo === "rosto" ? mesa.blocos.length : 0;
     const alturas = [...new Set(mesa.blocos.map(b => b.altura))].sort((a, b) => a - b);
     const alt = alturas.length > 1 ? `${fmt(alturas[0], 2)} a ${fmt(alturas[alturas.length - 1], 2)} mm` : `${fmt(alturas[0], 2)} mm`;
-    return `${carinhas} ${carinhas === 1 ? "rosto" : "rostos"}, ${pecas} ${pecas === 1 ? "peça" : "peças"} · ${alt} de altura`;
+    return `${carinhas ? `${carinhas} ${carinhas === 1 ? "rosto" : "rostos"}, ` : ""}${pecas} ${pecas === 1 ? "peça" : "peças"} · ${alt} de altura`;
   }
 
+  const medida = m => `${fmtFixo(m.l)} × ${fmtFixo(m.a)} mm`;
+  const nomeMedida = m => m.nome + (m.qtd > 1 ? " (cada)" : "");
+
   function montarMesas() {
-    const ms = G.mesas(pedidos(), estado.camada);
+    const ms = G.mesas(pedidos(), estado.camada, estado.modo);
     const cores = Object.keys(ms);
     $("semMesa").hidden = cores.length > 0;
     $("mesas").innerHTML = cores.map(cor => {
       const mesa = ms[cor];
-      const lista = mesa.blocos.map(b =>
-        `<li><span>${esc(minusc(b.carinha.nome))} · ${fmt(b.largura)} mm</span><span>${fmtFixo(b.caixa.l)} × ${fmtFixo(b.caixa.a)} mm</span></li>`).join("");
+      const lista = G.resumo(mesa).map(g => {
+        const ms = G.medidas(g.carinha, g.largura, g.pecas);
+        const conjunto = estado.modo === "rosto" && g.pecas.length > 1 ? [{ nome: "conjunto", qtd: 1, l: g.caixa.l, a: g.caixa.a }] : [];
+        return `<li><b>${esc(minusc(g.carinha.nome))} · rosto de ${fmt(g.largura)} mm${g.copias > 1 ? ` · ${g.copias} cópias` : ""}</b>
+          <ul>${[...ms, ...conjunto].map(m => `<li><span>${esc(nomeMedida(m))}</span><span>${medida(m)}</span></li>`).join("")}</ul></li>`;
+      }).join("");
       return `<figure class="ca-fig">
-        <figcaption><span class="ca-bola${CLARAS.has(cor) ? " ca-bola-clara" : ""}" style="--c:${CORES[cor]}"></span><b>${NOME_COR[cor] || cor}</b> <span>rostos-${cor}.stl · ${textoMesa(cor, mesa)}</span></figcaption>
-        ${mesa.cabe ? "" : '<aside class="mg-alerta"><b>NÃO CABE</b><span>Estas peças passam da área útil de 180 × 180 mm. Tire carinhas ou tamanhos.</span></aside>'}
+        <figcaption><span class="ca-bola${CLARAS.has(cor) ? " ca-bola-clara" : ""}" style="--c:${CORES[cor]}"></span><b>${NOME_COR[cor] || cor}</b> <span>${MODOS[estado.modo].arquivo}-${cor}.stl · ${textoMesa(cor, mesa)}</span></figcaption>
+        ${mesa.cabe ? "" : '<aside class="mg-alerta"><b>NÃO CABE</b><span>Estas peças passam da área útil de 180 × 180 mm. Remover rostos, tamanhos ou cópias.</span></aside>'}
         ${desenharMesa(cor, mesa)}
+        <p class="ca-lista-titulo">medidas das peças <small>(largura × altura)</small></p>
         <ul class="ca-lista">${lista}</ul>
       </figure>`;
     }).join("");
@@ -186,7 +203,7 @@
     const ped = pedidos();
     if (!ped.length) return "selecionar ao menos um rosto e um tamanho";
     if (estado.tamanhos.some(t => bloqueadas(t).length)) return "remover os tamanhos abaixo do mínimo";
-    if (Object.values(mesasAtuais).some(m => !m.cabe)) return "as peças não cabem na mesa: remover rostos ou tamanhos";
+    if (Object.values(mesasAtuais).some(m => !m.cabe)) return "as peças não cabem na mesa: remover rostos, tamanhos ou cópias";
     return "";
   }
 
@@ -195,7 +212,10 @@
     montarTamanhos();
     avisarTamanhos(extraTam);
     mesasAtuais = montarMesas();
-    const alturas = [...new Set(selecionadas().flatMap(c => c.pecas.flatMap(p => p.niveis.map(n => n.camadas))))].sort((a, b) => a - b);
+    $("copias").value = estado.copias;
+    $("encher").disabled = !pedidosUnicos().length;
+    $("avisoModo").hidden = estado.modo === "rosto";
+    const alturas = [...new Set(selecionadas().flatMap(c => G.pecasDoModo(c, estado.modo).flatMap(p => p.niveis.map(n => n.camadas))))].sort((a, b) => a - b);
     $("alturas").textContent = alturas.length
       ? "altura das peças: " + alturas.map(n => `${n} camadas = ${fmt(G.alturaNivel(n, estado.camada), 2)} mm`).join(" · ")
       : "";
@@ -208,9 +228,10 @@
   function atualizarBotoes() {
     const bloqueado = !pronto || !!podeBaixar();
     $("baixar").disabled = bloqueado;
-    const temParte = new Set(selecionadas().flatMap(c => c.pecas.map(G.parteDe)));
+    const temParte = new Set(selecionadas().flatMap(c => G.pecasDoModo(c, estado.modo).map(G.parteDe)));
     document.querySelectorAll("[data-parte]").forEach(b => {
-      b.hidden = !temParte.has(b.dataset.parte) && PARTES_OPCIONAIS.has(b.dataset.parte);
+      b.hidden = !G.MODOS[estado.modo].includes(b.dataset.parte) ||
+        (!temParte.has(b.dataset.parte) && PARTES_OPCIONAIS.has(b.dataset.parte));
       b.disabled = bloqueado || !temParte.has(b.dataset.parte);
     });
   }
@@ -220,13 +241,16 @@
     const camada = fmt(estado.camada, 2);
     const hoje = new Date().toLocaleDateString("pt-BR");
     const L = [];
-    L.push("rostos para amigurumi · magamalabares · Sinint amigurumis");
+    L.push(MODOS[estado.modo].arquivo + " para amigurumi · magamalabares · Sinint amigurumis");
     L.push(`gerado em ${hoje}`, "");
     L.push("arquivos");
     for (const [cor, { mesa }] of Object.entries(ms)) {
       const pecas = mesa.blocos.reduce((n, b) => n + b.pecas, 0);
-      L.push(`- rostos-${cor}.stl: filamento ${(NOME_COR[cor] || cor).toLowerCase()}, ${pecas} ${pecas === 1 ? "peça" : "peças"}, ocupa ${fmtFixo(mesa.largura)} × ${fmtFixo(mesa.altura)} mm da mesa.`);
-      for (const b of mesa.blocos) L.push(`    ${b.carinha.nome}, ${fmt(b.largura)} mm de largura: ${fmtFixo(b.caixa.l)} × ${fmtFixo(b.caixa.a)} mm, ${fmt(b.altura, 2)} mm de altura`);
+      L.push(`- ${MODOS[estado.modo].arquivo}-${cor}.stl: filamento ${(NOME_COR[cor] || cor).toLowerCase()}, ${pecas} ${pecas === 1 ? "peça" : "peças"}, ocupa ${fmtFixo(mesa.largura)} × ${fmtFixo(mesa.altura)} mm da mesa.`);
+      for (const g of G.resumo(mesa)) {
+        L.push(`    ${g.carinha.nome}, rosto de ${fmt(g.largura)} mm de largura, ${g.copias} ${g.copias === 1 ? "cópia" : "cópias"}, ${fmt(g.altura, 2)} mm de espessura`);
+        for (const m of G.medidas(g.carinha, g.largura, g.pecas)) L.push(`      ${nomeMedida(m)}: ${medida(m)}`);
+      }
     }
     L.push("Imprimir cada arquivo em uma mesa separada, com o filamento da cor indicada no nome.", "");
     L.push("configurações no Bambu Studio (A1 mini, PLA)");
@@ -251,7 +275,8 @@
   function nomeBase() {
     const ids = selecionadas().map(c => c.id).join("-");
     const tams = estado.tamanhos.map(t => String(t).replace(".", "_")).join("-");
-    return `rostos-${ids}-${tams}mm`.slice(0, 110);
+    const copias = estado.copias > 1 ? `-${estado.copias}x` : "";
+    return `${MODOS[estado.modo].arquivo}-${ids}-${tams}mm`.slice(0, 104) + copias;
   }
 
   function entregar(dados, nome, tipo) {
@@ -274,9 +299,9 @@
     await new Promise(r => setTimeout(r, 30));
     try {
       const filtro = parte ? (p => G.parteDe(p) === parte) : undefined;
-      const r = G.gerarMesas(pronto, pedidos(), estado.camada, filtro);
+      const r = G.gerarMesas(pronto, pedidos(), estado.camada, filtro, estado.modo);
       const stls = Object.entries(r).map(([cor, { solido }]) => {
-        const nome = parte ? `${nomeBase()}-${parte}.stl` : `rostos-${cor}.stl`;
+        const nome = parte ? `${nomeBase()}-${parte}.stl` : `${MODOS[estado.modo].arquivo}-${cor}.stl`;
         const dados = G.stl(solido, `magamalabares carinhas ${parte || cor}`);
         solido.delete();
         return { nome, dados };
@@ -294,6 +319,22 @@
   // ---------- Eventos ----------
   montarCarinhas();
   document.querySelector(`input[name=camada][value="${estado.camada}"]`).checked = true;
+
+  document.querySelector(`input[name=modo][value="${estado.modo}"]`).checked = true;
+  document.querySelectorAll("input[name=modo]").forEach(i => i.addEventListener("change", () => {
+    estado.modo = i.value;
+    atualizar();
+  }));
+  $("copias").max = COPIAS_MAX;
+  $("copias").addEventListener("change", () => {
+    estado.copias = Math.min(COPIAS_MAX, Math.max(1, Math.round(Number($("copias").value)) || 1));
+    atualizar();
+  });
+  $("copias").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); $("copias").blur(); } });
+  $("encher").addEventListener("click", () => {
+    estado.copias = Math.max(1, G.copiasQueCabem(pedidosUnicos(), estado.camada, estado.modo, COPIAS_MAX));
+    atualizar();
+  });
 
   $("carinhas").addEventListener("change", () => {
     estado.ids = [...document.querySelectorAll("input[name=carinha]:checked")].map(i => i.value);
