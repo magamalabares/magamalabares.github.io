@@ -11,9 +11,9 @@
   const PARTES_OPCIONAIS = new Set(["lingua", "brilhos"]);
   const COPIAS_MAX = 200;
   const MODOS = {
-    rosto: { arquivo: "rostos", vao: "os rostos" },
-    olhos: { arquivo: "olhos", vao: "os olhos" },
-    focinhos: { arquivo: "focinhos", vao: "os focinhos" },
+    rosto: { arquivo: "rostos", vao: "os rostos", largura: "largura do rosto", dica: "(entre as bordas externas dos olhos)", padrao: 25 },
+    olhos: { arquivo: "olhos", vao: "os olhos", largura: "largura do olho", dica: "(de cada olho)", padrao: 8 },
+    focinhos: { arquivo: "focinhos", vao: "os focinhos", largura: "largura do focinho", dica: "(ou da boca, nos rostos sem focinho)", padrao: 20 },
   };
   const $ = id => document.getElementById(id);
   const NS = "http://www.w3.org/2000/svg";
@@ -25,12 +25,15 @@
   const porId = id => DADOS.carinhas.find(c => c.id === id);
 
   // ---------- Estado ----------
-  const estado = { ids: ["coelho"], tamanhos: [25], camada: 0.2, modo: "rosto", copias: 1 };
+  const tamanhoOk = t => typeof t === "number" && t > 0 && t <= 170;
+  // tamanhos: larguras do rosto. medidas: larguras do olho e do focinho; null até o modo ser aberto.
+  const estado = { ids: ["coelho"], tamanhos: [25], medidas: { olhos: null, focinhos: null }, camada: 0.2, modo: "rosto", copias: 1 };
   try {
     const salvo = JSON.parse(localStorage.getItem("mg-carinhas") || "null");
     if (salvo) {
       if (Array.isArray(salvo.ids)) estado.ids = salvo.ids.filter(porId);
-      if (Array.isArray(salvo.tamanhos)) estado.tamanhos = salvo.tamanhos.filter(t => typeof t === "number" && t > 0 && t <= 170);
+      if (Array.isArray(salvo.tamanhos)) estado.tamanhos = salvo.tamanhos.filter(tamanhoOk);
+      for (const m of ["olhos", "focinhos"]) if (Array.isArray(salvo.medidas?.[m])) estado.medidas[m] = salvo.medidas[m].filter(tamanhoOk);
       if (salvo.camada === 0.12 || salvo.camada === 0.2) estado.camada = salvo.camada;
       if (Object.hasOwn(MODOS, salvo.modo)) estado.modo = salvo.modo;
       if (Number.isInteger(salvo.copias) && salvo.copias >= 1 && salvo.copias <= COPIAS_MAX) estado.copias = salvo.copias;
@@ -38,6 +41,24 @@
   } catch {}
   const guardar = () => { try { localStorage.setItem("mg-carinhas", JSON.stringify(estado)); } catch {} };
   const selecionadas = () => DADOS.carinhas.filter(c => estado.ids.includes(c.id));
+
+  // Tamanhos do modo atual: largura do rosto, do olho ou do focinho.
+  const minimoDe = c => G.minimoMedida(c, estado.modo);
+  function tamanhos() {
+    if (estado.modo === "rosto") return estado.tamanhos;
+    // Na primeira vez, parte da medida que a peça já tem no rosto escolhido.
+    return (estado.medidas[estado.modo] ||= [medidaInicial()]);
+  }
+  function medidaInicial() {
+    const cs = selecionadas();
+    if (!cs.length) return MODOS[estado.modo].padrao;
+    const doRosto = G.referenciaBase(cs[0], estado.modo) * G.escalaDe(cs[0], estado.tamanhos[0] || cs[0].largura_base_mm);
+    return Math.max(Math.round(doRosto * 10) / 10, ...cs.map(minimoDe));
+  }
+  function trocarTamanhos(lista) {
+    if (estado.modo === "rosto") estado.tamanhos = lista;
+    else estado.medidas[estado.modo] = lista;
+  }
 
   // ---------- Desenho ----------
   // Caminho SVG dos anéis; f leva (x, y) do desenho para a tela.
@@ -78,30 +99,29 @@
         <input type="checkbox" name="carinha" value="${c.id}"${estado.ids.includes(c.id) ? " checked" : ""}>
         ${miniatura(c)}
         <span class="ca-nome">${esc(minusc(c.nome))}</span>
-        <small>base ${fmtFixo(c.largura_base_mm)} mm</small><small>mín. ${fmtFixo(G.minimoMostrado(c))} mm</small>
+        <small>base ${fmtFixo(G.referenciaBase(c, estado.modo))} mm</small><small>mín. ${fmtFixo(minimoDe(c))} mm</small>
       </label>`).join("");
   }
 
   // ---------- Tamanhos ----------
   // Carinhas escolhidas que não aceitam este tamanho.
-  const bloqueadas = t => selecionadas().filter(c => !G.tamanhoValido(c, t));
+  const bloqueadas = t => selecionadas().filter(c => !G.tamanhoValido(c, G.larguraPara(c, t, estado.modo)));
   const motivo = (cs) => {
-    const itens = cs.map(c => `${fmtFixo(G.minimoMostrado(c))} mm para ${minusc(c.nome)}`);
+    const itens = cs.map(c => `${fmtFixo(minimoDe(c))} mm para ${minusc(c.nome)}`);
     const lista = itens.length > 1 ? itens.slice(0, -1).join(", ") + " e " + itens[itens.length - 1] : itens[0];
-    return `largura mínima: ${lista}. Abaixo desse valor, o traço fica com menos de ${fmt(DADOS.regras.traco_minimo_mm)} mm e a impressão falha.`;
+    return `${MODOS[estado.modo].largura}, mínimo: ${lista}. Abaixo desse valor, o traço fica com menos de ${fmt(DADOS.regras.traco_minimo_mm)} mm e a impressão falha.`;
   };
 
   function montarTamanhos() {
-    $("tamanhos").innerHTML = estado.tamanhos.map(t => {
+    $("tamanhos").innerHTML = tamanhos().map(t => {
       const ruim = bloqueadas(t).length > 0;
       return `<span class="ca-tam${ruim ? " ca-tam-ruim" : ""}">${fmt(t)} mm<button type="button" class="ca-tirar" data-tam="${t}" aria-label="remover ${fmt(t)} mm">×</button></span>`;
     }).join("") || '<span class="ca-linha">nenhum tamanho adicionado</span>';
-    const piorMin = Math.max(0, ...selecionadas().map(G.minimoMostrado));
-    $("novoTam").min = piorMin ? String(piorMin) : "10";
+    $("novoTam").min = String(Math.max(0.1, ...selecionadas().map(minimoDe)));
   }
 
   function avisarTamanhos(extra) {
-    const ruins = estado.tamanhos.flatMap(bloqueadas);
+    const ruins = tamanhos().flatMap(bloqueadas);
     const texto = extra || (ruins.length ? motivo([...new Set(ruins)]) : "");
     $("avisoTam").textContent = texto;
     $("avisoTam").hidden = !texto;
@@ -112,7 +132,7 @@
     const t = Math.round(parseFloat(String(campo.value).replace(",", ".")) * 10) / 10;
     if (!(t > 0) || t > 170) {
       campo.setAttribute("aria-invalid", "true");
-      avisarTamanhos("informar uma largura entre 10 e 170 mm");
+      avisarTamanhos("informar uma largura de até 170 mm");
       return;
     }
     const ruins = bloqueadas(t);
@@ -122,8 +142,7 @@
       return;
     }
     campo.removeAttribute("aria-invalid");
-    if (!estado.tamanhos.includes(t)) estado.tamanhos.push(t);
-    estado.tamanhos.sort((a, b) => a - b);
+    trocarTamanhos([...new Set([...tamanhos(), t])].sort((a, b) => a - b));
     atualizar();
   }
 
@@ -131,7 +150,7 @@
   // Um pedido por rosto e tamanho, sem as cópias.
   function pedidosUnicos() {
     const r = [];
-    for (const c of selecionadas()) for (const t of estado.tamanhos) r.push({ carinha: c, largura: t });
+    for (const c of selecionadas()) for (const t of tamanhos()) r.push({ carinha: c, largura: G.larguraPara(c, t, estado.modo) });
     return r;
   }
   const pedidos = () => G.repetir(pedidosUnicos(), estado.copias);
@@ -202,7 +221,7 @@
   function podeBaixar() {
     const ped = pedidos();
     if (!ped.length) return "selecionar ao menos um rosto e um tamanho";
-    if (estado.tamanhos.some(t => bloqueadas(t).length)) return "remover os tamanhos abaixo do mínimo";
+    if (tamanhos().some(t => bloqueadas(t).length)) return "remover os tamanhos abaixo do mínimo";
     if (Object.values(mesasAtuais).some(m => !m.cabe)) return "as peças não cabem na mesa: remover rostos, tamanhos ou cópias";
     return "";
   }
@@ -274,7 +293,7 @@
 
   function nomeBase() {
     const ids = selecionadas().map(c => c.id).join("-");
-    const tams = estado.tamanhos.map(t => String(t).replace(".", "_")).join("-");
+    const tams = tamanhos().map(t => String(t).replace(".", "_")).join("-");
     const copias = estado.copias > 1 ? `-${estado.copias}x` : "";
     return `${MODOS[estado.modo].arquivo}-${ids}-${tams}mm`.slice(0, 104) + copias;
   }
@@ -317,12 +336,22 @@
   }
 
   // ---------- Eventos ----------
-  montarCarinhas();
+  function mostrarModo() {
+    const m = MODOS[estado.modo];
+    $("rotuloTam").textContent = m.largura;
+    $("dicaTam").textContent = m.dica;
+    $("novoTam").setAttribute("aria-label", `${m.largura} em mm`);
+    $("novoTam").removeAttribute("aria-invalid");
+    $("novoTam").value = tamanhos()[0] ?? m.padrao;
+    montarCarinhas();
+  }
+  mostrarModo();
   document.querySelector(`input[name=camada][value="${estado.camada}"]`).checked = true;
 
   document.querySelector(`input[name=modo][value="${estado.modo}"]`).checked = true;
   document.querySelectorAll("input[name=modo]").forEach(i => i.addEventListener("change", () => {
     estado.modo = i.value;
+    mostrarModo();
     atualizar();
   }));
   $("copias").max = COPIAS_MAX;
@@ -343,7 +372,7 @@
   $("tamanhos").addEventListener("click", ev => {
     const b = ev.target.closest(".ca-tirar");
     if (!b) return;
-    estado.tamanhos = estado.tamanhos.filter(t => t !== Number(b.dataset.tam));
+    trocarTamanhos(tamanhos().filter(t => t !== Number(b.dataset.tam)));
     atualizar();
   });
   $("addTam").addEventListener("click", adicionarTamanho);

@@ -84,6 +84,17 @@
     return r.map(({ nome, inteiro, ...m }) => ({ nome: r.filter(o => o.nome === nome).length > 1 ? inteiro : nome, ...m }));
   }
 
+  // Nas mesas só de olhos ou só de focinhos, o tamanho pedido é a largura da própria peça.
+  // A peça de referência é o olho esquerdo ou o focinho (ou a boca, quando não há focinho).
+  function referenciaBase(c, modo) {
+    if (modo === "rosto") return c.largura_base_mm;
+    const parte = modo === "olhos" ? "olhos" : "boca";
+    return caixaPecas([c.pecas.find(p => parteDe(p) === parte && !/^sobrancelha/i.test(p.peca))], 1).l;
+  }
+  // Largura do rosto que deixa a peça de referência com a medida pedida.
+  const larguraPara = (c, medida, modo) => (modo === "rosto" ? medida : medida / referenciaBase(c, modo) * c.largura_base_mm);
+  const minimoMedida = (c, modo) => Math.ceil(arred(referenciaBase(c, modo) * c.escala_minima * 10, 6)) / 10;
+
   // ---------- Mesa ----------
   // Prateleiras: maiores primeiro, da esquerda para a direita, 6 mm entre blocos.
   // Cada bloco é um grupo de peças de uma carinha num tamanho, na posição do desenho.
@@ -299,6 +310,6 @@
 
   return {
     MESA_MM, VAO_MM, PARTES, parteDe, minimo, minimoMostrado, tamanhoValido, escalaDe, alturaNivel, aneis, coresDe,
-    MODOS, pecasDoModo, medidas, resumo, repetir, copiasQueCabem, caixa, mesas, gerarCarinha, gerarMesas, stl, zip, crc32,
+    MODOS, referenciaBase, larguraPara, minimoMedida, pecasDoModo, medidas, resumo, repetir, copiasQueCabem, caixa, mesas, gerarCarinha, gerarMesas, stl, zip, crc32,
   };
 });

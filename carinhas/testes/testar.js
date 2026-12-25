@@ -260,6 +260,21 @@ const perto = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a
     }
   });
 
+  caso("largura digitada do olho ou do focinho é a largura da peça no STL", () => {
+    for (const c of json.carinhas) for (const [modo, re] of [["olhos", /^olho esquerdo$/], ["focinhos", /^(boca|focinho)/]]) {
+      const min = G.minimoMedida(c, modo);
+      assert.ok(G.tamanhoValido(c, G.larguraPara(c, min, modo)), `${c.id}-${modo}: o mínimo mostrado precisa ser aceito`);
+      assert.ok(!G.tamanhoValido(c, G.larguraPara(c, min - 0.11, modo)), `${c.id}-${modo}: abaixo do mínimo precisa ser bloqueado`);
+      for (const medida of [min, 30]) {
+        const { preto } = G.gerarCarinha(M, c, G.larguraPara(c, medida, modo), 0.2, p => re.test(p.peca));
+        const { min: a, max: b } = preto.boundingBox();
+        perto(b[0] - a[0], medida, 0.01, `${c.id}-${modo}`);
+        preto.delete();
+      }
+    }
+    for (const c of json.carinhas) assert.strictEqual(G.minimoMedida(c, "rosto"), G.minimoMostrado(c));
+  });
+
   caso("encher a mesa: cabe com n cópias e não com n + 1", () => {
     const p = [{ carinha: coelho, largura: 25 }];
     const cabe = (n, modo) => Object.values(G.mesas(G.repetir(p, n), 0.2, modo)).every(m => m.cabe);

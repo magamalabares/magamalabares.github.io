@@ -42,17 +42,17 @@
             <label><input type="radio" name="modo" value="olhos"><span>só olhos</span></label>
             <label><input type="radio" name="modo" value="focinhos"><span>só focinhos</span></label>
           </div>
-          <p class="ca-linha" id="avisoModo" hidden>O tamanho continua sendo a largura do rosto completo. A medida de cada peça aparece abaixo da mesa. As sobrancelhas e os brilhos acompanham os olhos; a boca e a língua acompanham o focinho.</p>
+          <p class="ca-linha" id="avisoModo" hidden>O tamanho é a largura da própria peça, e a altura acompanha a proporção. As sobrancelhas e os brilhos acompanham os olhos; a boca e a língua acompanham o focinho.</p>
         </fieldset>
 
         <fieldset><legend>rostos <small>(um ou mais)</small></legend>
           <div class="ca-carinhas" id="carinhas"></div>
         </fieldset>
 
-        <fieldset><legend>largura do rosto <small>(entre as bordas externas dos olhos)</small></legend>
+        <fieldset><legend><span id="rotuloTam">largura do rosto</span> <small id="dicaTam">(entre as bordas externas dos olhos)</small></legend>
           <div class="ca-tamanhos" id="tamanhos" aria-live="polite"></div>
           <div class="ca-novo">
-            <div class="unit"><input id="novoTam" type="number" inputmode="decimal" step="0.1" min="10" max="170" value="25" aria-label="largura do rosto em mm"><span>mm</span></div>
+            <div class="unit"><input id="novoTam" type="number" inputmode="decimal" step="0.1" min="0.1" max="170" value="25" aria-label="largura do rosto em mm"><span>mm</span></div>
             <button class="mg-botao-sec mg-mini-botao" id="addTam" type="button">adicionar tamanho</button>
           </div>
           <p class="ca-linha warn" id="avisoTam" hidden></p>
